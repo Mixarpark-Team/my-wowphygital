@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой мир · личный кабинет</title>
+<meta name="description" content="Личный кабинет «Мой мир»: сфера вашего окружения — люди, компании, места и сообщества.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#bfe3ee,#143546);--ring:light-dark(#a8551b,#d58a4f);--acc:#d6127e;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#13242e2e,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,28px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sea)}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0;font-weight:800}
+h2{font-size:21px;line-height:1.2;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--acc)}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+.err{color:var(--acc);font-weight:600}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:0;background:var(--ink);color:var(--bg);font:600 15px Overpass,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.a{background:var(--acc);color:#fff}
+.btn.q{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:22px;min-height:44px;padding:0 14px;font:15px Overpass,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;display:block;max-width:660px;margin:0 auto;touch-action:manipulation}
+#map text{font-family:Overpass,sans-serif}
+#mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.keys{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;color:var(--mut);font-size:14px;margin-top:6px}
+.keys svg{vertical-align:middle;margin-right:5px}
+.panel{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--ln);display:grid;gap:18px}
+.box{display:grid;gap:10px}
+.box+.box{border-top:1px solid var(--ln);padding-top:16px}
+textarea,input[type=text],input[type=email],input[type=tel],select{width:100%;font:16px Overpass,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+label{font-weight:600;font-size:14px;display:grid;gap:4px}
+.mic{width:52px;height:52px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:800 12px Overpass,sans-serif;cursor:pointer;flex:none}
+.mic.on{box-shadow:0 0 0 8px #d6127e44}
+.live{color:var(--mut);font-size:14px;min-height:1.4em}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--ln)}
+.list li:first-child{border-top:0}
+.list .who{flex:1 1 200px}
+.list .who b{display:block}
+.bar{height:10px;border-radius:6px;background:var(--sea);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+.quest{background:var(--sea);border-radius:14px;padding:14px;display:grid;gap:8px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font-size:13px;padding:3px 10px;border-radius:12px;border:1px solid var(--ln);background:var(--card)}
+.steps span.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps span.cur{border-color:var(--acc);color:var(--acc);font-weight:600}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:13px;padding:4px 10px;border-radius:12px;background:var(--ink);color:var(--bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:92vw;z-index:9}
+.center{max-width:520px;margin:6vh auto;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:24px;display:grid;gap:14px}
+.tour{display:grid;gap:12px}
+.tour .n{font-size:14px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div><h1>Мой мир</h1><div class="mut sm">Личный кабинет · Mixar Park</div></div>
+ <div class="row" id="who"></div>
+</div></header>
+
+<section class="band" id="s-login" hidden><div class="center" id="login"></div></section>
+
+<section class="band" id="s-main" hidden><div class="wrap">
+ <main>
+  <div>
+   <div id="mapbar"></div>
+   <svg id="map" role="group" aria-label="Сфера мой мир" tabindex="0"></svg>
+   <div class="keys" aria-hidden="true">
+    <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--ink)"/></svg>человек</span>
+    <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="2" fill="var(--ink)"/></svg>бизнес</span>
+    <span><svg width="16" height="14"><polygon points="8,1 15,13 1,13" fill="var(--ink)"/></svg>территория</span>
+    <span><svg width="16" height="14"><polygon points="8,0 15,4 15,10 8,14 1,10 1,4" fill="var(--ink)"/></svg>сообщество</span>
+    <span><svg width="16" height="14"><circle cx="8" cy="7" r="5" fill="none" stroke="var(--ink)" stroke-dasharray="2 2"/></svg>новое, ждёт подтверждения</span>
+   </div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+ </main>
+</div></section>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const CFG=window.SE||{api:'',bot:'SpatialEcosystemBot'};
+const CK=['ядро','ближний круг','дальний круг','периферия'];
+const CIR=['Ядро','Ближний','Дальний','Периферия'];
+const COL=['#0b6e99','#d6127e','#c77d00','#6a4bc4','#2f8f8a','#a8551b','#4f7d2c'];
+const ET={p:'Человек',b:'Бизнес',t:'Территория',g:'Сообщество'};
+const N=(n,r,f,c,l,t,s,want,give,d)=>({n,r,f,c,l,t,s,want,give,d});
+/* ---------- пример мира эксперта (из прототипа «Мой мир») ---------- */
+const DEMO={core:'Пример',
+facets:['Эксперт','Партнёр','Родитель','Друг','Хобби','Коллега'],
+nodes:[N('Ольга','ученица курса',0,1,'a'),N('Игорь','редактор журнала',0,2,'p'),N('Слушатель','из комментариев к подкасту',0,3,'k'),
+N('Сергей','директор курорта',1,1,'a'),N('Марина','продюсер',1,2,'p'),N('Фонд','грантовая программа',1,3,'k'),
+N('Ребёнок','семья',2,1,'a'),N('Учитель','школа',2,2,'p'),N('Паша','друг детства',3,1,'a'),N('Андрей','сосед по даче',3,2,'p'),
+N('Лыжный клуб','горнолыжники',4,2,'p'),N('Фотограф','с фестиваля',4,3,'k'),N('Лена','аналитик команды',5,1,'a'),
+N('Дима','разработчик',5,2,'a'),N('Дизайнер','из рекомендаций',5,3,'k'),N('Золотая долина','курорт',1,2,'p')],
+ties:[[3,0],[3,10],[12,13],[4,1],[8,9],[13,14],[0,1],[3,4],[3,5],[1,11],[0,12],[6,7],[2,11],[4,14],[3,15]]};
+const DEMO_EN={'Лыжный клуб':'g','Фонд':'b','Золотая долина':'t'};
+DEMO.nodes.forEach((x,i)=>{x.id=i;x.e=DEMO_EN[x.n]||'p'});
+const MYF=['Семья','Друзья','Работа','Сообщества','Места','Хобби'];
+const IF={g:['Участники','Организаторы','Партнёры','События'],b:['Клиенты','Команда','Партнёры','Поставщики'],t:['Жители','Гости','Бизнес','Сообщества']};
+const IN={g:[['Ведущий','собирает встречи',1,1,'a','p'],['Ветеран','с первого сезона',0,1,'a','p'],['Новичок','пришёл в этом месяце',0,2,'p','p'],['Магазин снаряжения','скидки участникам',2,2,'p','b'],['Встреча сезона','раз в год',3,1,'a','p'],['Соседнее сообщество','обмен участниками',2,3,'k','g']],
+ b:[['Постоянный клиент','третий год',0,1,'a','p'],['Новый клиент','первый месяц',0,2,'p','p'],['Управляющий','команда',1,1,'a','p'],['Сотрудник','команда',1,2,'p','p'],['Партнёр рядом','соседний бизнес',2,2,'p','b'],['Поставщик','закупки',3,3,'k','b']],
+ t:[['Местный житель','круглый год',0,1,'a','p'],['Гость','сезонный',1,2,'p','p'],['Отель','размещение',2,1,'a','b'],['Прокат','снаряжение',2,2,'p','b'],['Клуб гостей','сообщество',3,2,'p','g'],['Соседняя территория','обмен гостями',3,3,'k','t']]};
+function innerOf(x){const e=x.e,fac=IF[e];
+ const nodes=IN[e].map((a,i)=>({n:a[0],r:a[1],f:a[2],c:a[3],l:a[4],e:a[5],id:i}));
+ const me={n:'Вы',r:'ваше место в «'+x.n+'»',f:e==='b'?2:0,c:Math.min(x.c,2),l:'a',e:'p',id:nodes.length};nodes.push(me);
+ return {core:x.n,facets:fac,nodes,ties:[[0,1],[0,4],[1,2],[me.id,0],[3,me.id]]}}
+const IND={};
+function world(path,base){if(!path.length)return base;const k=path.join('>');if(IND[k])return IND[k];
+ const par=world(path.slice(0,-1),base),x=par.nodes.find(n=>n.id===path[path.length-1]);return IND[k]=x?innerOf(x):par}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const svg=$('map');
+
+/* ---------- состояние ---------- */
+let K={screen:'login',lstep:'id',login:'',lmsg:'',lbusy:false,name:'',me:null,view:'demo',focus:null,inner:[],sel:null,hl:null,tour:0,toured:false,
+ mine:{core:'Я',facets:MYF,nodes:[],ties:[]},next:1,edit:null,badges:[],live:'',busy:false,msg:'',ai:false,token:localStorage.getItem('mm_token')||''};
+const D=()=>K.view==='demo'?world(K.inner,DEMO):K.mine;
+const byId=id=>D().nodes.find(n=>n.id===id);
+
+/* ---------- связь с кабинетом (Apps Script). Простой POST text/plain — без предварительного CORS-запроса ---------- */
+async function api(fn,...args){
+ if(!CFG.api)throw new Error('Сайт не подключён к кабинету: в config.js не указан адрес /exec');
+ const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'v1',fn,args}),redirect:'follow'});
+ if(!r.ok)throw new Error('Кабинет не ответил (код '+r.status+')');
+ let j;try{j=await r.json()}catch(e){throw new Error('Кабинет ответил не так, как ждали. Проверьте, что развертывание открыто для «Все» и адрес в config.js оканчивается на /exec')}
+ if(j&&j.ok===false&&/Сессия закончилась/.test(j.error||'')){logout(true);throw new Error(j.error)}
+ return j}
+const T=()=>K.token;
+
+/* ---------- рисование (из прототипа) ---------- */
+function shp(e,x,y,r,a){e=e||'p';let s;
+ if(e==='b')s=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="3" ${a}/>`;
+ else if(e==='t')s=`<polygon points="${x},${y-r*1.25} ${x+r*1.15},${y+r*.85} ${x-r*1.15},${y+r*.85}" ${a}/>`;
+ else if(e==='g'){const p=[];for(let k=0;k<6;k++){const t=Math.PI/6+k*Math.PI/3;p.push((x+r*1.15*Math.cos(t)).toFixed(1)+','+(y+r*1.15*Math.sin(t)).toFixed(1))}s=`<polygon points="${p.join(' ')}" ${a}/>`}
+ else s=`<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
+ return e==='p'?s:`<circle cx="${x}" cy="${y}" r="${r+7}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="2 3"/>`+s}
+const fill=(x,col)=>{const k=x.l==='k';return `fill="${k?'var(--bg)':col}" stroke="${k?col:'var(--bg)'}" stroke-width="2" ${k?'stroke-dasharray="3 3"':''}`};
+const dash=x=>x.l==='a'?'':x.l==='p'?'stroke-dasharray="6 4"':'stroke-dasharray="1.5 4" stroke-linecap="round"';
+let ROT={a:.6,b:-.35},RAF=null,HOLD=false,DRAG=null;
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fpos(d){const P={},nf=d.facets.length,sh=[0,.5,.75,1],grp={};
+ d.nodes.forEach(x=>{(grp[x.f]=grp[x.f]||[]).push(x)});
+ Object.entries(grp).forEach(([f,g])=>g.forEach((x,j)=>{const lon=2*Math.PI*(+f+.5)/nf+(j-(g.length-1)/2)*.38,lat=((j%3)-1)*.55+(x.c-2)*.12,r=sh[x.c];
+  P[x.id]=[r*Math.cos(lat)*Math.cos(lon),r*Math.sin(lat),r*Math.cos(lat)*Math.sin(lon)]}));return P}
+function proj(p,w){const [x,y,z]=p,ca=Math.cos(ROT.a),sa=Math.sin(ROT.a),cb=Math.cos(ROT.b),sb=Math.sin(ROT.b);
+ const x1=x*ca+z*sa,z1=-x*sa+z*ca,y2=y*cb-z1*sb,z2=y*sb+z1*cb,R=w/2-56;return [w/2+x1*R,w/2+y2*R,z2]}
+function geo(){const w=svg.clientWidth||600;svg.setAttribute('viewBox','0 0 '+w+' '+w);svg.setAttribute('height',w);return w}
+function bindNodes(){
+ svg.querySelectorAll('.nd').forEach(g=>{const f=()=>{stopSpin();const id=+g.dataset.id;K.sel=id;K.edit=null;K.focus={t:'node',id};render()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ svg.querySelectorAll('.core,.me').forEach(c=>{const f=()=>{stopSpin();K.focus={t:'me'};K.sel=null;render()};c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
+function drawSphere(){const d=D(),w=geo(),h=w,R=w/2-56,P=fpos(d),dim=x=>K.hl&&!K.hl.includes(x.id);
+ let o=`<circle cx="${w/2}" cy="${h/2}" r="${R}" fill="var(--sea)" fill-opacity=".35" stroke="var(--ring)" stroke-opacity=".5"/>`;
+ [0,1].forEach(ax=>{const pts=[];for(let k=0;k<=48;k++){const t=2*Math.PI*k/48,p=ax?[Math.cos(t),0,Math.sin(t)]:[0,Math.cos(t),Math.sin(t)],q=proj(p,w);pts.push(q[0].toFixed(1)+','+q[1].toFixed(1))}o+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ring)" stroke-opacity=".25"/>`});
+ const pr={};d.nodes.forEach(x=>pr[x.id]=proj(P[x.id],w));const op=z=>(.35+.65*(z+1)/2).toFixed(2);
+ d.nodes.forEach(x=>{const q=pr[x.id];o+=`<line x1="${w/2}" y1="${h/2}" x2="${q[0]}" y2="${q[1]}" stroke="${COL[x.f%7]}" stroke-width="${x.l==='a'?2:1.4}" ${dash(x)} opacity="${dim(x)?.1:op(q[2])*.8}"/>`});
+ d.ties.forEach(([a,b])=>{const p=pr[a],q=pr[b];if(p&&q)o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-opacity="${K.hl?.1:.3}" stroke-width="1.2"/>`});
+ const nd=x=>{const [px,py,pz]=pr[x.id],r=7+4*(pz+1)/2;
+  return `<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, грань ${esc(d.facets[x.f])}${x.l==='k'?', ждёт подтверждения':''}" style="cursor:pointer" opacity="${dim(x)?.2:op(pz)}"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,r,fill(x,COL[x.f%7]))}<text x="${px}" y="${py-r-5}" text-anchor="middle" font-size="${pz>=0?13:11}" fill="var(--ink)">${esc(x.n)}</text></g>`};
+ const srt=(a,b)=>pr[a.id][2]-pr[b.id][2];
+ o+=d.nodes.filter(x=>pr[x.id][2]<0).sort(srt).map(nd).join('');
+ o+=`<g class="core" tabindex="0" role="button" aria-label="Ядро: ${esc(d.core)}, открыть карту-круг" style="cursor:pointer" opacity="${K.hl&&K.hl.length?.35:1}"><circle cx="${w/2}" cy="${h/2}" r="${w<520?24:30}" fill="var(--acc)"/><text x="${w/2}" y="${h/2+6}" text-anchor="middle" font-size="${w<520?13:16}" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
+ o+=d.nodes.filter(x=>pr[x.id][2]>=0).sort(srt).map(nd).join('');
+ if(!d.nodes.length)o+=`<text x="${w/2}" y="${h/2+60}" text-anchor="middle" font-size="14" fill="var(--mut)">Пока в сфере только вы. Расскажите, кто рядом.</text>`;
+ svg.innerHTML=o;bindNodes()}
+function spin(){if(RAF||RM())return;const step=()=>{RAF=null;if(K.focus||HOLD||K.screen!=='main')return;ROT.a+=.004;drawSphere();RAF=requestAnimationFrame(step)};RAF=requestAnimationFrame(step)}
+function stopSpin(){if(RAF)cancelAnimationFrame(RAF);RAF=null}
+function rings(w){const R=w/2-(w<520?40:52);return {R,rr:[R*.17,R*.43,R*.69,R],rp:[0,R*.30,R*.56,R*.845]}}
+function drawEgo(id){const d=D(),X=byId(id);if(!X){K.focus=null;return drawSphere()}
+ const w=geo(),cx=w/2,cy=w/2,{rr,rp}=rings(w),col=COL[X.f%7];
+ const nb=i=>d.ties.filter(t=>t.includes(i)).map(t=>t[0]===i?t[1]:t[0]).filter(j=>byId(j));
+ const r1=nb(id),r2=[...new Set(r1.flatMap(nb))].filter(i=>i!==id&&!r1.includes(i)),r3=d.nodes.filter(x=>x.f===X.f&&x.id!==id&&!r1.includes(x.id)&&!r2.includes(x.id)).map(x=>x.id);
+ const rg=[[-1,...r1],r2,r3],pos={};
+ let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="${i===1?col:'none'}" fill-opacity="${i===1?.06:0}" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
+ ['ближнее у '+X.n,'через одного','та же грань: '+d.facets[X.f]].forEach((t,i)=>{o+=`<text x="${cx+6}" y="${cy-rr[i+1]+16}" font-size="13" fill="var(--ring)">${esc(t)}</text>`});
+ rg.forEach((g,ri)=>g.forEach((nid,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+ri*.4;pos[nid]=[cx+rp[ri+1]*Math.cos(a),cy+rp[ri+1]*Math.sin(a)]}));
+ o+=`<line x1="${cx}" y1="${cy}" x2="${pos[-1][0]}" y2="${pos[-1][1]}" stroke="${col}" stroke-width="2.2" ${dash(X)}/>`;
+ r1.forEach(i=>{o+=`<line x1="${cx}" y1="${cy}" x2="${pos[i][0]}" y2="${pos[i][1]}" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.6"/>`});
+ r2.forEach(i=>{const via=r1.find(k=>nb(k).includes(i));if(via!=null)o+=`<line x1="${pos[via][0]}" y1="${pos[via][1]}" x2="${pos[i][0]}" y2="${pos[i][1]}" stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.2"/>`});
+ o+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="${w<520?13:15}" font-weight="800" fill="#fff">${esc(X.n)}</text>`;
+ const [mx,my]=pos[-1];o+=`<g class="me" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${mx}" cy="${my}" r="20" fill="var(--acc)"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
+ [...r1,...r2,...r3].forEach(i=>{const x=byId(i),[px,py]=pos[i];
+  o+=`<g class="nd" data-id="${i}" tabindex="0" role="button" aria-label="${esc(x.n)}: построить карту-круг" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,10,fill(x,COL[x.f%7]))}<text x="${px}" y="${py+(py<cy?-16:26)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
+ if(!r1.length&&!r3.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">Других связей у этого узла пока нет</text>`;
+ svg.innerHTML=o;bindNodes()}
+function drawFacet(fi){const d=D(),col=COL[fi%7],w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings(w),ns=d.nodes.filter(x=>x.f===fi),pos={};
+ let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}" fill-opacity=".06"/>`;
+ for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/><text x="${cx+6}" y="${cy-rr[i]+16}" font-size="13" fill="var(--ring)">${CIR[i].toLowerCase()}</text>`;
+ [1,2,3].forEach(c=>{const g=ns.filter(x=>x.c===c);g.forEach((x,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+c*.5;pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})});
+ d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--ink)" stroke-opacity=".3"/>`});
+ ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${col}" stroke-width="2" ${dash(x)} opacity=".9"/>`});
+ o+=`<g class="core" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(d.core)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="12" fill="#fff">${esc(d.facets[fi])}</text></g>`;
+ ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,11,fill(x,col))}<text x="${px}" y="${py+(py<cy?-17:27)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
+ if(!ns.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">В этой грани пока никого нет</text>`;
+ svg.innerHTML=o;bindNodes()}
+function drawMe(){const d=D(),w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings(w),nf=d.facets.length,pos={};
+ let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
+ d.facets.forEach((f,i)=>{const a0=-Math.PI/2+2*Math.PI*i/nf,am=a0+Math.PI/nf;
+  o+=`<line x1="${cx+rr[0]*Math.cos(a0)}" y1="${cy+rr[0]*Math.sin(a0)}" x2="${cx+R*Math.cos(a0)}" y2="${cy+R*Math.sin(a0)}" stroke="var(--ln)"/>`;
+  o+=`<text x="${cx+R*Math.cos(am)}" y="${cy+R*Math.sin(am)+(Math.sin(am)>0?18:-8)}" text-anchor="middle" font-size="13" font-weight="600" fill="${COL[i%7]}">${esc(f)}</text>`;
+  [1,2,3].forEach(c=>{const g=d.nodes.filter(x=>x.f===i&&x.c===c);g.forEach((x,j)=>{const a=a0+2*Math.PI/nf*(j+1)/(g.length+1);pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})})});
+ d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--ink)" stroke-opacity=".3"/>`});
+ d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${COL[x.f%7]}" stroke-width="1.6" ${dash(x)} opacity=".8"/>`});
+ o+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="var(--acc)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${esc(d.core)}</text>`;
+ d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, ${esc(d.facets[x.f])}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,9,fill(x,COL[x.f%7]))}<text x="${px}" y="${py-14}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(x.n)}</text></g>`});
+ svg.innerHTML=o;bindNodes()}
+function drawMap(){if(K.screen!=='main')return;const f=K.focus;
+ if(!f){drawSphere();spin()}else{stopSpin();if(f.t==='node')drawEgo(f.id);else if(f.t==='facet')drawFacet(f.i);else drawMe()}}
+svg.addEventListener('pointerenter',()=>{HOLD=true});
+svg.addEventListener('pointerleave',()=>{HOLD=false;DRAG=null;if(!K.focus)spin()});
+svg.addEventListener('focusin',()=>{HOLD=true});
+svg.addEventListener('focusout',()=>{HOLD=false;if(!K.focus)spin()});
+svg.addEventListener('pointerdown',e=>{if(!K.focus&&!e.target.closest('.nd,.core'))DRAG=[e.clientX,e.clientY]});
+svg.addEventListener('pointermove',e=>{if(!DRAG||K.focus)return;ROT.a+=(e.clientX-DRAG[0])*.01;ROT.b=Math.max(-1.3,Math.min(1.3,ROT.b+(e.clientY-DRAG[1])*.01));DRAG=[e.clientX,e.clientY];drawSphere()});
+svg.addEventListener('pointerup',()=>{DRAG=null});
+svg.addEventListener('keydown',e=>{if(K.focus||e.target!==svg)return;const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];if(!k)return;e.preventDefault();ROT.a+=k[0];ROT.b=Math.max(-1.3,Math.min(1.3,ROT.b+k[1]));drawSphere()});
+new ResizeObserver(()=>drawMap()).observe(svg);
+
+/* ---------- запасной разбор в браузере (если сервер недоступен или ключ Gemini не задан) ---------- */
+const KW={
+ fam:/(жена|муж|супруг|мама|мать|папа|отец|сын|дочь|дочка|брат|сестр|бабушк|дедушк|тёщ|теща|свекр|ребён|ребен|дети|семь)/i,
+ fri:/(друг|подруг|приятел|кум|товарищ)/i,
+ work:/(коллег|партн[её]р|клиент|начальник|руководител|директор|заказчик|подрядчик|наставник|ментор|сотрудник|команд[аы] проекта|дизайнер|разработчик|юрист|бухгалтер|маркетолог|продюсер|инструктор|тренер|гид|редактор|фотограф)/i,
+ hob:/(хобби|рыбалк|охот|музык|йог|бег |бегу|лыж|сноуборд|фотоохот)/i,
+ c1:/(близк|ближн|самы[йе] родн|каждый день|жена|муж|мама|папа|сын|дочь|брат|сестр|лучш)/i,
+ c3:/(знаком[ыо]й|шапочно|хочу познаком|периферия|видел раз|подписан)/i,
+ g:/(клуб|сообществ|команд[аы]|движени|ассоциац|союз|чат |группа|секци|федерац)/i,
+ t:/(курорт|город|долин|территор|парк|посёлок|поселок|регион|горы|ергаки|шерегеш|деревн)/i,
+ b:/(компани|кафе|ресторан|магазин|фитнес|студи|агентств|ооо|ип |отель|школ|прокат|салон|банк|фонд)/i};
+const FILL=/^(о|ой|так|ну|ещё|еще|вот|а|и|да|вспомнил[аи]?|кстати|слушай|запиши|добавь|у меня есть|у меня)[\s,!.:]+/i;
+const FILLW=/^(о|ой|так|ну|ещё|еще|вот|а|да|вспомнил[аи]?|кстати|слушай|запиши|добавь|у меня есть|у меня|и ещё|и еще)$/i;
+function cleanTok(t){let s=t.trim();for(let i=0;i<4;i++)s=s.replace(FILL,'').trim();return FILLW.test(s)?'':s}
+function nameIn(t){const m=t.match(/(^|[\s«"])([А-ЯЁA-Z][а-яёa-z]+(?:[\s-][А-ЯЁA-Z][а-яёa-z]+)?)/);return m?m[2]:null}
+const NOTNAME=/^(Я|Это|Мой|Моя|Мои|Наш|Наша|Он|Она|Они|Близкий|Близкая|Близкое|Дальний|Жена|Муж|Друг|Подруга|Коллега)$/;
+function parseLocal(text){
+ const toks=text.replace(/[—–]/g,',').split(/[,;.\n]|\sи\s/).map(cleanTok).filter(Boolean),out=[];
+ toks.forEach(t=>{let nm=nameIn(t);if(nm&&NOTNAME.test(nm.split(/\s/)[0]))nm=null;
+  const low=t.toLowerCase()+' ',org=KW.g.test(low)||KW.t.test(low)||KW.b.test(low);
+  if(org){const nn=t.replace(/^[«"]|[»"]$/g,'');out.push({n:nn.slice(0,1).toUpperCase()+nn.slice(1),bits:[],org:1});return}
+  if(nm){const rest=t.replace(nm,'').replace(/\s+/g,' ').trim();out.push({n:nm,bits:rest?[rest]:[]})}
+  else if(out.length)out[out.length-1].bits.push(t);
+  else out.push({n:t.slice(0,1).toUpperCase()+t.slice(1),bits:[]})});
+ return out.map(o=>{const all=(o.n+' '+o.bits.join(' ')).toLowerCase()+' ';
+  const e=KW.g.test(all)?'g':KW.t.test(all)?'t':KW.b.test(all)?'b':'p';
+  const c=KW.c3.test(all)?3:KW.c1.test(all)?1:2;
+  const f=e==='g'?3:e==='t'?4:KW.fam.test(all)?0:KW.fri.test(all)?1:KW.work.test(all)?2:KW.hob.test(all)?5:(c===1?1:2);
+  const r=o.bits.filter(b=>!/^(близкое|ближнее|дальнее|ближний|дальний)\s*(окружение|круг)?$/i.test(b)).join(', ');
+  return {n:o.n.slice(0,40),r:r.slice(0,80),e,c,f}});
+}
+
+/* ---------- узлы: сервер ↔ сфера ---------- */
+function fromServer(x){return {id:K.next++,sid:x.sid,n:x.n,r:x.r||'',e:x.e,c:x.c,f:x.f,l:x.l,src:x.src||''}}
+function mergeServer(list){const ids=[];(list||[]).forEach(s=>{let x=K.mine.nodes.find(n=>n.sid===s.sid);
+ if(x)Object.assign(x,{n:s.n,r:s.r||'',e:s.e,c:s.c,f:s.f,l:s.l});else{x=fromServer(s);K.mine.nodes.push(x)}ids.push(x.id)});return ids}
+async function saveNode(x){try{const r=await api('saveSphereNodes',T(),[{sid:x.sid,n:x.n,r:x.r,e:x.e,c:x.c,f:x.f,l:x.l}]);
+ if(r.ok&&r.nodes&&r.nodes[0]&&!x.sid)x.sid=r.nodes[0].sid;if(!r.ok)note(r.error||'Не сохранилось')}catch(e){note(e.message)}}
+async function dropNode(x){if(!x.sid)return;try{await api('deleteSphereNode',T(),x.sid)}catch(e){note(e.message)}}
+async function confirmNodes(list){const sids=list.map(x=>x.sid).filter(Boolean);if(!sids.length)return;try{await api('confirmSphere',T(),sids)}catch(e){note(e.message)}}
+async function saveProfile(d){try{await api('saveSphereProfile',T(),Object.assign({toured:K.toured,badges:K.badges},d||{}))}catch(e){}}
+
+/* ---------- гид ---------- */
+const Q=[
+ {k:'core',t:'Ближний круг',q:'Кто рядом с вами постоянно? Семья, близкие друзья, люди, без которых неделя не обходится.',ex:['жена Юля, сын Миша','Паша, дизайнер, близкий друг','мама и папа'],goal:5,cnt:d=>d.nodes.filter(x=>x.c===1).length},
+ {k:'far',t:'Дальний круг',q:'С кем вы работаете и пересекаетесь: коллеги, партнёры, клиенты, тренер, соседи?',ex:['Лена, аналитик, коллега','Сергей, директор курорта, партнёр','Дима, разработчик'],goal:8,cnt:d=>d.nodes.filter(x=>x.c===2).length},
+ {k:'places',t:'Сообщества и места',q:'Где вы бываете и к чему принадлежите: клубы, команды, курорты, любимые места, компании?',ex:['Лыжный клуб «Вершина»','курорт Золотая долина','фитнес-клуб у дома'],goal:3,cnt:d=>d.nodes.filter(x=>x.e!=='p').length},
+ {k:'edge',t:'Периферия',q:'Кого вы знаете шапочно или хотели бы узнать? Люди из отрасли, авторы, будущие партнёры.',ex:['знакомый фотограф Артём','хочу познакомиться с владельцем проката'],goal:3,cnt:d=>d.nodes.filter(x=>x.c===3).length},
+ {k:'ok',t:'Всё проверено',q:'Пройдитесь по новым узлам: подтвердите верные, поправьте круг и роль там, где я ошиблась.',ex:[],goal:1,cnt:d=>Q.slice(0,4).every(z=>z.cnt(d)>=z.goal)&&!d.nodes.some(x=>x.l==='k')?1:0}];
+const qDone=q=>q.cnt(K.mine)>=q.goal;
+const qCur=()=>Q.findIndex(q=>!qDone(q));
+const pct=()=>Math.round(100*Q.reduce((s,q)=>s+Math.min(1,q.cnt(K.mine)/q.goal),0)/Q.length);
+function checkBadges(){let got=null;Q.forEach(q=>{if(qDone(q)&&!K.badges.includes(q.k)){K.badges.push(q.k);got=q}});if(got){saveProfile();toast('Ступень пройдена: '+got.t+'. Мир заполнен на '+pct()+'%')}}
+
+/* ---------- обзор ---------- */
+const TOUR=[
+ {t:'Это мир человека',x:'В центре ядро: человек и всё, что он рассказал о себе. Вокруг люди, компании, места и сообщества, с которыми он связан. Это пример мира эксперта. Свой мир вы построите следом.',run:()=>{K.focus=null;K.inner=[];K.hl=null}},
+ {t:'Близость видна по глубине',x:'Ближний круг ближе к центру сферы, дальний глубже, периферия на поверхности. Сейчас подсвечен ближний круг. Сферу можно вращать мышью или стрелками.',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.c===1).map(x=>x.id)}},
+ {t:'Цвет связи — это грань',x:'Грань — сторона жизни: семья, друзья, работа, сообщества, места, хобби. Каждую грань человек открывает другим сам. Подсвечена грань «Эксперт».',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.f===0).map(x=>x.id)}},
+ {t:'Фигура показывает тип',x:'Круг — человек, квадрат — бизнес, треугольник — территория, шестиугольник — сообщество. Подсвечены не люди: фонд, курорт и лыжный клуб.',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.e!=='p').map(x=>x.id)}},
+ {t:'Карта-круг для любого узла',x:'Нажмите на человека или коннектор, и для него построится карта-круг: прямые связи, связи через одного и люди той же грани. Вот карта Сергея, директора курорта.',run:()=>{K.inner=[];K.hl=null;K.focus={t:'node',id:3}}},
+ {t:'Сфера внутри сферы',x:'Сообщество, бизнес и территория — свои миры со своими связями. Кнопка «Войти в сферу» открывает их. Вот лыжный клуб изнутри, вы в нём тоже есть.',run:()=>{K.hl=null;K.focus=null;K.inner=[10]}},
+ {t:'Теперь ваш мир',x:'Начнём с ближнего круга. Рассказывайте голосом или текстом, например: «Паша, дизайнер, близкий друг; жена Юля». Я поставлю людей в сферу, а вы поправите. То же можно наговорить боту @'+CFG.bot+' в Telegram.',run:()=>{K.hl=null;K.focus=null;K.inner=[]}}];
+
+/* ---------- мелочи интерфейса ---------- */
+let TT=null;
+function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(TT);TT=setTimeout(()=>{t.hidden=true},3800)}
+function note(s){K.msg=s;renderPanel()}
+const plur=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const circleWord=c=>['','ближний','дальний','периферия'][c];
+
+/* ---------- вход: почта или @ник → код (на почту и в Telegram) → сфера ---------- */
+function loginView(){const L=$('login');
+ if(!CFG.api){L.innerHTML='<h2>Сайт ещё не подключён</h2><p class="mut">В файле config.js нужно указать адрес кабинета, который оканчивается на /exec.</p>';return}
+ if(K.lstep==='id')L.innerHTML=`<h2>Вход в личный кабинет</h2>
+ <p class="mut">Здесь вы строите свой мир: людей, компании, места и сообщества вокруг себя.</p>
+ <label>Почта или ник в Telegram<input type="text" id="lid" autocomplete="username" inputmode="email" maxlength="80" placeholder="name@mail.ru или @ivan_petrov" value="${esc(K.login)}"></label>
+ <button class="btn a" id="lgo" ${K.lbusy?'disabled':''}>${K.lbusy?'Отправляю…':'Получить код'}</button>
+ <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Код придёт на почту, а если Telegram привязан — ещё и в бот @'+CFG.bot+'. Код можно попросить у бота командой /code.')}</p>`;
+ else if(K.lstep==='code')L.innerHTML=`<h2>Введите код</h2>
+ <p class="mut">Код из 6 цифр отправлен для <b>${esc(K.login)}</b>. Он действует 10 минут.</p>
+ <label>Код<input type="text" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+ <div class="row"><button class="btn a" id="lok" ${K.lbusy?'disabled':''}>${K.lbusy?'Проверяю…':'Войти'}</button><button class="btn q" id="lback">Другой адрес</button></div>
+ <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Нет письма? Проверьте папку «Спам» или напишите боту @'+CFG.bot+' команду /code.')}</p>`;
+ else L.innerHTML=`<h2>Как вас называть?</h2>
+ <p class="mut">Это имя будет в центре вашей сферы.</p>
+ <label>Имя<input type="text" id="lname" maxlength="24" autocomplete="given-name" placeholder="Например: Игорь"></label>
+ <button class="btn a" id="lname-go">Дальше</button>`;
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ const enter=(id,btn)=>{const e=$(id);if(e){e.addEventListener('keydown',ev=>{if(ev.key==='Enter')$(btn).click()});setTimeout(()=>e.focus(),30)}};
+ on('lgo',sendCode);enter('lid','lgo');
+ on('lok',checkCode);enter('lcode','lok');
+ on('lback',()=>{K.lstep='id';K.lmsg='';loginView()});
+ on('lname-go',async()=>{const v=$('lname').value.trim();if(!v){$('lname').focus();return}K.name=v.slice(0,24);await saveProfile({name:K.name});openMain()});enter('lname','lname-go');
+}
+async function sendCode(){const v=$('lid').value.trim();K.login=v;if(!v){$('lid').focus();return}
+ K.lbusy=true;K.lmsg='';loginView();
+ try{const r=await api('sendOTP',v);K.lbusy=false;if(r.ok){K.lstep='code';K.lmsg=''}else K.lmsg=r.error||'Не получилось'}catch(e){K.lbusy=false;K.lmsg=e.message}
+ loginView()}
+async function checkCode(){const c=$('lcode').value.replace(/\D/g,'');if(c.length!==6){K.lmsg='Код — 6 цифр';loginView();return}
+ K.lbusy=true;K.lmsg='';loginView();
+ try{const r=await api('verifyOTP',K.login,c);K.lbusy=false;
+  if(!r.ok){K.lmsg=r.error||'Неверный код';loginView();return}
+  K.token=r.token;localStorage.setItem('mm_token',r.token);await loadSphere(true)}
+ catch(e){K.lbusy=false;K.lmsg=e.message;loginView()}}
+async function loadSphere(fresh){
+ const r=await api('getSphere',T());if(!r.ok){logout(true);return}
+ K.me=r.me;K.ai=!!r.ai;if(r.bot)CFG.bot=r.bot;K.name=r.me.name||'';K.toured=!!r.profile.toured;K.badges=r.profile.badges||[];
+ K.next=1;K.mine.nodes=(r.nodes||[]).map(fromServer);
+ if(!K.name&&fresh){K.screen='login';K.lstep='name';render();return}
+ openMain()}
+function openMain(){K.screen='main';K.mine.core=K.name||'Я';
+ if(K.toured){K.tour=TOUR.length;K.view='mine'}else{K.tour=0;K.view='demo';TOUR[0].run()}render()}
+function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});localStorage.removeItem('mm_token');K.token='';K.screen='login';K.lstep='id';K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];render()}
+
+async function linkTg(){try{const r=await api('linkTelegram',T());if(r.ok){window.open(r.url,'_blank','noopener');toast('В Telegram нажмите «Запустить» — бот привяжет чат. Ссылка действует 10 минут.')}else toast(r.error||'Не получилось')}catch(e){toast(e.message)}}
+function header(){const w=$('who');
+ if(K.screen!=='main'){w.innerHTML='';return}
+ const tg=K.me&&K.me.tgLinked?`<span class="sm">Telegram: ${esc(K.me.telegram||'привязан')} ✓</span>`:`<button class="btn q" id="tglink">Привязать Telegram</button>`;
+ w.innerHTML=`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span>${tg}<a class="btn q" href="${esc(CFG.api)}" target="_blank" rel="noopener">Загрузить материалы</a><button class="btn q" id="relog">Выйти</button>`;
+ $('relog').onclick=()=>logout(false);const b=$('tglink');if(b)b.onclick=linkTg}
+
+function mapbar(){const d=D(),f=K.focus,mb=$('mapbar');
+ if(K.screen!=='main'){mb.innerHTML='';return}
+ const path=[K.view==='demo'?'Пример':K.mine.core];K.inner.forEach((id,i)=>path.push(world(K.inner.slice(0,i+1),DEMO).core));
+ const lab=!f?'Сфера: весь мир сразу':f.t==='me'?'Карта-круг: '+d.core:f.t==='facet'?'Карта-круг грани «'+d.facets[f.i]+'»':'Карта-круг: '+((byId(f.id)||{}).n||'');
+ const sw=K.tour>=TOUR.length?`<div class="row" role="group" aria-label="Какую сферу показать"><button class="chip" id="v-mine" aria-pressed="${K.view==='mine'}">Мой мир</button><button class="chip" id="v-demo" aria-pressed="${K.view==='demo'}">Пример</button></div>`:'';
+ mb.innerHTML=`${sw}${K.inner.length?`<span class="mut sm" style="flex:1 1 100%">${path.map(esc).join(' › ')}</span><button class="btn q" id="up">Назад: ${esc(path[path.length-2])}</button>`:''}
+ <span class="mut sm" style="flex:1 1 100%">${esc(lab)}. ${f?'':'Выберите узел, ядро или грань, и для него построится карта-круг.'}</span>
+ <button class="btn ${f?'a':'q'}" id="tosphere" ${f?'':'aria-pressed="true"'}>Сфера</button>
+ ${d.facets.map((x,i)=>`<button class="chip fc" data-i="${i}" aria-pressed="${!!f&&f.t==='facet'&&f.i===i}"><span class="dot" style="background:${COL[i%7]}"></span>${esc(x)}</button>`).join('')}`;
+ const up=$('up');if(up)up.onclick=()=>{K.inner=K.inner.slice(0,-1);K.focus=null;K.sel=null;render()};
+ $('tosphere').onclick=()=>{K.focus=null;K.sel=null;render()};
+ const vm=$('v-mine'),vd=$('v-demo');if(vm){vm.onclick=()=>{K.view='mine';K.inner=[];K.focus=null;K.sel=null;K.hl=null;render()};vd.onclick=()=>{K.view='demo';K.inner=[];K.focus=null;K.sel=null;K.hl=null;render()}}
+ mb.querySelectorAll('.fc').forEach(b=>b.onclick=()=>{stopSpin();K.focus={t:'facet',i:+b.dataset.i};K.sel=null;render()});
+}
+
+/* ---------- панель ---------- */
+function tourPanel(){const s=TOUR[K.tour];
+ return `<div class="tour"><div class="n">Обзор · шаг ${K.tour+1} из ${TOUR.length}</div><h2>${esc(s.t)}</h2><p>${esc(s.x)}</p>
+ <div class="row">${K.tour?'<button class="btn q" id="t-back">Назад</button>':''}${K.tour<TOUR.length-1?'<button class="btn a" id="t-next">Далее</button><button class="btn q" id="t-skip">Пропустить обзор</button>':'<button class="btn a" id="t-go">Построить свой мир</button>'}</div></div>`}
+function nodeCard(x){const d=D(),mine=K.view==='mine'&&!K.inner.length;
+ if(K.edit===x.id&&mine){return `<div class="box"><h2>Править: ${esc(x.n)}</h2>
+  <label>Имя или название<input type="text" id="e-n" maxlength="40" value="${esc(x.n)}"></label>
+  <label>Кем приходится, роль<input type="text" id="e-r" maxlength="80" value="${esc(x.r||'')}"></label>
+  <div class="grid2"><label>Тип<select id="e-e">${Object.entries(ET).map(([k,v])=>`<option value="${k}" ${x.e===k?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label>Круг<select id="e-c">${[1,2,3].map(c=>`<option value="${c}" ${x.c===c?'selected':''}>${CIR[c]}</option>`).join('')}</select></label></div>
+  <label>Грань<select id="e-f">${d.facets.map((f,i)=>`<option value="${i}" ${x.f===i?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
+  <div class="row"><button class="btn a" id="e-save">Сохранить</button><button class="btn q" id="e-cancel">Отмена</button><button class="btn q" id="e-del">Убрать из сферы</button></div></div>`}
+ return `<div class="box"><h2>${esc(x.n)}</h2><p class="mut">${esc(ET[x.e||'p'])}${x.r?' · '+esc(x.r):''}<br>${esc(CIR[x.c])} круг · грань «${esc(d.facets[x.f])}»${x.l==='k'&&mine?' · ждёт подтверждения':''}${mine&&x.src?' · из: '+esc(x.src):''}</p>
+ <div class="row">${mine?`${x.l==='k'?'<button class="btn a" id="n-ok">Верно</button>':''}<button class="btn q" id="n-edit">Править</button>`:''}${x.e&&x.e!=='p'&&K.view==='demo'?'<button class="btn q" id="n-in">Войти в сферу</button>':''}${x.e&&x.e!=='p'&&mine?'<span class="mut sm">Своя сфера этого узла откроется, когда он подключится к системе.</span>':''}<button class="btn q" id="n-close">Закрыть</button></div></div>`}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const CAN_REC=!!(navigator.mediaDevices&&window.MediaRecorder);
+function inputBox(){
+ return `<div class="box"><h3>Расскажите, кто рядом</h3>
+ <p class="mut sm">Голосом или текстом, как удобно. Например: «О, вспомнил: Паша, дизайнер, близкий друг, и жена Юля».</p>
+ <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><textarea id="say" aria-label="Кого добавить в сферу" placeholder="Паша, дизайнер, близкий друг; жена Юля">${esc(K.live)}</textarea>${SR||CAN_REC?`<button class="mic" id="mic" aria-label="Говорить" aria-pressed="false">ГОЛОС</button>`:''}</div>
+ <div class="live" id="partial"></div>
+ <div class="row"><button class="btn a" id="put" ${K.busy?'disabled':''}>${K.busy?'Разбираю…':'Поставить в сферу'}</button><span class="mut sm">${esc(K.msg)}</span></div>
+ <p class="mut sm">Фраза уходит на разбор нейросети Gemini. В роль не нужно писать личное о человеке: здоровье, деньги, взгляды — только кем он вам приходится.</p></div>`}
+function pendingBox(){const p=K.mine.nodes.filter(x=>x.l==='k');if(!p.length)return '';
+ return `<div class="box"><div class="row" style="justify-content:space-between"><h3>Новое в сфере: ${p.length}</h3><button class="btn" id="ok-all">Всё верно</button></div>
+ <ul class="list">${p.map(x=>`<li><span class="who"><b>${esc(x.n)}</b><span class="mut sm">${esc(ET[x.e])}${x.r?' · '+esc(x.r):''} · ${circleWord(x.c)} круг · ${esc(MYF[x.f])}${x.src?' · из: '+esc(x.src):''}</span></span>
+ <span class="row"><button class="btn q pk" data-a="ok" data-id="${x.id}" aria-label="Верно: ${esc(x.n)}">Верно</button><button class="btn q pk" data-a="ed" data-id="${x.id}" aria-label="Править: ${esc(x.n)}">Править</button><button class="btn q pk" data-a="rm" data-id="${x.id}" aria-label="Убрать: ${esc(x.n)}">Убрать</button></span></li>`).join('')}</ul></div>`}
+function guideBox(){const qi=qCur(),p=pct();
+ const steps=`<div class="steps">${Q.map((q,i)=>`<span class="${qDone(q)?'done':i===qi?'cur':''}">${i+1}. ${esc(q.t)}</span>`).join('')}</div>`;
+ const bar=`<div><div class="row" style="justify-content:space-between"><span class="sm">Мир заполнен</span><b>${p}%</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="Мир заполнен"><i style="width:${p}%"></i></div></div>`;
+ const badges=K.badges.length?`<div class="badges">${K.badges.map(k=>{const q=Q.find(z=>z.k===k);return q?`<span class="badge">✓ ${esc(q.t)}</span>`:''}).join('')}</div>`:'';
+ if(qi<0)return `<div class="box"><h3>Гид</h3>${steps}${bar}${badges}<div class="quest"><b>Базовая сфера собрана</b><span>Дальше добавляйте людей по ходу жизни: вспомнили кого-то, скажите одной фразой здесь или боту @${esc(CFG.bot)}.</span></div></div>`;
+ const q=Q[qi],n=q.cnt(K.mine);
+ return `<div class="box"><h3>Гид</h3>${steps}${bar}<div class="quest"><b>Ступень ${qi+1} из ${Q.length}: ${esc(q.t)}</b><span>${esc(q.q)}</span>
+ ${q.goal>1?`<span class="sm">Есть ${n} из ${q.goal}</span><div class="bar"><i style="width:${Math.min(100,100*n/q.goal)}%"></i></div>`:''}
+ ${q.ex.length?`<div class="chips">${q.ex.map((e,i)=>`<button class="chip ex" data-i="${i}">${esc(e)}</button>`).join('')}</div><span class="mut sm">Нажмите пример, чтобы подставить его, и поправьте под себя.</span>`:''}</div>${badges}
+ ${K.mine.nodes.filter(x=>x.c===1).length>15?'<p class="mut sm">В ближнем круге обычно до 15 человек. Возможно, часть стоит перенести в дальний.</p>':''}</div>`}
+function tgBox(){if(K.me&&K.me.tgLinked)return `<div class="box"><p class="mut sm">Людей можно наговаривать и боту @${esc(CFG.bot)} в Telegram: они появятся здесь как новые.</p><div class="row"><button class="btn q" id="re-load">Обновить сферу</button><button class="btn q" id="re-tour">Пройти обзор ещё раз</button></div></div>`;
+ return `<div class="box"><h3>Telegram</h3><p class="mut sm">Привяжите бот @${esc(CFG.bot)}: в него будут приходить коды входа, и в него можно наговаривать людей голосом с телефона.</p><div class="row"><button class="btn q" id="tglink2">Привязать Telegram</button><button class="btn q" id="re-tour">Пройти обзор ещё раз</button></div></div>`}
+function renderPanel(){const pn=$('panel');if(K.screen!=='main')return;
+ if(K.tour<TOUR.length){pn.innerHTML=tourPanel();bindTour();return}
+ const x=K.sel!=null?byId(K.sel):null;
+ if(K.view==='demo'){pn.innerHTML=(x?nodeCard(x):'')+`<div class="box"><h3>Это пример</h3><p class="mut">Пример мира эксперта, чтобы было с чем сравнить. Свой мир открывается кнопкой «Мой мир» над сферой.</p><div class="row"><button class="btn q" id="re-tour">Пройти обзор ещё раз</button></div></div>`;bindPanel();return}
+ pn.innerHTML=(x?nodeCard(x):'')+inputBox()+pendingBox()+guideBox()+tgBox();
+ bindPanel()}
+function bindTour(){
+ const go=i=>{K.tour=i;K.view='demo';K.sel=null;TOUR[i].run();render()};
+ const b=$('t-back'),n=$('t-next'),s=$('t-skip'),g=$('t-go');
+ if(b)b.onclick=()=>go(K.tour-1);if(n)n.onclick=()=>go(K.tour+1);
+ const fin=()=>{K.tour=TOUR.length;K.toured=true;K.view='mine';K.inner=[];K.focus=null;K.hl=null;K.sel=null;saveProfile();render();const t=$('say');if(t)t.focus()};
+ if(s)s.onclick=fin;if(g)g.onclick=fin}
+function bindPanel(){
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('re-tour',()=>{K.tour=0;K.view='demo';K.sel=null;TOUR[0].run();render()});
+ on('re-load',async()=>{try{await loadSphere(false);toast('Сфера обновлена')}catch(e){toast(e.message)}});
+ on('tglink2',linkTg);
+ on('n-close',()=>{K.sel=null;K.edit=null;renderPanel()});
+ on('n-in',()=>{const x=byId(K.sel);if(!x)return;K.inner=[...K.inner,x.id];K.focus=null;K.sel=null;render()});
+ on('n-ok',()=>{const x=byId(K.sel);if(!x)return;x.l='a';confirmNodes([x]);checkBadges();render()});
+ on('n-edit',()=>{K.edit=K.sel;renderPanel();const e=$('e-n');if(e)e.focus()});
+ on('e-cancel',()=>{K.edit=null;renderPanel()});
+ on('e-save',()=>{const x=byId(K.edit);if(!x)return;const nn=$('e-n').value.trim();if(!nn){$('e-n').focus();return}
+  x.n=nn.slice(0,40);x.r=$('e-r').value.trim().slice(0,80);x.e=$('e-e').value;x.c=+$('e-c').value;x.f=+$('e-f').value;x.l='a';K.edit=null;saveNode(x);checkBadges();toast('Сохранено: '+x.n);render()});
+ on('e-del',()=>removeNode(K.edit));
+ on('ok-all',()=>{const p=K.mine.nodes.filter(x=>x.l==='k');p.forEach(x=>{x.l='a'});api('confirmSphere',T(),'all').catch(e=>note(e.message));checkBadges();toast('Подтверждено: '+p.length);render()});
+ document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,x=K.mine.nodes.find(n=>n.id===id);if(!x)return;
+  if(b.dataset.a==='ok'){x.l='a';confirmNodes([x]);checkBadges();render()}
+  else if(b.dataset.a==='ed'){K.sel=id;K.edit=id;K.focus={t:'node',id};render();const e=$('e-n');if(e)e.focus()}
+  else removeNode(id)});
+ document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{const q=Q[qCur()];const t=$('say');t.value=q.ex[+b.dataset.i];K.live=t.value;t.focus()});
+ const t=$('say');if(t)t.oninput=()=>{K.live=t.value};
+ on('put',putText);
+ const m=$('mic');if(m)m.onclick=toggleMic;
+}
+function removeNode(id){const i=K.mine.nodes.findIndex(n=>n.id===id);if(i<0)return;const x=K.mine.nodes[i];K.mine.nodes.splice(i,1);K.mine.ties=K.mine.ties.filter(t=>!t.includes(id));
+ if(K.sel===id){K.sel=null;K.edit=null;K.focus=null}dropNode(x);toast('Убрано из сферы: '+x.n);render()}
+
+/* ---------- голос: диктовка в браузере (Chrome, Edge, Safari) или запись → разбор на сервере ---------- */
+let LIST=false,REC=null,RECOG=null,CHUNKS=[];
+function micState(on){LIST=on;const m=$('mic');if(m){m.classList.toggle('on',on);m.setAttribute('aria-pressed',String(on));m.textContent=on?'СТОП':'ГОЛОС'}}
+function toggleMic(){
+ if(LIST){if(RECOG)RECOG.stop();if(REC&&REC.state!=='inactive')REC.stop();return}
+ if(SR){RECOG=new SR();RECOG.lang='ru-RU';RECOG.interimResults=true;RECOG.continuous=true;
+  RECOG.onresult=ev=>{let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}
+   const p=$('partial');if(p)p.textContent=part;if(fin){const t=$('say');K.live=((t?t.value:K.live)+' '+fin).trim();if(t)t.value=K.live}};
+  RECOG.onerror=ev=>{micState(false);if(ev.error==='not-allowed')note('Микрофон не разрешён: разрешите его в адресной строке браузера или пишите текстом')};
+  RECOG.onend=()=>{micState(false);const p=$('partial');if(p)p.textContent=''};
+  try{RECOG.start();micState(true)}catch(e){note('Голос не запустился, можно писать текстом')}return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{CHUNKS=[];REC=new MediaRecorder(st);
+  REC.ondataavailable=e=>{if(e.data.size)CHUNKS.push(e.data)};
+  REC.onstop=()=>{st.getTracks().forEach(t=>t.stop());micState(false);const b=new Blob(CHUNKS,{type:REC.mimeType||'audio/webm'});sendAudio(b)};
+  REC.start();micState(true);const p=$('partial');if(p)p.textContent='Идёт запись… Нажмите «Стоп», когда закончите.'})
+ .catch(()=>note('Микрофон не разрешён: разрешите его в адресной строке браузера или пишите текстом'))}
+function sendAudio(blob){const p=$('partial');if(p)p.textContent='';if(blob.size>9.5*1024*1024){note('Запись слишком длинная, скажите короче');return}
+ const fr=new FileReader();fr.onload=()=>{const b64=String(fr.result).split(',')[1];runParse({audio:b64,mime:(blob.type||'audio/webm').split(';')[0]},'')};fr.readAsDataURL(blob)}
+
+/* ---------- разбор: сервер (Gemini) → при сбое разбор в браузере ---------- */
+async function putText(){const t=$('say'),text=(t?t.value:K.live).trim();if(!text){note('Скажите или напишите хотя бы одно имя');return}
+ if(LIST&&RECOG){try{RECOG.stop()}catch(e){}}
+ runParse({text},text)}
+async function runParse(payload,text){
+ K.busy=true;K.msg='';renderPanel();
+ let ids=[],how='',names=[];
+ try{const r=await api('parseSphere',T(),payload);
+  if(r.ok){ids=mergeServer((r.added||[]).concat(r.updated||[]));how='gemini';names=(r.added||[]).concat(r.updated||[]).map(x=>x.n)}
+  else if(r.error==='no_ai'&&text){const list=parseLocal(text).map(o=>Object.assign(o,{l:'k'}));const s=await api('saveSphereNodes',T(),list);if(s.ok){ids=mergeServer(s.nodes);names=s.nodes.map(x=>x.n);how='local'}else throw new Error(s.error)}
+  else throw new Error(r.error||'Не получилось разобрать')}
+ catch(e){K.busy=false;K.msg=e.message;renderPanel();return}
+ K.busy=false;
+ if(!ids.length){K.msg='Не нашла здесь имён. Попробуйте так: «Юля, жена»';renderPanel();return}
+ K.live='';K.msg=(how==='gemini'?'Разобрала: ':'Поставила: ')+names.join(', ')+'. Проверьте ниже.';
+ K.view='mine';K.inner=[];K.focus=null;K.sel=null;K.hl=ids;render();
+ setTimeout(()=>{K.hl=null;if(!K.focus)drawMap()},2600)}
+
+/* ---------- отрисовка и запуск ---------- */
+function render(){
+ $('s-login').hidden=K.screen!=='login';$('s-main').hidden=K.screen!=='main';
+ K.mine.core=K.name||'Я';header();
+ if(K.screen==='main'){mapbar();drawMap();renderPanel()}else{stopSpin();loginView()}}
+render();
+if(K.token&&CFG.api)loadSphere(false).catch(()=>{K.screen='login';render()});
+</script>
+</body>
+</html>
