@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Мой мир · личный кабинет</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="Личный кабинет «Мой мир»: сфера вашего окружения — люди, компании, места и сообщества.">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +20,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,san
 .band{padding:clamp(16px,2.4vw,28px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header{background:var(--sea)}
+header.band{padding-top:10px;padding-bottom:10px}
+#s-main.band{padding-top:12px;padding-bottom:12px}
 header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0;font-weight:800}
 h2{font-size:21px;line-height:1.2;margin:0 0 8px}
@@ -169,7 +174,12 @@ function fpos(d){const P={},nf=d.facets.length,sh=[0,.5,.75,1],grp={};
   P[x.id]=[r*Math.cos(lat)*Math.cos(lon),r*Math.sin(lat),r*Math.cos(lat)*Math.sin(lon)]}));return P}
 function proj(p,w){const [x,y,z]=p,ca=Math.cos(ROT.a),sa=Math.sin(ROT.a),cb=Math.cos(ROT.b),sb=Math.sin(ROT.b);
  const x1=x*ca+z*sa,z1=-x*sa+z*ca,y2=y*cb-z1*sb,z2=y*sb+z1*cb,R=w/2-56;return [w/2+x1*R,w/2+y2*R,z2]}
-function geo(){const w=svg.clientWidth||600;svg.setAttribute('viewBox','0 0 '+w+' '+w);svg.setAttribute('height',w);return w}
+function geo(){/* сфера и подписи под ней целиком в высоту окна */
+ const par=svg.parentNode,aw=Math.min(par.clientWidth||600,660),top=svg.getBoundingClientRect().top+window.scrollY,
+  ks=svg.nextElementSibling,kh=ks?ks.offsetHeight+10:0,vh=window.innerHeight-top-kh-14,
+  w=Math.max(280,Math.floor(Math.min(aw,vh>0?vh:aw)));
+ svg.style.width=w+'px';svg.setAttribute('viewBox','0 0 '+w+' '+w);svg.setAttribute('height',w);return w}
+let RZ;window.addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(K.screen==='main')drawMap()},120)});
 function bindNodes(){
  svg.querySelectorAll('.nd').forEach(g=>{const f=()=>{stopSpin();const id=+g.dataset.id;K.sel=id;K.edit=null;K.focus={t:'node',id};render()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
  svg.querySelectorAll('.core,.me').forEach(c=>{const f=()=>{stopSpin();K.focus={t:'me'};K.sel=null;render()};c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
