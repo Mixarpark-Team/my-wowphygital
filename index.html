@@ -15,7 +15,7 @@
 <style>
 /* Гамма my (единый дизайн WOWPHYGITAL, 17.12.2026): прохладная морская база, морская и глиняная заливки.
    Правило: заливка всегда ПОД линией, обводкой или буквой — линии рисуются поверх. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#e4eeee,#143546);--fill:light-dark(#cfe3e3,#24525c);--clay:light-dark(#ebcfc6,#5a3a31);--ring:light-dark(#2f6670,#8cc6cb);--acc:light-dark(#2f6670,#8cc6cb);--core:#2f6670;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#dce5e4,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#e4eeee,#143546);--fill:light-dark(#a9cfd0,#2d6670);--clay:light-dark(#ebcfc6,#5a3a31);--ring:light-dark(#2f6670,#8cc6cb);--acc:light-dark(#2f6670,#8cc6cb);--core:#2f6670;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#dce5e4,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -114,7 +114,7 @@ const CFG=window.SE||{api:'',bot:'SpatialEcosystemBot'};
 const CK=['ядро','ближний круг','дальний круг','периферия'];
 const CIR=['Ядро','Ближний','Дальний','Периферия'];
 const COL=['#2f6670','#9a4a3a','#74581a','#5e4e8e','#3d6a4e','#34508f','#7a5c3e'];
-const COLF=['#cfe3e3','#ebcfc6','#eadbb5','#d9d2ea','#c9dcce','#cbd6ea','#e6d8c8'];
+const COLF=['#a9cfd0','#ebcfc6','#eadbb5','#d9d2ea','#c9dcce','#cbd6ea','#e6d8c8'];
 const ET={p:'Человек',b:'Бизнес',t:'Территория',g:'Сообщество'};
 const N=(n,r,f,c,l,t,s,want,give,d)=>({n,r,f,c,l,t,s,want,give,d});
 /* ---------- пример мира эксперта (из прототипа «Мой мир») ---------- */
@@ -222,7 +222,7 @@ function drawEgo(id){const d=D(),X=byId(id);if(!X){K.focus=null;return drawSpher
  const nb=i=>d.ties.filter(t=>t.includes(i)).map(t=>t[0]===i?t[1]:t[0]).filter(j=>byId(j));
  const r1=nb(id),r2=[...new Set(r1.flatMap(nb))].filter(i=>i!==id&&!r1.includes(i)),r3=d.nodes.filter(x=>x.f===X.f&&x.id!==id&&!r1.includes(x.id)&&!r2.includes(x.id)).map(x=>x.id);
  const rg=[[-1,...r1],r2,r3],pos={};
- FL=`<circle cx="${cx}" cy="${cy}" r="${rr[1]}" fill="${COLF[X.f%7]}" fill-opacity=".35"/>`;
+ FL=`<circle cx="${cx}" cy="${cy}" r="${rr[1]}" fill="var(--sea)"/>`;
  let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
  ['ближнее у '+X.n,'через одного','та же грань: '+d.facets[X.f]].forEach((t,i)=>{o+=`<text x="${cx+6}" y="${cy-rr[i+1]+16}" font-size="13" fill="var(--ring)">${esc(t)}</text>`});
  rg.forEach((g,ri)=>g.forEach((nid,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+ri*.4;pos[nid]=[cx+rp[ri+1]*Math.cos(a),cy+rp[ri+1]*Math.sin(a)]}));
@@ -238,7 +238,7 @@ function drawEgo(id){const d=D(),X=byId(id);if(!X){K.focus=null;return drawSpher
  if(!r1.length&&!r3.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">Других связей у этого узла пока нет</text>`;
  svg.innerHTML=FL+o;bindNodes()}
 function drawFacet(fi){const d=D(),col=COL[fi%7],w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings(w),ns=d.nodes.filter(x=>x.f===fi),pos={};
- FL=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${COLF[fi%7]}" fill-opacity=".3"/>`;
+ FL=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--sea)"/>`;
  let o='';
  for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/><text x="${cx+6}" y="${cy-rr[i]+16}" font-size="13" fill="var(--ring)">${CIR[i].toLowerCase()}</text>`;
  [1,2,3].forEach(c=>{const g=ns.filter(x=>x.c===c);g.forEach((x,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+c*.5;pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})});
