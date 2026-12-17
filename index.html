@@ -10,13 +10,15 @@
 <meta name="description" content="Личный кабинет «Мой мир»: сфера вашего окружения — люди, компании, места и сообщества.">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#bfe3ee,#143546);--ring:light-dark(#a8551b,#d58a4f);--acc:#d6127e;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#13242e2e,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a)}
+/* Гамма my (единый дизайн WOWPHYGITAL, 17.12.2026): прохладная морская база, морская и глиняная заливки.
+   Правило: заливка всегда ПОД линией, обводкой или буквой — линии рисуются поверх. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#e4eeee,#143546);--fill:light-dark(#cfe3e3,#24525c);--clay:light-dark(#ebcfc6,#5a3a31);--ring:light-dark(#2f6670,#8cc6cb);--acc:light-dark(#2f6670,#8cc6cb);--core:#2f6670;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#dce5e4,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(16px,2.4vw,28px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 header{background:var(--sea)}
@@ -30,32 +32,32 @@ p{margin:0 0 10px}
 a{color:var(--acc)}
 .mut{color:var(--mut)}
 .sm{font-size:14px}
-.err{color:var(--acc);font-weight:600}
+.err{color:light-dark(#9a4a3a,#e3a99a);font-weight:600}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{border:0;background:var(--ink);color:var(--bg);font:600 15px Overpass,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.btn.a{background:var(--acc);color:#fff}
+.btn{border:0;background:var(--ink);color:var(--bg);font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.a{background:var(--acc);color:var(--bg)}
 .btn.q{background:transparent;color:var(--ink);border:1px solid var(--ln)}
 .btn:disabled{opacity:.45;cursor:default}
-.chip{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:22px;min-height:44px;padding:0 14px;font:15px Overpass,sans-serif;cursor:pointer}
-.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.chip{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 14px;font:15px Manrope,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--sea);color:var(--ink);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
 #map{width:100%;display:block;max-width:660px;margin:0 auto;touch-action:manipulation}
-#map text{font-family:Overpass,sans-serif}
+#map text{font-family:Manrope,sans-serif}
 #mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .keys{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;color:var(--mut);font-size:14px;margin-top:6px}
 .keys svg{vertical-align:middle;margin-right:5px}
 .panel{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--ln);display:grid;gap:18px}
 .box{display:grid;gap:10px}
 .box+.box{border-top:1px solid var(--ln);padding-top:16px}
-textarea,input[type=text],input[type=email],input[type=tel],select{width:100%;font:16px Overpass,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+textarea,input[type=text],input[type=email],input[type=tel],select{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
 textarea{min-height:84px;resize:vertical}
 label{font-weight:600;font-size:14px;display:grid;gap:4px}
-.mic{width:52px;height:52px;border-radius:50%;border:0;background:var(--acc);color:#fff;font:800 12px Overpass,sans-serif;cursor:pointer;flex:none}
-.mic.on{box-shadow:0 0 0 8px #d6127e44}
+.mic{width:52px;height:52px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:800 12px Manrope,sans-serif;cursor:pointer;flex:none}
+.mic.on{box-shadow:0 0 0 6px var(--fill)}
 .live{color:var(--mut);font-size:14px;min-height:1.4em}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--ln)}
@@ -95,10 +97,10 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
    <div id="mapbar"></div>
    <svg id="map" role="group" aria-label="Сфера мой мир" tabindex="0"></svg>
    <div class="keys" aria-hidden="true">
-    <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--ink)"/></svg>человек</span>
-    <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="2" fill="var(--ink)"/></svg>бизнес</span>
-    <span><svg width="16" height="14"><polygon points="8,1 15,13 1,13" fill="var(--ink)"/></svg>территория</span>
-    <span><svg width="16" height="14"><polygon points="8,0 15,4 15,10 8,14 1,10 1,4" fill="var(--ink)"/></svg>сообщество</span>
+    <span><svg width="18" height="18" viewBox="-2 -2 18 18"><circle cx="8" cy="8" r="6" fill="var(--fill)"/><circle cx="7" cy="7" r="6" fill="none" stroke="var(--ink)" stroke-width="1.4"/></svg>человек</span>
+    <span><svg width="18" height="18" viewBox="-2 -2 18 18"><rect x="3" y="3" width="9" height="9" rx="2" fill="var(--clay)"/><rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.4"/></svg>бизнес</span>
+    <span><svg width="20" height="18" viewBox="-2 -2 20 18"><polygon points="7,2 14,13 0,13" fill="var(--fill)"/><polygon points="8,1 15,13 1,13" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/></svg>территория</span>
+    <span><svg width="20" height="18" viewBox="-2 -2 20 18"><polygon points="8,0 15,4 15,10 8,14 1,10 1,4" fill="var(--clay)"/><polygon points="8,0 15,4 15,10 8,14 1,10 1,4" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/></svg>сообщество</span>
     <span><svg width="16" height="14"><circle cx="8" cy="7" r="5" fill="none" stroke="var(--ink)" stroke-dasharray="2 2"/></svg>новое, ждёт подтверждения</span>
    </div>
   </div>
@@ -111,7 +113,8 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 const CFG=window.SE||{api:'',bot:'SpatialEcosystemBot'};
 const CK=['ядро','ближний круг','дальний круг','периферия'];
 const CIR=['Ядро','Ближний','Дальний','Периферия'];
-const COL=['#0b6e99','#d6127e','#c77d00','#6a4bc4','#2f8f8a','#a8551b','#4f7d2c'];
+const COL=['#2f6670','#9a4a3a','#74581a','#5e4e8e','#3d6a4e','#34508f','#7a5c3e'];
+const COLF=['#cfe3e3','#ebcfc6','#eadbb5','#d9d2ea','#c9dcce','#cbd6ea','#e6d8c8'];
 const ET={p:'Человек',b:'Бизнес',t:'Территория',g:'Сообщество'};
 const N=(n,r,f,c,l,t,s,want,give,d)=>({n,r,f,c,l,t,s,want,give,d});
 /* ---------- пример мира эксперта (из прототипа «Мой мир») ---------- */
@@ -158,13 +161,24 @@ async function api(fn,...args){
 const T=()=>K.token;
 
 /* ---------- рисование (из прототипа) ---------- */
-function shp(e,x,y,r,a){e=e||'p';let s;
- if(e==='b')s=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="3" ${a}/>`;
- else if(e==='t')s=`<polygon points="${x},${y-r*1.25} ${x+r*1.15},${y+r*.85} ${x-r*1.15},${y+r*.85}" ${a}/>`;
- else if(e==='g'){const p=[];for(let k=0;k<6;k++){const t=Math.PI/6+k*Math.PI/3;p.push((x+r*1.15*Math.cos(t)).toFixed(1)+','+(y+r*1.15*Math.sin(t)).toFixed(1))}s=`<polygon points="${p.join(' ')}" ${a}/>`}
- else s=`<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
+/* Слои рисунка: FL — заливки (внизу), затем линии, затем обводки и подписи. Линии всегда поверх заливок. */
+let FL='';
+function geom(e,x,y,r,a){e=e||'p';
+ if(e==='b')return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="3" ${a}/>`;
+ if(e==='t')return `<polygon points="${x},${y-r*1.25} ${x+r*1.15},${y+r*.85} ${x-r*1.15},${y+r*.85}" ${a}/>`;
+ if(e==='g'){const p=[];for(let k=0;k<6;k++){const t=Math.PI/6+k*Math.PI/3;p.push((x+r*1.15*Math.cos(t)).toFixed(1)+','+(y+r*1.15*Math.sin(t)).toFixed(1))}return `<polygon points="${p.join(' ')}" ${a}/>`}
+ return `<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`}
+/* смещённая заливка: из 10 узлов 4 на месте, 4 сдвинуты на 1.5px в разные стороны, 2 меньше и внутри контура */
+const OFS=['s','o','s','i','o','s','o','s','i','o'],ODIR=[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[0,1],[-1,0],[0,-1]];
+function shp(e,x,y,r,a,id,op){e=e||'p';const k=a.k,i=(id|0)%10,m=OFS[i],d=ODIR[((id|0)*5+3)%8];
+ if(!k){const tf=m==='o'?`transform="translate(${d[0]*1.5} ${d[1]*1.5})"`:m==='i'?`transform="translate(${x+d[0]*1.2} ${y+d[1]*1.2}) scale(.68) translate(${-x} ${-y})"`:'';
+  FL+=`<g ${tf} opacity="${op==null?1:op}">${geom(e,x,y,r,`fill="${a.f}"`)}</g>`}
+ const s=geom(e,x,y,r,`fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" ${k?'stroke-dasharray="3 3"':''}`);
  return e==='p'?s:`<circle cx="${x}" cy="${y}" r="${r+7}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="2 3"/>`+s}
-const fill=(x,col)=>{const k=x.l==='k';return `fill="${k?'var(--bg)':col}" stroke="${k?col:'var(--bg)'}" stroke-width="2" ${k?'stroke-dasharray="3 3"':''}`};
+const fill=(x,col)=>({k:x.l==='k',f:col});
+/* отрезок между фигурами, обрезанный по их краям: линия не заходит под заливку */
+function seg(x1,y1,x2,y2,r1,r2,a){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;if(L<=r1+r2)return '';
+ return `<line x1="${(x1+dx*r1/L).toFixed(1)}" y1="${(y1+dy*r1/L).toFixed(1)}" x2="${(x2-dx*r2/L).toFixed(1)}" y2="${(y2-dy*r2/L).toFixed(1)}" ${a}/>`}
 const dash=x=>x.l==='a'?'':x.l==='p'?'stroke-dasharray="6 4"':'stroke-dasharray="1.5 4" stroke-linecap="round"';
 let ROT={a:.6,b:-.35},RAF=null,HOLD=false,DRAG=null;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -183,20 +197,23 @@ let RZ;window.addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>
 function bindNodes(){
  svg.querySelectorAll('.nd').forEach(g=>{const f=()=>{stopSpin();const id=+g.dataset.id;K.sel=id;K.edit=null;K.focus={t:'node',id};render()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
  svg.querySelectorAll('.core,.me').forEach(c=>{const f=()=>{stopSpin();K.focus={t:'me'};K.sel=null;render()};c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
-function drawSphere(){const d=D(),w=geo(),h=w,R=w/2-56,P=fpos(d),dim=x=>K.hl&&!K.hl.includes(x.id);
- let o=`<circle cx="${w/2}" cy="${h/2}" r="${R}" fill="var(--sea)" fill-opacity=".35" stroke="var(--ring)" stroke-opacity=".5"/>`;
+function drawSphere(){const d=D(),w=geo(),h=w,R=w/2-56,P=fpos(d),dim=x=>K.hl&&!K.hl.includes(x.id),cr=w<520?24:30;
+ FL=`<circle cx="${w/2}" cy="${h/2}" r="${R}" fill="var(--sea)"/>`;
+ let o=`<circle cx="${w/2}" cy="${h/2}" r="${R}" fill="none" stroke="var(--ring)" stroke-opacity=".5"/>`;
  [0,1].forEach(ax=>{const pts=[];for(let k=0;k<=48;k++){const t=2*Math.PI*k/48,p=ax?[Math.cos(t),0,Math.sin(t)]:[0,Math.cos(t),Math.sin(t)],q=proj(p,w);pts.push(q[0].toFixed(1)+','+q[1].toFixed(1))}o+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ring)" stroke-opacity=".25"/>`});
- const pr={};d.nodes.forEach(x=>pr[x.id]=proj(P[x.id],w));const op=z=>(.35+.65*(z+1)/2).toFixed(2);
- d.nodes.forEach(x=>{const q=pr[x.id];o+=`<line x1="${w/2}" y1="${h/2}" x2="${q[0]}" y2="${q[1]}" stroke="${COL[x.f%7]}" stroke-width="${x.l==='a'?2:1.4}" ${dash(x)} opacity="${dim(x)?.1:op(q[2])*.8}"/>`});
- d.ties.forEach(([a,b])=>{const p=pr[a],q=pr[b];if(p&&q)o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-opacity="${K.hl?.1:.3}" stroke-width="1.2"/>`});
- const nd=x=>{const [px,py,pz]=pr[x.id],r=7+4*(pz+1)/2;
-  return `<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, грань ${esc(d.facets[x.f])}${x.l==='k'?', ждёт подтверждения':''}" style="cursor:pointer" opacity="${dim(x)?.2:op(pz)}"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,r,fill(x,COL[x.f%7]))}<text x="${px}" y="${py-r-5}" text-anchor="middle" font-size="${pz>=0?13:11}" fill="var(--ink)">${esc(x.n)}</text></g>`};
- const srt=(a,b)=>pr[a.id][2]-pr[b.id][2];
+ const pr={};d.nodes.forEach(x=>pr[x.id]=proj(P[x.id],w));const op=z=>(.35+.65*(z+1)/2).toFixed(2),nr=x=>7+4*(pr[x.id][2]+1)/2;
+ d.nodes.forEach(x=>{const q=pr[x.id];o+=seg(w/2,h/2,q[0],q[1],cr+3,nr(x)+5,`stroke="${COL[x.f%7]}" stroke-width="${x.l==='a'?2:1.4}" ${dash(x)} opacity="${dim(x)?.1:op(q[2])*.8}"`)});
+ const nmap={};d.nodes.forEach(x=>nmap[x.id]=x);
+ d.ties.forEach(([a,b])=>{const p=pr[a],q=pr[b];if(p&&q)o+=seg(p[0],p[1],q[0],q[1],nr(nmap[a])+5,nr(nmap[b])+5,`stroke="var(--ink)" stroke-opacity="${K.hl?.1:.3}" stroke-width="1.2"`)});
+ const nd=x=>{const [px,py,pz]=pr[x.id],r=nr(x),opv=dim(x)?.2:op(pz);
+  return `<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, грань ${esc(d.facets[x.f])}${x.l==='k'?', ждёт подтверждения':''}" style="cursor:pointer" opacity="${opv}"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,r,fill(x,COLF[x.f%7]),x.id,opv)}<text x="${px}" y="${py-r-5}" text-anchor="middle" font-size="${pz>=0?13:11}" fill="var(--ink)">${esc(x.n)}</text></g>`};
+ const srt=(a,b)=>pr[a.id][2]-pr[b.id][2],cop=K.hl&&K.hl.length?.35:1;
  o+=d.nodes.filter(x=>pr[x.id][2]<0).sort(srt).map(nd).join('');
- o+=`<g class="core" tabindex="0" role="button" aria-label="Ядро: ${esc(d.core)}, открыть карту-круг" style="cursor:pointer" opacity="${K.hl&&K.hl.length?.35:1}"><circle cx="${w/2}" cy="${h/2}" r="${w<520?24:30}" fill="var(--acc)"/><text x="${w/2}" y="${h/2+6}" text-anchor="middle" font-size="${w<520?13:16}" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
+ FL+=`<circle cx="${w/2}" cy="${h/2}" r="${cr}" fill="var(--core)" opacity="${cop}"/>`;
+ o+=`<g class="core" tabindex="0" role="button" aria-label="Ядро: ${esc(d.core)}, открыть карту-круг" style="cursor:pointer" opacity="${cop}"><circle cx="${w/2}" cy="${h/2}" r="${cr}" fill="transparent"/><text x="${w/2}" y="${h/2+6}" text-anchor="middle" font-size="${w<520?13:16}" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
  o+=d.nodes.filter(x=>pr[x.id][2]>=0).sort(srt).map(nd).join('');
  if(!d.nodes.length)o+=`<text x="${w/2}" y="${h/2+60}" text-anchor="middle" font-size="14" fill="var(--mut)">Пока в сфере только вы. Расскажите, кто рядом.</text>`;
- svg.innerHTML=o;bindNodes()}
+ svg.innerHTML=FL+o;bindNodes()}
 function spin(){if(RAF||RM())return;const step=()=>{RAF=null;if(K.focus||HOLD||K.screen!=='main')return;ROT.a+=.004;drawSphere();RAF=requestAnimationFrame(step)};RAF=requestAnimationFrame(step)}
 function stopSpin(){if(RAF)cancelAnimationFrame(RAF);RAF=null}
 function rings(w){const R=w/2-(w<520?40:52);return {R,rr:[R*.17,R*.43,R*.69,R],rp:[0,R*.30,R*.56,R*.845]}}
@@ -205,39 +222,45 @@ function drawEgo(id){const d=D(),X=byId(id);if(!X){K.focus=null;return drawSpher
  const nb=i=>d.ties.filter(t=>t.includes(i)).map(t=>t[0]===i?t[1]:t[0]).filter(j=>byId(j));
  const r1=nb(id),r2=[...new Set(r1.flatMap(nb))].filter(i=>i!==id&&!r1.includes(i)),r3=d.nodes.filter(x=>x.f===X.f&&x.id!==id&&!r1.includes(x.id)&&!r2.includes(x.id)).map(x=>x.id);
  const rg=[[-1,...r1],r2,r3],pos={};
- let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="${i===1?col:'none'}" fill-opacity="${i===1?.06:0}" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
+ FL=`<circle cx="${cx}" cy="${cy}" r="${rr[1]}" fill="${COLF[X.f%7]}" fill-opacity=".35"/>`;
+ let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
  ['ближнее у '+X.n,'через одного','та же грань: '+d.facets[X.f]].forEach((t,i)=>{o+=`<text x="${cx+6}" y="${cy-rr[i+1]+16}" font-size="13" fill="var(--ring)">${esc(t)}</text>`});
  rg.forEach((g,ri)=>g.forEach((nid,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+ri*.4;pos[nid]=[cx+rp[ri+1]*Math.cos(a),cy+rp[ri+1]*Math.sin(a)]}));
- o+=`<line x1="${cx}" y1="${cy}" x2="${pos[-1][0]}" y2="${pos[-1][1]}" stroke="${col}" stroke-width="2.2" ${dash(X)}/>`;
- r1.forEach(i=>{o+=`<line x1="${cx}" y1="${cy}" x2="${pos[i][0]}" y2="${pos[i][1]}" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.6"/>`});
- r2.forEach(i=>{const via=r1.find(k=>nb(k).includes(i));if(via!=null)o+=`<line x1="${pos[via][0]}" y1="${pos[via][1]}" x2="${pos[i][0]}" y2="${pos[i][1]}" stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.2"/>`});
- o+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="${w<520?13:15}" font-weight="800" fill="#fff">${esc(X.n)}</text>`;
- const [mx,my]=pos[-1];o+=`<g class="me" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${mx}" cy="${my}" r="20" fill="var(--acc)"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
+ o+=seg(cx,cy,pos[-1][0],pos[-1][1],rr[0]+3,23,`stroke="${col}" stroke-width="2.2" ${dash(X)}`);
+ r1.forEach(i=>{o+=seg(cx,cy,pos[i][0],pos[i][1],rr[0]+3,15,`stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.6"`)});
+ r2.forEach(i=>{const via=r1.find(k=>nb(k).includes(i));if(via!=null)o+=seg(pos[via][0],pos[via][1],pos[i][0],pos[i][1],15,15,`stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.2"`)});
+ FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/>`;
+ o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="${w<520?13:15}" font-weight="800" fill="#fff">${esc(X.n)}</text>`;
+ const [mx,my]=pos[-1];FL+=`<circle cx="${mx}" cy="${my}" r="20" fill="var(--core)"/>`;
+ o+=`<g class="me" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${mx}" cy="${my}" r="20" fill="transparent"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
  [...r1,...r2,...r3].forEach(i=>{const x=byId(i),[px,py]=pos[i];
-  o+=`<g class="nd" data-id="${i}" tabindex="0" role="button" aria-label="${esc(x.n)}: построить карту-круг" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,10,fill(x,COL[x.f%7]))}<text x="${px}" y="${py+(py<cy?-16:26)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
+  o+=`<g class="nd" data-id="${i}" tabindex="0" role="button" aria-label="${esc(x.n)}: построить карту-круг" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,10,fill(x,COLF[x.f%7]),i)}<text x="${px}" y="${py+(py<cy?-16:26)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
  if(!r1.length&&!r3.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">Других связей у этого узла пока нет</text>`;
- svg.innerHTML=o;bindNodes()}
+ svg.innerHTML=FL+o;bindNodes()}
 function drawFacet(fi){const d=D(),col=COL[fi%7],w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings(w),ns=d.nodes.filter(x=>x.f===fi),pos={};
- let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${col}" fill-opacity=".06"/>`;
+ FL=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${COLF[fi%7]}" fill-opacity=".3"/>`;
+ let o='';
  for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/><text x="${cx+6}" y="${cy-rr[i]+16}" font-size="13" fill="var(--ring)">${CIR[i].toLowerCase()}</text>`;
  [1,2,3].forEach(c=>{const g=ns.filter(x=>x.c===c);g.forEach((x,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+c*.5;pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})});
- d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--ink)" stroke-opacity=".3"/>`});
- ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${col}" stroke-width="2" ${dash(x)} opacity=".9"/>`});
- o+=`<g class="core" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(d.core)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="12" fill="#fff">${esc(d.facets[fi])}</text></g>`;
- ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,11,fill(x,col))}<text x="${px}" y="${py+(py<cy?-17:27)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
+ d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=seg(pos[a][0],pos[a][1],pos[b][0],pos[b][1],16,16,`stroke="var(--ink)" stroke-opacity=".3"`)});
+ ns.forEach(x=>{const [px,py]=pos[x.id];o+=seg(cx,cy,px,py,rr[0]+3,16,`stroke="${col}" stroke-width="2" ${dash(x)} opacity=".9"`)});
+ FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/>`;
+ o+=`<g class="core" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="transparent"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(d.core)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="12" fill="#fff">${esc(d.facets[fi])}</text></g>`;
+ ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,11,fill(x,COLF[fi%7]),x.id)}<text x="${px}" y="${py+(py<cy?-17:27)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
  if(!ns.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">В этой грани пока никого нет</text>`;
- svg.innerHTML=o;bindNodes()}
+ svg.innerHTML=FL+o;bindNodes()}
 function drawMe(){const d=D(),w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings(w),nf=d.facets.length,pos={};
- let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
+ FL='';let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
  d.facets.forEach((f,i)=>{const a0=-Math.PI/2+2*Math.PI*i/nf,am=a0+Math.PI/nf;
   o+=`<line x1="${cx+rr[0]*Math.cos(a0)}" y1="${cy+rr[0]*Math.sin(a0)}" x2="${cx+R*Math.cos(a0)}" y2="${cy+R*Math.sin(a0)}" stroke="var(--ln)"/>`;
-  o+=`<text x="${cx+R*Math.cos(am)}" y="${cy+R*Math.sin(am)+(Math.sin(am)>0?18:-8)}" text-anchor="middle" font-size="13" font-weight="600" fill="${COL[i%7]}">${esc(f)}</text>`;
+  o+=`<text x="${cx+R*Math.cos(am)}" y="${cy+R*Math.sin(am)+(Math.sin(am)>0?18:-8)}" text-anchor="middle" font-size="13" font-weight="700" fill="${COL[i%7]}">${esc(f)}</text>`;
   [1,2,3].forEach(c=>{const g=d.nodes.filter(x=>x.f===i&&x.c===c);g.forEach((x,j)=>{const a=a0+2*Math.PI/nf*(j+1)/(g.length+1);pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})})});
- d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="var(--ink)" stroke-opacity=".3"/>`});
- d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="${COL[x.f%7]}" stroke-width="1.6" ${dash(x)} opacity=".8"/>`});
- o+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="var(--acc)"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${esc(d.core)}</text>`;
- d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, ${esc(d.facets[x.f])}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,9,fill(x,COL[x.f%7]))}<text x="${px}" y="${py-14}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(x.n)}</text></g>`});
- svg.innerHTML=o;bindNodes()}
+ d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=seg(pos[a][0],pos[a][1],pos[b][0],pos[b][1],14,14,`stroke="var(--ink)" stroke-opacity=".3"`)});
+ d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=seg(cx,cy,px,py,rr[0]+3,14,`stroke="${COL[x.f%7]}" stroke-width="1.6" ${dash(x)} opacity=".8"`)});
+ FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="var(--core)"/>`;
+ o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${esc(d.core)}</text>`;
+ d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, ${esc(d.facets[x.f])}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,9,fill(x,COLF[x.f%7]),x.id)}<text x="${px}" y="${py-14}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(x.n)}</text></g>`});
+ svg.innerHTML=FL+o;bindNodes()}
 function drawMap(){if(K.screen!=='main')return;const f=K.focus;
  if(!f){drawSphere();spin()}else{stopSpin();if(f.t==='node')drawEgo(f.id);else if(f.t==='facet')drawFacet(f.i);else drawMe()}}
 svg.addEventListener('pointerenter',()=>{HOLD=true});
