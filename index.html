@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мой мир · личный кабинет</title>
+<title>Мой мир · MyHabitat | личная среда</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="description" content="Личный кабинет «Мой мир»: сфера вашего окружения — люди, компании, места и сообщества.">
+<meta name="description" content="«Мой мир» — MyHabitat | личная среда: расскажите о себе и своём окружении голосом, а система построит вашу сферу и модель среды.">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
 /* Гамма my (единый дизайн WOWPHYGITAL, 17.12.2026): прохладная морская база, морская и глиняная заливки.
-   Правило: заливка всегда ПОД линией, обводкой или буквой — линии рисуются поверх. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#e4eeee,#143546);--fill:light-dark(#a9cfd0,#2d6670);--clay:light-dark(#ebcfc6,#5a3a31);--ring:light-dark(#2f6670,#8cc6cb);--acc:light-dark(#2f6670,#8cc6cb);--core:#2f6670;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#dce5e4,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a)}
+   Правило: заливка всегда ПОД линией, обводкой или буквой — линии рисуются поверх.
+   habitat-26 (18.12.2026): та же страница «Мой мир», к ней добавлены разговор голосом, ядро, категории окружения, свойства связей и модель среды. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#e4eeee,#143546);--fill:light-dark(#a9cfd0,#2d6670);--clay:light-dark(#ebcfc6,#5a3a31);--ring:light-dark(#2f6670,#8cc6cb);--acc:light-dark(#2f6670,#8cc6cb);--core:#2f6670;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#dce5e4,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a);--neg:light-dark(#9a4a3a,#e3a99a)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -24,38 +25,58 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans
 header{background:var(--sea)}
 header.band{padding-top:10px;padding-bottom:10px}
 #s-main.band{padding-top:12px;padding-bottom:12px}
-header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;position:relative}
 h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0;font-weight:800}
 h2{font-size:21px;line-height:1.2;margin:0 0 8px}
 h3{font-size:17px;margin:0 0 6px}
+h4{font-size:15px;margin:6px 0 2px}
 p{margin:0 0 10px}
 a{color:var(--acc)}
 .mut{color:var(--mut)}
 .sm{font-size:14px}
-.err{color:light-dark(#9a4a3a,#e3a99a);font-weight:600}
-button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{border:0;background:var(--ink);color:var(--bg);font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.err{color:var(--neg);font-weight:600}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:0;background:var(--ink);color:var(--bg);font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.a{background:var(--acc);color:var(--bg)}
 .btn.q{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+.btn.big{min-height:52px;font-size:17px;padding:0 26px}
 .btn:disabled{opacity:.45;cursor:default}
 .chip{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 14px;font:15px Manrope,sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--ink);background:var(--sea);color:var(--ink);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.center{justify-content:center}
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+/* три режима: разговор (текст в центре, сфера рядом — золотое сечение), сфера, модель среды */
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.modes [role=tab]{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 18px;font:600 15px Manrope,sans-serif;cursor:pointer}
+.modes [role=tab][aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{display:grid;gap:24px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+main.m-talk{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr)}
+main.m-model{grid-template-columns:minmax(0,1fr)}
+main.m-talk #c-talk{order:1}main.m-talk #c-sphere{order:2}
+@media(max-width:880px){main,main.m-talk{grid-template-columns:minmax(0,1fr)}}
 #map{width:100%;display:block;max-width:660px;margin:0 auto;touch-action:manipulation}
 #map text{font-family:Manrope,sans-serif}
+#map .nd.drag{cursor:grabbing}
 #mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .keys{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;color:var(--mut);font-size:14px;margin-top:6px}
 .keys svg{vertical-align:middle;margin-right:5px}
 .panel{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--ln);display:grid;gap:18px}
 .box{display:grid;gap:10px}
 .box+.box{border-top:1px solid var(--ln);padding-top:16px}
-textarea,input[type=text],input[type=email],input[type=tel],select{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+textarea,input[type=text],input[type=email],input[type=tel],input[type=number],select{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
 textarea{min-height:84px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--acc)}
 label{font-weight:600;font-size:14px;display:grid;gap:4px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
+legend{font-weight:600;font-size:14px;padding:0;margin-bottom:4px}
+.segs{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:inline-flex;font-weight:400}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{border:1px solid var(--ln);border-radius:10px;padding:7px 12px;cursor:pointer;background:var(--bg);font-size:14px}
+.seg input:checked+span{border-color:var(--ink);background:var(--sea);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
 .mic{width:52px;height:52px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:800 12px Manrope,sans-serif;cursor:pointer;flex:none}
 .mic.on{box-shadow:0 0 0 6px var(--fill)}
 .live{color:var(--mut);font-size:14px;min-height:1.4em}
@@ -67,33 +88,58 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
 .bar{height:10px;border-radius:6px;background:var(--sea);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
 .quest{background:var(--sea);border-radius:14px;padding:14px;display:grid;gap:8px}
-.steps{display:flex;gap:6px;flex-wrap:wrap}
-.steps span{font-size:13px;padding:3px 10px;border-radius:12px;border:1px solid var(--ln);background:var(--card)}
-.steps span.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.steps span.cur{border-color:var(--acc);color:var(--acc);font-weight:600}
-.badges{display:flex;gap:6px;flex-wrap:wrap}
-.badge{font-size:13px;padding:4px 10px;border-radius:12px;background:var(--ink);color:var(--bg)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:92vw;z-index:9}
 .center{max-width:520px;margin:6vh auto;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:24px;display:grid;gap:14px}
 .tour{display:grid;gap:12px}
 .tour .n{font-size:14px;color:var(--mut)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.grid2{grid-template-columns:1fr}}
+/* разговор */
+.stage{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:clamp(18px,3vw,34px);display:grid;gap:16px;justify-items:center;text-align:center}
+.stage .txt,.stage .log,.stage .intro{width:100%;text-align:left}
+.stage .prog{width:100%;max-width:520px;display:grid;gap:6px}
+.say{font-size:clamp(20px,2.4vw,26px);line-height:1.4;font-weight:600;max-width:640px;margin:0}
+.bigmic{width:132px;height:132px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:800 15px Manrope,sans-serif;cursor:pointer;letter-spacing:.04em}
+.bigmic.on{background:var(--acc);box-shadow:0 0 0 10px var(--fill)}
+.bigmic:disabled{opacity:.5;cursor:default}
+.intro{display:grid;gap:12px}
+.intro .how{margin:0;padding-left:22px;display:grid;gap:4px}
+.ex{background:var(--sea);border-radius:14px;padding:14px;display:grid;gap:6px}
+.ex ul{margin:0;padding-left:20px}
+.quote{font-size:18px;font-weight:600;margin:0}
+/* аккаунт */
+.pop{position:absolute;right:0;top:100%;margin-top:6px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;display:grid;gap:8px;min-width:260px;z-index:8;box-shadow:0 8px 24px #0002}
+/* модель среды */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.mgrid .wide{grid-column:1/-1}
+.st{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--ln);padding:6px 0}
+.tag{font-size:13px;padding:3px 10px;border-radius:10px;background:var(--sea)}
+.cats{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cats li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.cats input[type=text]{padding:6px 10px}
+details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;min-height:32px;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion: reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
- <div><h1>Мой мир</h1><div class="mut sm">Личный кабинет · Mixar Park</div></div>
+ <div><h1>Мой мир</h1><div class="mut sm">MyHabitat | личная среда · Mixar Park</div></div>
  <div class="row" id="who"></div>
 </div></header>
 
 <section class="band" id="s-login" hidden><div class="center" id="login"></div></section>
 
 <section class="band" id="s-main" hidden><div class="wrap">
- <main>
-  <div>
+ <div class="modes" id="modes" role="tablist" aria-label="Что открыть">
+  <button role="tab" id="tab-talk" aria-controls="c-talk">Разговор</button>
+  <button role="tab" id="tab-sphere" aria-controls="c-sphere">Сфера</button>
+  <button role="tab" id="tab-model" aria-controls="c-model">Модель среды</button>
+ </div>
+ <main id="main">
+  <div id="c-talk" role="tabpanel" aria-labelledby="tab-talk"><div class="stage" id="stage" aria-live="polite"></div></div>
+  <div id="c-sphere">
    <div id="mapbar"></div>
    <svg id="map" role="group" aria-label="Сфера мой мир" tabindex="0"></svg>
    <div class="keys" aria-hidden="true">
@@ -105,30 +151,71 @@ label{font-weight:600;font-size:14px;display:grid;gap:4px}
    </div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
+  <div id="c-model" role="tabpanel" aria-labelledby="tab-model"><div id="model"></div></div>
  </main>
 </div></section>
 <div class="toast" id="toast" role="status" hidden></div>
+
+<script id="logic">
+'use strict';
+/* ---------- расчёты без страницы (их проверяет макет проверка/test-site.js) ---------- */
+const CIR=['Ядро','Ближний','Дальний','Периферия'];
+const CK=['ядро','ближний круг','дальний круг','периферия'];
+/* глубина в сфере по кругу: ядро ближе всего к центру, периферия на поверхности */
+const SHELL=[.36,.56,.78,1];
+const SCALES0={distance:{1:'рядом',2:'в том же городе',3:'в регионе',4:'в стране',5:'в другой стране'},
+ frequency:{1:'каждый день',2:'каждую неделю',3:'каждый месяц',4:'несколько раз в год',5:'реже'},formats:['онлайн','офлайн','оба']};
+/** Шкала 1…5 (расстояние, частота) → глубина; «не указано» — на поверхности. */
+function scaleR(v){v=Number(v);return v>=1&&v<=5?.22+(v-1)*.18:1}
+/** Глубина узла в сфере для вида: близость (круг), расстояние или частота. */
+function depthOf(x,vr){return vr==='d'?scaleR(x.d):vr==='fr'?scaleR(x.fr):SHELL[x.c]!=null?SHELL[x.c]:1}
+/** Включённые категории → грани сферы; узел встаёт в грань первой своей включённой категории, остальные — в «Другое». */
+function facetsOf(nodes,cats){const on=(cats||[]).filter(c=>c.on),fk=on.map(c=>c.k),names=on.map(c=>c.n);
+ const fx=nodes.map(x=>{const i=fk.findIndex(k=>(x.k||[]).includes(k));return i});
+ if(!fk.length||fx.some(i=>i<0)){fk.push('_other');names.push(on.length?'Другое':'Окружение')}
+ return {fk,names,f:fx.map(i=>i<0?fk.length-1:i)}}
+/** Линия «я — узел»: толщина — сила; поверх — пунктир по формату и цвет по знаку. */
+function linkStyle(x,ov,base){
+ const w=x.s?.8+x.s*.9:base.w;
+ const dash=ov.o?(x.o==='онлайн'?'5 4':x.o==='оба'?'10 3 2 3':x.o==='офлайн'?'':'1.5 4'):base.dash;
+ const col=ov.sg?(x.sg==='+'?'var(--ok)':x.sg==='−'?'var(--neg)':x.sg==='0'?'var(--mut)':'var(--ln)'):base.col;
+ return {w:+w.toFixed(2),dash,col}}
+/** Размер узла — важность (1…5): без оценки как обычно. */
+function sizeK(x){const i=Number(x.i)||0;return i?.7+i*.15:1}
+/** Круг по точке на карте-круге: r — расстояние от центра, edges — внешние края кругов ядро…периферия. */
+function circleAt(r,edges){for(let c=0;c<4;c++)if(r<=edges[c])return c;return 3}
+/** Что отправить на сервер из формы узла (saveSphereNodes). Пусто = снять значение. */
+function nodePayload(f,old){
+ const p={n:String(f.n||'').trim().slice(0,40),r:String(f.r||'').trim().slice(0,80),e:f.e||'p',c:Number(f.c),k:(f.k||[]).slice(0,5),
+  s:Number(f.s)||0,i:Number(f.i)||0,q:Number(f.q)>0?Math.floor(Number(f.q)):0,o:f.o||'',d:Number(f.d)||0,fr:Number(f.fr)||0,
+  sg:f.sg||'',via:f.via||'',l:'a'};
+ if(old&&old.sid)p.sid=old.sid;
+ if(old&&old.c!==p.c)p.pos=null;
+ return p}
+/** Сервер сказал, что сессия кончилась. Только тогда страница забывает вход; любая другая ошибка вход не сбрасывает. */
+function isSessionEnd(j){return !!(j&&j.ok===false&&/Сессия закончилась/.test(String(j.error||'')))}
+/** Ссылка из ответа сервера (находки): только https, без логина и пароля. */
+function safeUrl(u){try{const x=new URL(String(u));return x.protocol==='https:'&&!x.username&&!x.password?x.href:''}catch(e){return ''}}
+</script>
 <script>
 'use strict';
 const CFG=window.SE||{api:'',bot:'SpatialEcosystemBot'};
-const CK=['ядро','ближний круг','дальний круг','периферия'];
-const CIR=['Ядро','Ближний','Дальний','Периферия'];
 const COL=['#2f6670','#9a4a3a','#74581a','#5e4e8e','#3d6a4e','#34508f','#7a5c3e'];
 const COLF=['#a9cfd0','#ebcfc6','#eadbb5','#d9d2ea','#c9dcce','#cbd6ea','#e6d8c8'];
 const ET={p:'Человек',b:'Бизнес',t:'Территория',g:'Сообщество'};
-const N=(n,r,f,c,l,t,s,want,give,d)=>({n,r,f,c,l,t,s,want,give,d});
-/* ---------- пример мира эксперта (из прототипа «Мой мир») ---------- */
+const N=(n,r,f,c,l)=>({n,r,f,c,l});
+/* ---------- пример мира эксперта (из прототипа «Мой мир»); у примера тоже есть ядро ---------- */
 const DEMO={core:'Пример',
 facets:['Эксперт','Партнёр','Родитель','Друг','Хобби','Коллега'],
 nodes:[N('Ольга','ученица курса',0,1,'a'),N('Игорь','редактор журнала',0,2,'p'),N('Слушатель','из комментариев к подкасту',0,3,'k'),
 N('Сергей','директор курорта',1,1,'a'),N('Марина','продюсер',1,2,'p'),N('Фонд','грантовая программа',1,3,'k'),
-N('Ребёнок','семья',2,1,'a'),N('Учитель','школа',2,2,'p'),N('Паша','друг детства',3,1,'a'),N('Андрей','сосед по даче',3,2,'p'),
+N('Ребёнок','семья',2,0,'a'),N('Учитель','школа',2,2,'p'),N('Паша','друг детства',3,0,'a'),N('Андрей','сосед по даче',3,2,'p'),
 N('Лыжный клуб','горнолыжники',4,2,'p'),N('Фотограф','с фестиваля',4,3,'k'),N('Лена','аналитик команды',5,1,'a'),
 N('Дима','разработчик',5,2,'a'),N('Дизайнер','из рекомендаций',5,3,'k'),N('Золотая долина','курорт',1,2,'p')],
 ties:[[3,0],[3,10],[12,13],[4,1],[8,9],[13,14],[0,1],[3,4],[3,5],[1,11],[0,12],[6,7],[2,11],[4,14],[3,15]]};
 const DEMO_EN={'Лыжный клуб':'g','Фонд':'b','Золотая долина':'t'};
 DEMO.nodes.forEach((x,i)=>{x.id=i;x.e=DEMO_EN[x.n]||'p'});
-const MYF=['Семья','Друзья','Работа','Сообщества','Места','Хобби'];
+Object.assign(DEMO.nodes[3],{s:5,i:5});Object.assign(DEMO.nodes[10],{q:120,s:3});Object.assign(DEMO.nodes[8],{s:5});
 const IF={g:['Участники','Организаторы','Партнёры','События'],b:['Клиенты','Команда','Партнёры','Поставщики'],t:['Жители','Гости','Бизнес','Сообщества']};
 const IN={g:[['Ведущий','собирает встречи',1,1,'a','p'],['Ветеран','с первого сезона',0,1,'a','p'],['Новичок','пришёл в этом месяце',0,2,'p','p'],['Магазин снаряжения','скидки участникам',2,2,'p','b'],['Встреча сезона','раз в год',3,1,'a','p'],['Соседнее сообщество','обмен участниками',2,3,'k','g']],
  b:[['Постоянный клиент','третий год',0,1,'a','p'],['Новый клиент','первый месяц',0,2,'p','p'],['Управляющий','команда',1,1,'a','p'],['Сотрудник','команда',1,2,'p','p'],['Партнёр рядом','соседний бизнес',2,2,'p','b'],['Поставщик','закупки',3,3,'k','b']],
@@ -140,15 +227,22 @@ function innerOf(x){const e=x.e,fac=IF[e];
 const IND={};
 function world(path,base){if(!path.length)return base;const k=path.join('>');if(IND[k])return IND[k];
  const par=world(path.slice(0,-1),base),x=par.nodes.find(n=>n.id===path[path.length-1]);return IND[k]=x?innerOf(x):par}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const svg=$('map');
+const clip=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s};
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ---------- состояние ---------- */
 let K={screen:'login',lstep:'id',login:'',lmsg:'',lbusy:false,name:'',me:null,view:'demo',focus:null,inner:[],sel:null,hl:null,tour:0,toured:false,
- mine:{core:'Я',facets:MYF,nodes:[],ties:[]},next:1,edit:null,badges:[],live:'',busy:false,msg:'',ai:false,token:localStorage.getItem('mm_token')||''};
+ mine:{core:'Я',facets:['Окружение'],fk:['_other'],nodes:[],ties:[]},next:1,edit:null,live:'',busy:false,msg:'',ai:false,token:LS.get('mm_token')||'',
+ mode:'talk',acct:false,cats:[],scales:SCALES0,vr:'c',ov:{o:false,sg:false},catsOpen:false,loadErr:'',
+ talk:{loaded:false,intro:null,introSeen:false,say:'',next:null,coverage:null,busy:false,msg:'',text:false,draft:'',log:[]},
+ voiceOn:LS.get('mh_voice')!=='off',listenAfter:LS.get('mh_listen')!=='off',
+ model:null,mbusy:false,mmsg:''};
 const D=()=>K.view==='demo'?world(K.inner,DEMO):K.mine;
 const byId=id=>D().nodes.find(n=>n.id===id);
+const MINE=()=>K.view==='mine'&&!K.inner.length;
 
 /* ---------- связь с кабинетом (Apps Script). Простой POST text/plain — без предварительного CORS-запроса ---------- */
 async function api(fn,...args){
@@ -156,7 +250,7 @@ async function api(fn,...args){
  const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'v1',fn,args}),redirect:'follow'});
  if(!r.ok)throw new Error('Кабинет не ответил (код '+r.status+')');
  let j;try{j=await r.json()}catch(e){throw new Error('Кабинет ответил не так, как ждали. Проверьте, что развертывание открыто для «Все» и адрес в config.js оканчивается на /exec')}
- if(j&&j.ok===false&&/Сессия закончилась/.test(j.error||'')){logout(true);throw new Error(j.error)}
+ if(isSessionEnd(j)){logout(true);throw new Error(j.error)}
  return j}
 const T=()=>K.token;
 
@@ -179,12 +273,16 @@ const fill=(x,col)=>({k:x.l==='k',f:col});
 /* отрезок между фигурами, обрезанный по их краям: линия не заходит под заливку */
 function seg(x1,y1,x2,y2,r1,r2,a){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;if(L<=r1+r2)return '';
  return `<line x1="${(x1+dx*r1/L).toFixed(1)}" y1="${(y1+dy*r1/L).toFixed(1)}" x2="${(x2-dx*r2/L).toFixed(1)}" y2="${(y2-dy*r2/L).toFixed(1)}" ${a}/>`}
-const dash=x=>x.l==='a'?'':x.l==='p'?'stroke-dasharray="6 4"':'stroke-dasharray="1.5 4" stroke-linecap="round"';
+const dashA=x=>x.l==='a'?'':x.l==='p'?'6 4':'1.5 4';
+/* линия «я — узел»: в своём мире её вид задают свойства связи (сила, формат, знак), в примере — статус */
+function lnAttr(x,col,base){const st=MINE()?linkStyle(x,K.ov,{w:base,dash:dashA(x),col}):{w:x.s?.8+x.s*.9:base,dash:dashA(x),col};
+ return `stroke="${st.col}" stroke-width="${st.w}" ${st.dash?`stroke-dasharray="${st.dash}"`:''} ${st.dash==='1.5 4'?'stroke-linecap="round"':''}`}
+const cnt=x=>Number(x.q)>0?' ×'+Number(x.q):'';
 let ROT={a:.6,b:-.35},RAF=null,HOLD=false,DRAG=null;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function fpos(d){const P={},nf=d.facets.length,sh=[0,.5,.75,1],grp={};
+function fpos(d){const P={},nf=d.facets.length,grp={},vr=d===K.mine?K.vr:'c';
  d.nodes.forEach(x=>{(grp[x.f]=grp[x.f]||[]).push(x)});
- Object.entries(grp).forEach(([f,g])=>g.forEach((x,j)=>{const lon=2*Math.PI*(+f+.5)/nf+(j-(g.length-1)/2)*.38,lat=((j%3)-1)*.55+(x.c-2)*.12,r=sh[x.c];
+ Object.entries(grp).forEach(([f,g])=>g.forEach((x,j)=>{const lon=2*Math.PI*(+f+.5)/nf+(j-(g.length-1)/2)*.38,lat=((j%3)-1)*.55+(x.c-2)*.12,r=depthOf(x,vr);
   P[x.id]=[r*Math.cos(lat)*Math.cos(lon),r*Math.sin(lat),r*Math.cos(lat)*Math.sin(lon)]}));return P}
 function proj(p,w){const [x,y,z]=p,ca=Math.cos(ROT.a),sa=Math.sin(ROT.a),cb=Math.cos(ROT.b),sb=Math.sin(ROT.b);
  const x1=x*ca+z*sa,z1=-x*sa+z*ca,y2=y*cb-z1*sb,z2=y*sb+z1*cb,R=w/2-56;return [w/2+x1*R,w/2+y2*R,z2]}
@@ -195,28 +293,34 @@ function geo(){/* сфера и подписи под ней целиком в �
  svg.style.width=w+'px';svg.setAttribute('viewBox','0 0 '+w+' '+w);svg.setAttribute('height',w);return w}
 let RZ;window.addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{if(K.screen==='main')drawMap()},120)});
 function bindNodes(){
- svg.querySelectorAll('.nd').forEach(g=>{const f=()=>{stopSpin();const id=+g.dataset.id;K.sel=id;K.edit=null;K.focus={t:'node',id};render()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
- svg.querySelectorAll('.core,.me').forEach(c=>{const f=()=>{stopSpin();K.focus={t:'me'};K.sel=null;render()};c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
+ svg.querySelectorAll('.nd').forEach(g=>{const f=()=>{if(MOVED){MOVED=false;return}stopSpin();const id=+g.dataset.id;K.sel=id;K.edit=null;
+  if(K.mode==='talk'){K.mode='sphere'}K.focus=K.focus&&K.focus.t==='me'&&MINE()?K.focus:{t:'node',id};render()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ svg.querySelectorAll('.core,.me').forEach(c=>{const f=()=>{stopSpin();K.focus={t:'me'};K.sel=null;if(K.mode==='talk')K.mode='sphere';render()};c.onclick=f;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}})}
 function drawSphere(){const d=D(),w=geo(),h=w,R=w/2-56,P=fpos(d),dim=x=>K.hl&&!K.hl.includes(x.id),cr=w<520?24:30;
  FL=`<circle cx="${w/2}" cy="${h/2}" r="${R}" fill="var(--sea)"/>`;
  let o=`<circle cx="${w/2}" cy="${h/2}" r="${R}" fill="none" stroke="var(--ring)" stroke-opacity=".5"/>`;
  [0,1].forEach(ax=>{const pts=[];for(let k=0;k<=48;k++){const t=2*Math.PI*k/48,p=ax?[Math.cos(t),0,Math.sin(t)]:[0,Math.cos(t),Math.sin(t)],q=proj(p,w);pts.push(q[0].toFixed(1)+','+q[1].toFixed(1))}o+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ring)" stroke-opacity=".25"/>`});
- const pr={};d.nodes.forEach(x=>pr[x.id]=proj(P[x.id],w));const op=z=>(.35+.65*(z+1)/2).toFixed(2),nr=x=>7+4*(pr[x.id][2]+1)/2;
- d.nodes.forEach(x=>{const q=pr[x.id];o+=seg(w/2,h/2,q[0],q[1],cr+3,nr(x)+5,`stroke="${COL[x.f%7]}" stroke-width="${x.l==='a'?2:1.4}" ${dash(x)} opacity="${dim(x)?.1:op(q[2])*.8}"`)});
+ const pr={};d.nodes.forEach(x=>pr[x.id]=proj(P[x.id],w));const op=z=>(.35+.65*(z+1)/2).toFixed(2),nr=x=>(7+4*(pr[x.id][2]+1)/2)*sizeK(x);
  const nmap={};d.nodes.forEach(x=>nmap[x.id]=x);
- d.ties.forEach(([a,b])=>{const p=pr[a],q=pr[b];if(p&&q)o+=seg(p[0],p[1],q[0],q[1],nr(nmap[a])+5,nr(nmap[b])+5,`stroke="var(--ink)" stroke-opacity="${K.hl?.1:.3}" stroke-width="1.2"`)});
+ /* связь «я — узел»; если знакомы через посредника — линия идёт от посредника */
+ d.nodes.forEach(x=>{const q=pr[x.id],v=x.viaId!=null?pr[x.viaId]:null;
+  if(v)o+=seg(v[0],v[1],q[0],q[1],nr(nmap[x.viaId])+5,nr(x)+5,`${lnAttr(x,COL[x.f%7],1.6)} opacity="${dim(x)?.1:op(q[2])*.8}"`);
+  else o+=seg(w/2,h/2,q[0],q[1],cr+3,nr(x)+5,`${lnAttr(x,COL[x.f%7],x.l==='a'?2:1.4)} opacity="${dim(x)?.1:op(q[2])*.8}"`)});
+ d.ties.forEach(([a,b])=>{const p=pr[a],q=pr[b];if(p&&q&&!(nmap[b]&&nmap[b].viaId===a))o+=seg(p[0],p[1],q[0],q[1],nr(nmap[a])+5,nr(nmap[b])+5,`stroke="var(--ink)" stroke-opacity="${K.hl?.1:.3}" stroke-width="1.2"`)});
  const nd=x=>{const [px,py,pz]=pr[x.id],r=nr(x),opv=dim(x)?.2:op(pz);
-  return `<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, грань ${esc(d.facets[x.f])}${x.l==='k'?', ждёт подтверждения':''}" style="cursor:pointer" opacity="${opv}"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,r,fill(x,COLF[x.f%7]),x.id,opv)}<text x="${px}" y="${py-r-5}" text-anchor="middle" font-size="${pz>=0?13:11}" fill="var(--ink)">${esc(x.n)}</text></g>`};
+  return `<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, ${esc(d.facets[x.f]||'')}${x.l==='k'?', ждёт подтверждения':''}" style="cursor:pointer" opacity="${opv}"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,r,fill(x,COLF[x.f%7]),x.id,opv)}<text x="${px}" y="${py-r-5}" text-anchor="middle" font-size="${pz>=0?13:11}" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`};
  const srt=(a,b)=>pr[a.id][2]-pr[b.id][2],cop=K.hl&&K.hl.length?.35:1;
  o+=d.nodes.filter(x=>pr[x.id][2]<0).sort(srt).map(nd).join('');
  FL+=`<circle cx="${w/2}" cy="${h/2}" r="${cr}" fill="var(--core)" opacity="${cop}"/>`;
- o+=`<g class="core" tabindex="0" role="button" aria-label="Ядро: ${esc(d.core)}, открыть карту-круг" style="cursor:pointer" opacity="${cop}"><circle cx="${w/2}" cy="${h/2}" r="${cr}" fill="transparent"/><text x="${w/2}" y="${h/2+6}" text-anchor="middle" font-size="${w<520?13:16}" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
+ o+=`<g class="core" tabindex="0" role="button" aria-label="Центр: ${esc(d.core)}, открыть карту-круг" style="cursor:pointer" opacity="${cop}"><circle cx="${w/2}" cy="${h/2}" r="${cr}" fill="transparent"/><text x="${w/2}" y="${h/2+6}" text-anchor="middle" font-size="${w<520?13:16}" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
  o+=d.nodes.filter(x=>pr[x.id][2]>=0).sort(srt).map(nd).join('');
  if(!d.nodes.length)o+=`<text x="${w/2}" y="${h/2+60}" text-anchor="middle" font-size="14" fill="var(--mut)">Пока в сфере только вы. Расскажите, кто рядом.</text>`;
  svg.innerHTML=FL+o;bindNodes()}
 function spin(){if(RAF||RM())return;const step=()=>{RAF=null;if(K.focus||HOLD||K.screen!=='main')return;ROT.a+=.004;drawSphere();RAF=requestAnimationFrame(step)};RAF=requestAnimationFrame(step)}
 function stopSpin(){if(RAF)cancelAnimationFrame(RAF);RAF=null}
 function rings(w){const R=w/2-(w<520?40:52);return {R,rr:[R*.17,R*.43,R*.69,R],rp:[0,R*.30,R*.56,R*.845]}}
+/* карта-круг с ядром: центр, затем ядро, ближний, дальний, периферия */
+function rings4(w){const R=w/2-(w<520?40:52);return {R,rr:[R*.15,R*.34,R*.55,R*.77,R],rp:[R*.245,R*.445,R*.66,R*.885]}}
 function drawEgo(id){const d=D(),X=byId(id);if(!X){K.focus=null;return drawSphere()}
  const w=geo(),cx=w/2,cy=w/2,{rr,rp}=rings(w),col=COL[X.f%7];
  const nb=i=>d.ties.filter(t=>t.includes(i)).map(t=>t[0]===i?t[1]:t[0]).filter(j=>byId(j));
@@ -224,69 +328,87 @@ function drawEgo(id){const d=D(),X=byId(id);if(!X){K.focus=null;return drawSpher
  const rg=[[-1,...r1],r2,r3],pos={};
  FL=`<circle cx="${cx}" cy="${cy}" r="${rr[1]}" fill="var(--sea)"/>`;
  let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
- ['ближнее у '+X.n,'через одного','та же грань: '+d.facets[X.f]].forEach((t,i)=>{o+=`<text x="${cx+6}" y="${cy-rr[i+1]+16}" font-size="13" fill="var(--ring)">${esc(t)}</text>`});
+ ['ближнее у '+X.n,'через одного','та же категория: '+(d.facets[X.f]||'')].forEach((t,i)=>{o+=`<text x="${cx+6}" y="${cy-rr[i+1]+16}" font-size="13" fill="var(--ring)">${esc(t)}</text>`});
  rg.forEach((g,ri)=>g.forEach((nid,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+ri*.4;pos[nid]=[cx+rp[ri+1]*Math.cos(a),cy+rp[ri+1]*Math.sin(a)]}));
- o+=seg(cx,cy,pos[-1][0],pos[-1][1],rr[0]+3,23,`stroke="${col}" stroke-width="2.2" ${dash(X)}`);
+ o+=seg(cx,cy,pos[-1][0],pos[-1][1],rr[0]+3,23,lnAttr(X,col,2.2));
  r1.forEach(i=>{o+=seg(cx,cy,pos[i][0],pos[i][1],rr[0]+3,15,`stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.6"`)});
  r2.forEach(i=>{const via=r1.find(k=>nb(k).includes(i));if(via!=null)o+=seg(pos[via][0],pos[via][1],pos[i][0],pos[i][1],15,15,`stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.2"`)});
  FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/>`;
- o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="${w<520?13:15}" font-weight="800" fill="#fff">${esc(X.n)}</text>`;
+ o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="${w<520?13:15}" font-weight="800" fill="#fff">${esc(clip(X.n,14))}</text>`;
  const [mx,my]=pos[-1];FL+=`<circle cx="${mx}" cy="${my}" r="20" fill="var(--core)"/>`;
  o+=`<g class="me" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${mx}" cy="${my}" r="20" fill="transparent"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
  [...r1,...r2,...r3].forEach(i=>{const x=byId(i),[px,py]=pos[i];
-  o+=`<g class="nd" data-id="${i}" tabindex="0" role="button" aria-label="${esc(x.n)}: построить карту-круг" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,10,fill(x,COLF[x.f%7]),i)}<text x="${px}" y="${py+(py<cy?-16:26)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
+  o+=`<g class="nd" data-id="${i}" tabindex="0" role="button" aria-label="${esc(x.n)}: построить карту-круг" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,10*sizeK(x),fill(x,COLF[x.f%7]),i)}<text x="${px}" y="${py+(py<cy?-16:26)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
  if(!r1.length&&!r3.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">Других связей у этого узла пока нет</text>`;
  svg.innerHTML=FL+o;bindNodes()}
-function drawFacet(fi){const d=D(),col=COL[fi%7],w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings(w),ns=d.nodes.filter(x=>x.f===fi),pos={};
+function ringLines(cx,cy,rr,lab){let o='';for(let i=1;i<5;i++){o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===4?1.6:1.1}"/>`;
+ if(lab)o+=`<text x="${cx+6}" y="${(cy-rr[i]+15).toFixed(1)}" font-size="12" fill="var(--ring)">${CIR[i-1].toLowerCase()}</text>`}return o}
+function drawFacet(fi){const d=D(),col=COL[fi%7],w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings4(w),ns=d.nodes.filter(x=>x.f===fi),pos={};
  FL=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--sea)"/>`;
- let o='';
- for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/><text x="${cx+6}" y="${cy-rr[i]+16}" font-size="13" fill="var(--ring)">${CIR[i].toLowerCase()}</text>`;
- [1,2,3].forEach(c=>{const g=ns.filter(x=>x.c===c);g.forEach((x,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+c*.5;pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})});
+ let o=ringLines(cx,cy,rr,1);
+ [0,1,2,3].forEach(c=>{const g=ns.filter(x=>x.c===c);g.forEach((x,j)=>{const a=-Math.PI/2+2*Math.PI*(j+.5)/g.length+c*.5;pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})});
  d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=seg(pos[a][0],pos[a][1],pos[b][0],pos[b][1],16,16,`stroke="var(--ink)" stroke-opacity=".3"`)});
- ns.forEach(x=>{const [px,py]=pos[x.id];o+=seg(cx,cy,px,py,rr[0]+3,16,`stroke="${col}" stroke-width="2" ${dash(x)} opacity=".9"`)});
+ ns.forEach(x=>{const [px,py]=pos[x.id];o+=seg(cx,cy,px,py,rr[0]+3,16,`${lnAttr(x,col,2)} opacity=".9"`)});
  FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/>`;
- o+=`<g class="core" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="transparent"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(d.core)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="12" fill="#fff">${esc(d.facets[fi])}</text></g>`;
- ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,11,fill(x,COLF[fi%7]),x.id)}<text x="${px}" y="${py+(py<cy?-17:27)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}</text></g>`});
- if(!ns.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">В этой грани пока никого нет</text>`;
+ o+=`<g class="core" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="transparent"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(d.core)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="11" fill="#fff">${esc(clip(d.facets[fi]||'',12))}</text></g>`;
+ ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,11*sizeK(x),fill(x,COLF[fi%7]),x.id)}<text x="${px}" y="${py+(py<cy?-17:27)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
+ if(!ns.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">В этой категории пока никого нет</text>`;
  svg.innerHTML=FL+o;bindNodes()}
-function drawMe(){const d=D(),w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings(w),nf=d.facets.length,pos={};
- FL='';let o='';for(let i=1;i<4;i++)o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===3?1.6:1.1}"/>`;
+/* моя карта-круг: секторы — категории, круги — ядро, ближний, дальний, периферия; в своём мире узлы можно перетаскивать между кругами */
+let MEGEO=null,MOVED=false;
+function drawMe(){const d=D(),w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings4(w),nf=d.facets.length,pos={};
+ FL='';let o=ringLines(cx,cy,rr,1);
  d.facets.forEach((f,i)=>{const a0=-Math.PI/2+2*Math.PI*i/nf,am=a0+Math.PI/nf;
   o+=`<line x1="${cx+rr[0]*Math.cos(a0)}" y1="${cy+rr[0]*Math.sin(a0)}" x2="${cx+R*Math.cos(a0)}" y2="${cy+R*Math.sin(a0)}" stroke="var(--ln)"/>`;
   o+=`<text x="${cx+R*Math.cos(am)}" y="${cy+R*Math.sin(am)+(Math.sin(am)>0?18:-8)}" text-anchor="middle" font-size="13" font-weight="700" fill="${COL[i%7]}">${esc(f)}</text>`;
-  [1,2,3].forEach(c=>{const g=d.nodes.filter(x=>x.f===i&&x.c===c);g.forEach((x,j)=>{const a=a0+2*Math.PI/nf*(j+1)/(g.length+1);pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})})});
- d.ties.forEach(([a,b])=>{if(pos[a]&&pos[b])o+=seg(pos[a][0],pos[a][1],pos[b][0],pos[b][1],14,14,`stroke="var(--ink)" stroke-opacity=".3"`)});
- d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=seg(cx,cy,px,py,rr[0]+3,14,`stroke="${COL[x.f%7]}" stroke-width="1.6" ${dash(x)} opacity=".8"`)});
+  [0,1,2,3].forEach(c=>{const g=d.nodes.filter(x=>x.f===i&&x.c===c);g.forEach((x,j)=>{const a=a0+2*Math.PI/nf*(j+1)/(g.length+1);pos[x.id]=[cx+rp[c]*Math.cos(a),cy+rp[c]*Math.sin(a)]})})});
+ d.ties.forEach(([a,b])=>{const nb=d.nodes.find(n=>n.id===b);if(pos[a]&&pos[b]&&!(nb&&nb.viaId===a))o+=seg(pos[a][0],pos[a][1],pos[b][0],pos[b][1],14,14,`stroke="var(--ink)" stroke-opacity=".3"`)});
+ d.nodes.forEach(x=>{const [px,py]=pos[x.id];if(x.viaId!=null&&pos[x.viaId])o+=seg(pos[x.viaId][0],pos[x.viaId][1],px,py,14,14,`${lnAttr(x,COL[x.f%7],1.6)} opacity=".8"`);
+  else o+=seg(cx,cy,px,py,rr[0]+3,14,`${lnAttr(x,COL[x.f%7],1.6)} opacity=".8"`)});
  FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="var(--core)"/>`;
  o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${esc(d.core)}</text>`;
- d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, ${esc(d.facets[x.f])}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,9,fill(x,COLF[x.f%7]),x.id)}<text x="${px}" y="${py-14}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(x.n)}</text></g>`});
+ d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, ${esc(d.facets[x.f]||'')}" style="cursor:${MINE()?'grab':'pointer'}"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,9*sizeK(x),fill(x,COLF[x.f%7]),x.id)}<text x="${px}" y="${py-14}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
+ MEGEO={cx,cy,rr};
  svg.innerHTML=FL+o;bindNodes()}
 function drawMap(){if(K.screen!=='main')return;const f=K.focus;
  if(!f){drawSphere();spin()}else{stopSpin();if(f.t==='node')drawEgo(f.id);else if(f.t==='facet')drawFacet(f.i);else drawMe()}}
+/* перетаскивание: на своей карте-круге — узел в другой круг; на сфере — вращение */
+let NDRAG=null;
+function svgPt(e){const b=svg.getBoundingClientRect(),vb=svg.viewBox&&svg.viewBox.baseVal,w=vb&&vb.width||b.width||1,bw=b.width||w;return [(e.clientX-b.left)*w/bw,(e.clientY-b.top)*w/bw]}
 svg.addEventListener('pointerenter',()=>{HOLD=true});
 svg.addEventListener('pointerleave',()=>{HOLD=false;DRAG=null;if(!K.focus)spin()});
 svg.addEventListener('focusin',()=>{HOLD=true});
 svg.addEventListener('focusout',()=>{HOLD=false;if(!K.focus)spin()});
-svg.addEventListener('pointerdown',e=>{if(!K.focus&&!e.target.closest('.nd,.core'))DRAG=[e.clientX,e.clientY]});
-svg.addEventListener('pointermove',e=>{if(!DRAG||K.focus)return;ROT.a+=(e.clientX-DRAG[0])*.01;ROT.b=Math.max(-1.3,Math.min(1.3,ROT.b+(e.clientY-DRAG[1])*.01));DRAG=[e.clientX,e.clientY];drawSphere()});
-svg.addEventListener('pointerup',()=>{DRAG=null});
+svg.addEventListener('pointerdown',e=>{const g=e.target&&e.target.closest?e.target.closest('.nd'):null;
+ if(g&&K.focus&&K.focus.t==='me'&&MINE()){NDRAG={id:+g.getAttribute('data-id'),g,x0:e.clientX,y0:e.clientY};MOVED=false;if(svg.setPointerCapture&&e.pointerId!=null)try{svg.setPointerCapture(e.pointerId)}catch(err){}return}
+ if(!K.focus&&!(e.target&&e.target.closest&&e.target.closest('.nd,.core')))DRAG=[e.clientX,e.clientY]});
+svg.addEventListener('pointermove',e=>{
+ if(NDRAG){const dx=e.clientX-NDRAG.x0,dy=e.clientY-NDRAG.y0;if(Math.hypot(dx,dy)>6)MOVED=true;if(MOVED&&NDRAG.g.setAttribute){NDRAG.g.setAttribute('transform',`translate(${dx} ${dy})`);NDRAG.g.setAttribute('class','nd drag')}return}
+ if(!DRAG||K.focus)return;ROT.a+=(e.clientX-DRAG[0])*.01;ROT.b=Math.max(-1.3,Math.min(1.3,ROT.b+(e.clientY-DRAG[1])*.01));DRAG=[e.clientX,e.clientY];drawSphere()});
+svg.addEventListener('pointerup',e=>{DRAG=null;if(!NDRAG)return;const nd=NDRAG;NDRAG=null;if(!MOVED)return;
+ setTimeout(()=>{MOVED=false},0);
+ const x=K.mine.nodes.find(n=>n.id===nd.id);if(!x||!MEGEO){drawMap();return}
+ const [px,py]=svgPt(e),r=Math.hypot(px-MEGEO.cx,py-MEGEO.cy),c=circleAt(r,MEGEO.rr.slice(1));
+ if(c===x.c){drawMap();return}
+ moveCircle(x,c)});
 svg.addEventListener('keydown',e=>{if(K.focus||e.target!==svg)return;const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];if(!k)return;e.preventDefault();ROT.a+=k[0];ROT.b=Math.max(-1.3,Math.min(1.3,ROT.b+k[1]));drawSphere()});
 new ResizeObserver(()=>drawMap()).observe(svg);
 
-/* ---------- запасной разбор в браузере (если сервер недоступен или ключ Gemini не задан) ---------- */
+/* ---------- запасной разбор в браузере (если на сервере не задан ключ Gemini) ---------- */
 const KW={
  fam:/(жена|муж|супруг|мама|мать|папа|отец|сын|дочь|дочка|брат|сестр|бабушк|дедушк|тёщ|теща|свекр|ребён|ребен|дети|семь)/i,
  fri:/(друг|подруг|приятел|кум|товарищ)/i,
  work:/(коллег|партн[её]р|клиент|начальник|руководител|директор|заказчик|подрядчик|наставник|ментор|сотрудник|команд[аы] проекта|дизайнер|разработчик|юрист|бухгалтер|маркетолог|продюсер|инструктор|тренер|гид|редактор|фотограф)/i,
  hob:/(хобби|рыбалк|охот|музык|йог|бег |бегу|лыж|сноуборд|фотоохот)/i,
- c1:/(близк|ближн|самы[йе] родн|каждый день|жена|муж|мама|папа|сын|дочь|брат|сестр|лучш)/i,
+ c0:/(ядро|самы[йе] близк|жена|муж|сын|дочь)/i,
+ c1:/(близк|ближн|самы[йе] родн|каждый день|мама|папа|брат|сестр|лучш)/i,
  c3:/(знаком[ыо]й|шапочно|хочу познаком|периферия|видел раз|подписан)/i,
  g:/(клуб|сообществ|команд[аы]|движени|ассоциац|союз|чат |группа|секци|федерац)/i,
  t:/(курорт|город|долин|территор|парк|посёлок|поселок|регион|горы|ергаки|шерегеш|деревн)/i,
  b:/(компани|кафе|ресторан|магазин|фитнес|студи|агентств|ооо|ип |отель|школ|прокат|салон|банк|фонд)/i};
-const FILL=/^(о|ой|так|ну|ещё|еще|вот|а|и|да|вспомнил[аи]?|кстати|слушай|запиши|добавь|у меня есть|у меня)[\s,!.:]+/i;
+const FILLR=/^(о|ой|так|ну|ещё|еще|вот|а|и|да|вспомнил[аи]?|кстати|слушай|запиши|добавь|у меня есть|у меня)[\s,!.:]+/i;
 const FILLW=/^(о|ой|так|ну|ещё|еще|вот|а|да|вспомнил[аи]?|кстати|слушай|запиши|добавь|у меня есть|у меня|и ещё|и еще)$/i;
-function cleanTok(t){let s=t.trim();for(let i=0;i<4;i++)s=s.replace(FILL,'').trim();return FILLW.test(s)?'':s}
+function cleanTok(t){let s=t.trim();for(let i=0;i<4;i++)s=s.replace(FILLR,'').trim();return FILLW.test(s)?'':s}
 function nameIn(t){const m=t.match(/(^|[\s«"])([А-ЯЁA-Z][а-яёa-z]+(?:[\s-][А-ЯЁA-Z][а-яёa-z]+)?)/);return m?m[2]:null}
 const NOTNAME=/^(Я|Это|Мой|Моя|Мои|Наш|Наша|Он|Она|Они|Близкий|Близкая|Близкое|Дальний|Жена|Муж|Друг|Подруга|Коллега)$/;
 function parseLocal(text){
@@ -299,74 +421,74 @@ function parseLocal(text){
   else out.push({n:t.slice(0,1).toUpperCase()+t.slice(1),bits:[]})});
  return out.map(o=>{const all=(o.n+' '+o.bits.join(' ')).toLowerCase()+' ';
   const e=KW.g.test(all)?'g':KW.t.test(all)?'t':KW.b.test(all)?'b':'p';
-  const c=KW.c3.test(all)?3:KW.c1.test(all)?1:2;
-  const f=e==='g'?3:e==='t'?4:KW.fam.test(all)?0:KW.fri.test(all)?1:KW.work.test(all)?2:KW.hob.test(all)?5:(c===1?1:2);
+  const c=KW.c3.test(all)?3:KW.c0.test(all)?0:KW.c1.test(all)?1:2;
+  const f=e==='g'?3:e==='t'?4:KW.fam.test(all)?0:KW.fri.test(all)?1:KW.work.test(all)?2:KW.hob.test(all)?5:(c<=1?1:2);
   const r=o.bits.filter(b=>!/^(близкое|ближнее|дальнее|ближний|дальний)\s*(окружение|круг)?$/i.test(b)).join(', ');
   return {n:o.n.slice(0,40),r:r.slice(0,80),e,c,f}});
 }
 
 /* ---------- узлы: сервер ↔ сфера ---------- */
-function fromServer(x){return {id:K.next++,sid:x.sid,n:x.n,r:x.r||'',e:x.e,c:x.c,f:x.f,l:x.l,src:x.src||''}}
-function mergeServer(list){const ids=[];(list||[]).forEach(s=>{let x=K.mine.nodes.find(n=>n.sid===s.sid);
- if(x)Object.assign(x,{n:s.n,r:s.r||'',e:s.e,c:s.c,f:s.f,l:s.l});else{x=fromServer(s);K.mine.nodes.push(x)}ids.push(x.id)});return ids}
-async function saveNode(x){try{const r=await api('saveSphereNodes',T(),[{sid:x.sid,n:x.n,r:x.r,e:x.e,c:x.c,f:x.f,l:x.l}]);
- if(r.ok&&r.nodes&&r.nodes[0]&&!x.sid)x.sid=r.nodes[0].sid;if(!r.ok)note(r.error||'Не сохранилось')}catch(e){note(e.message)}}
+const PROPS=['s','i','q','o','d','fr','sg','via'];
+function fromServer(x){const n={id:K.next++,sid:x.sid,n:x.n,r:x.r||'',e:x.e,c:x.c,k:x.k||[],l:x.l,src:x.src||'',f:0};PROPS.forEach(p=>n[p]=x[p]==null?(p==='o'||p==='sg'||p==='via'?'':0):x[p]);return n}
+function relink(){const m=K.mine,F=facetsOf(m.nodes,K.cats);m.facets=F.names;m.fk=F.fk;m.nodes.forEach((x,i)=>{x.f=F.f[i]});
+ const by={};m.nodes.forEach(x=>by[x.sid]=x);
+ m.nodes.forEach(x=>{const v=x.via&&by[x.via];x.viaId=v&&v!==x?v.id:null});
+ m.ties=m.nodes.filter(x=>x.viaId!=null).map(x=>[x.viaId,x.id])}
+function mergeServer(list){const ids=[];(list||[]).forEach(s=>{if(!s||!s.sid)return;let x=K.mine.nodes.find(n=>n.sid===s.sid);
+ if(x){Object.assign(x,{n:s.n,r:s.r||'',e:s.e,c:s.c,k:s.k||x.k,l:s.l});PROPS.forEach(p=>{if(s[p]!=null)x[p]=s[p]})}else{x=fromServer(s);K.mine.nodes.push(x)}ids.push(x.id)});relink();return ids}
+const bySid=sid=>K.mine.nodes.find(n=>n.sid===sid);
 async function dropNode(x){if(!x.sid)return;try{await api('deleteSphereNode',T(),x.sid)}catch(e){note(e.message)}}
 async function confirmNodes(list){const sids=list.map(x=>x.sid).filter(Boolean);if(!sids.length)return;try{await api('confirmSphere',T(),sids)}catch(e){note(e.message)}}
-async function saveProfile(d){try{await api('saveSphereProfile',T(),Object.assign({toured:K.toured,badges:K.badges},d||{}))}catch(e){}}
+async function saveProfile(d){try{await api('saveSphereProfile',T(),Object.assign({toured:K.toured},d||{}))}catch(e){}}
+async function moveCircle(x,c){const was=x.c;x.c=c;drawMap();renderPanel();
+ try{const r=await api('setSphereLink',T(),x.sid,{c,pos:null});
+  if(r.ok&&r.node){mergeServer([r.node]);toast(x.n+': '+CK[c]);K.model=null}else{x.c=was;toast(r.error||'Не сохранилось')}}
+ catch(e){x.c=was;toast(e.message)}
+ drawMap();renderPanel()}
 
-/* ---------- гид ---------- */
-const Q=[
- {k:'core',t:'Ближний круг',q:'Кто рядом с вами постоянно? Семья, близкие друзья, люди, без которых неделя не обходится.',ex:['жена Юля, сын Миша','Паша, дизайнер, близкий друг','мама и папа'],goal:5,cnt:d=>d.nodes.filter(x=>x.c===1).length},
- {k:'far',t:'Дальний круг',q:'С кем вы работаете и пересекаетесь: коллеги, партнёры, клиенты, тренер, соседи?',ex:['Лена, аналитик, коллега','Сергей, директор курорта, партнёр','Дима, разработчик'],goal:8,cnt:d=>d.nodes.filter(x=>x.c===2).length},
- {k:'places',t:'Сообщества и места',q:'Где вы бываете и к чему принадлежите: клубы, команды, курорты, любимые места, компании?',ex:['Лыжный клуб «Вершина»','курорт Золотая долина','фитнес-клуб у дома'],goal:3,cnt:d=>d.nodes.filter(x=>x.e!=='p').length},
- {k:'edge',t:'Периферия',q:'Кого вы знаете шапочно или хотели бы узнать? Люди из отрасли, авторы, будущие партнёры.',ex:['знакомый фотограф Артём','хочу познакомиться с владельцем проката'],goal:3,cnt:d=>d.nodes.filter(x=>x.c===3).length},
- {k:'ok',t:'Всё проверено',q:'Пройдитесь по новым узлам: подтвердите верные, поправьте круг и роль там, где я ошиблась.',ex:[],goal:1,cnt:d=>Q.slice(0,4).every(z=>z.cnt(d)>=z.goal)&&!d.nodes.some(x=>x.l==='k')?1:0}];
-const qDone=q=>q.cnt(K.mine)>=q.goal;
-const qCur=()=>Q.findIndex(q=>!qDone(q));
-const pct=()=>Math.round(100*Q.reduce((s,q)=>s+Math.min(1,q.cnt(K.mine)/q.goal),0)/Q.length);
-function checkBadges(){let got=null;Q.forEach(q=>{if(qDone(q)&&!K.badges.includes(q.k)){K.badges.push(q.k);got=q}});if(got){saveProfile();toast('Ступень пройдена: '+got.t+'. Мир заполнен на '+pct()+'%')}}
-
-/* ---------- обзор ---------- */
+/* ---------- обзор: пример мира эксперта ---------- */
 const TOUR=[
- {t:'Это мир человека',x:'В центре ядро: человек и всё, что он рассказал о себе. Вокруг люди, компании, места и сообщества, с которыми он связан. Это пример мира эксперта. Свой мир вы построите следом.',run:()=>{K.focus=null;K.inner=[];K.hl=null}},
- {t:'Близость видна по глубине',x:'Ближний круг ближе к центру сферы, дальний глубже, периферия на поверхности. Сейчас подсвечен ближний круг. Сферу можно вращать мышью или стрелками.',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.c===1).map(x=>x.id)}},
- {t:'Цвет связи — это грань',x:'Грань — сторона жизни: семья, друзья, работа, сообщества, места, хобби. Каждую грань человек открывает другим сам. Подсвечена грань «Эксперт».',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.f===0).map(x=>x.id)}},
- {t:'Фигура показывает тип',x:'Круг — человек, квадрат — бизнес, треугольник — территория, шестиугольник — сообщество. Подсвечены не люди: фонд, курорт и лыжный клуб.',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.e!=='p').map(x=>x.id)}},
- {t:'Карта-круг для любого узла',x:'Нажмите на человека или коннектор, и для него построится карта-круг: прямые связи, связи через одного и люди той же грани. Вот карта Сергея, директора курорта.',run:()=>{K.inner=[];K.hl=null;K.focus={t:'node',id:3}}},
+ {t:'Это мир человека',x:'В центре — сам человек. Вокруг люди, компании, места и сообщества, с которыми он связан. Это пример мира эксперта. Свой мир вы построите следом, голосом.',run:()=>{K.focus=null;K.inner=[];K.hl=null}},
+ {t:'Близость видна по глубине',x:'Ядро — самые близкие, ближе всего к центру. Дальше ближний круг, глубже дальний, периферия на поверхности. Сейчас подсвечены ядро и ближний круг. Сферу можно вращать мышью или стрелками.',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.c<=1).map(x=>x.id)}},
+ {t:'Цвет связи — категория окружения',x:'Категория — сторона жизни: семья, друзья, коллеги, партнёры, сообщества, места и другие. Свои категории человек выбирает и называет сам. Подсвечена категория «Эксперт».',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.f===0).map(x=>x.id)}},
+ {t:'Фигура показывает тип',x:'Круг — человек, квадрат — бизнес, треугольник — территория, шестиугольник — сообщество. Подсвечены не люди: фонд, курорт и лыжный клуб. У клуба видно число участников.',run:()=>{K.focus=null;K.inner=[];K.hl=DEMO.nodes.filter(x=>x.e!=='p').map(x=>x.id)}},
+ {t:'Карта-круг для любого узла',x:'Нажмите на человека или коннектор, и для него построится карта-круг: прямые связи, связи через одного и люди той же категории. Вот карта Сергея, директора курорта. Толстая линия — сильная связь.',run:()=>{K.inner=[];K.hl=null;K.focus={t:'node',id:3}}},
  {t:'Сфера внутри сферы',x:'Сообщество, бизнес и территория — свои миры со своими связями. Кнопка «Войти в сферу» открывает их. Вот лыжный клуб изнутри, вы в нём тоже есть.',run:()=>{K.hl=null;K.focus=null;K.inner=[10]}},
- {t:'Теперь ваш мир',x:'Начнём с ближнего круга. Рассказывайте голосом или текстом, например: «Паша, дизайнер, близкий друг; жена Юля». Я поставлю людей в сферу, а вы поправите. То же можно наговорить боту @'+CFG.bot+' в Telegram.',run:()=>{K.hl=null;K.focus=null;K.inner=[]}}];
+ {t:'Теперь ваш мир',x:'Дальше — разговор. Я задаю вопросы голосом и текстом, вы отвечаете голосом, а люди, места и сообщества сразу появляются в вашей сфере. Перейти на текст можно в любой момент.',run:()=>{K.hl=null;K.focus=null;K.inner=[]}}];
 
 /* ---------- мелочи интерфейса ---------- */
 let TT=null;
 function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(TT);TT=setTimeout(()=>{t.hidden=true},3800)}
 function note(s){K.msg=s;renderPanel()}
-const plur=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
-const circleWord=c=>['','ближний','дальний','периферия'][c];
+const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
 
 /* ---------- вход: почта или @ник → код (на почту и в Telegram) → сфера ---------- */
 function loginView(){const L=$('login');
  if(!CFG.api){L.innerHTML='<h2>Сайт ещё не подключён</h2><p class="mut">В файле config.js нужно указать адрес кабинета, который оканчивается на /exec.</p>';return}
- if(K.lstep==='id')L.innerHTML=`<h2>Вход в личный кабинет</h2>
+ if(K.lstep==='err')L.innerHTML=`<h2>Кабинет не открылся</h2>
+ <p class="mut">Вход сохранён, сервер ответил ошибкой: ${esc(K.loadErr)}</p>
+ <div class="row"><button class="btn a" id="lretry" ${K.lbusy?'disabled':''}>${K.lbusy?'Открываю…':'Попробовать ещё раз'}</button><button class="btn q" id="lrelog">Войти заново</button></div>`;
+ else if(K.lstep==='id')L.innerHTML=`<h2>Вход в личный кабинет</h2>
  <p class="mut">Здесь вы строите свой мир: людей, компании, места и сообщества вокруг себя.</p>
  <label>Почта или ник в Telegram<input type="text" id="lid" autocomplete="username" inputmode="email" maxlength="80" placeholder="name@mail.ru или @ivan_petrov" value="${esc(K.login)}"></label>
  <button class="btn a" id="lgo" ${K.lbusy?'disabled':''}>${K.lbusy?'Отправляю…':'Получить код'}</button>
- <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Код придёт на почту, а если Telegram привязан — ещё и в бот @'+CFG.bot+'. Код можно попросить у бота командой /code.')}</p>`;
+ <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Код придёт на почту, а если Telegram привязан — ещё и в бот @'+CFG.bot+'. После входа сайт помнит вас 30 дней.')}</p>`;
  else if(K.lstep==='code')L.innerHTML=`<h2>Введите код</h2>
  <p class="mut">Код из 6 цифр отправлен для <b>${esc(K.login)}</b>. Он действует 10 минут.</p>
  <label>Код<input type="text" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
  <div class="row"><button class="btn a" id="lok" ${K.lbusy?'disabled':''}>${K.lbusy?'Проверяю…':'Войти'}</button><button class="btn q" id="lback">Другой адрес</button></div>
- <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Нет письма? Проверьте папку «Спам» или напишите боту @'+CFG.bot+' команду /code.')}</p>`;
+ <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Нет письма? Проверьте папку «Спам».')}</p>`;
  else L.innerHTML=`<h2>Как вас называть?</h2>
- <p class="mut">Это имя будет в центре вашей сферы.</p>
- <label>Имя<input type="text" id="lname" maxlength="24" autocomplete="given-name" placeholder="Например: Игорь"></label>
+ <p class="mut">Ваши инициалы будут в центре сферы.</p>
+ <label>Имя и фамилия<input type="text" id="lname" maxlength="40" autocomplete="name" placeholder="Например: Игорь Смирнов"></label>
  <button class="btn a" id="lname-go">Дальше</button>`;
- const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  const enter=(id,btn)=>{const e=$(id);if(e){e.addEventListener('keydown',ev=>{if(ev.key==='Enter')$(btn).click()});setTimeout(()=>e.focus(),30)}};
  on('lgo',sendCode);enter('lid','lgo');
  on('lok',checkCode);enter('lcode','lok');
  on('lback',()=>{K.lstep='id';K.lmsg='';loginView()});
- on('lname-go',async()=>{const v=$('lname').value.trim();if(!v){$('lname').focus();return}K.name=v.slice(0,24);await saveProfile({name:K.name});openMain()});enter('lname','lname-go');
+ on('lretry',async()=>{K.lbusy=true;loginView();await loadSphere(false);K.lbusy=false;if(K.screen==='login')loginView()});
+ on('lrelog',()=>logout(false));
+ on('lname-go',async()=>{const v=$('lname').value.trim();if(!v){$('lname').focus();return}K.name=v.slice(0,40);await saveProfile({name:K.name});await loadSphere(false)});enter('lname','lname-go');
 }
 async function sendCode(){const v=$('lid').value.trim();K.login=v;if(!v){$('lid').focus();return}
  K.lbusy=true;K.lmsg='';loginView();
@@ -376,161 +498,362 @@ async function checkCode(){const c=$('lcode').value.replace(/\D/g,'');if(c.lengt
  K.lbusy=true;K.lmsg='';loginView();
  try{const r=await api('verifyOTP',K.login,c);K.lbusy=false;
   if(!r.ok){K.lmsg=r.error||'Неверный код';loginView();return}
-  K.token=r.token;localStorage.setItem('mm_token',r.token);await loadSphere(true)}
+  K.token=r.token;LS.set('mm_token',r.token);await loadSphere(true)}
  catch(e){K.lbusy=false;K.lmsg=e.message;loginView()}}
+/* Открыть кабинет. Вход забывается только если сервер сказал «сессия закончилась» (это делает api); любая другая ошибка — экран «попробовать ещё раз», вход остаётся. */
 async function loadSphere(fresh){
- const r=await api('getSphere',T());if(!r.ok){logout(true);return}
- K.me=r.me;K.ai=!!r.ai;if(r.bot)CFG.bot=r.bot;K.name=r.me.name||'';K.toured=!!r.profile.toured;K.badges=r.profile.badges||[];
- K.next=1;K.mine.nodes=(r.nodes||[]).map(fromServer);
+ let r;try{r=await api('getSphere',T())}catch(e){if(!K.token)return;K.loadErr=e.message;K.screen='login';K.lstep='err';render();return}
+ if(!r.ok){K.loadErr=r.error||'нет ответа';K.screen='login';K.lstep='err';render();return}
+ K.me=r.me||{};K.ai=!!r.ai;if(r.bot)CFG.bot=r.bot;K.name=K.me.name||'';K.toured=!!(r.profile&&r.profile.toured);
+ K.cats=Array.isArray(r.categories)?r.categories:[];if(r.scales)K.scales=Object.assign({},SCALES0,r.scales);
+ K.next=1;K.mine.nodes=(r.nodes||[]).map(fromServer);relink();
  if(!K.name&&fresh){K.screen='login';K.lstep='name';render();return}
  openMain()}
-function openMain(){K.screen='main';K.mine.core=K.name||'Я';
- if(K.toured){K.tour=TOUR.length;K.view='mine'}else{K.tour=0;K.view='demo';TOUR[0].run()}render()}
-function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});localStorage.removeItem('mm_token');K.token='';K.screen='login';K.lstep='id';K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];render()}
-
+function openMain(){const first=K.screen!=='main';K.screen='main';K.lstep='id';K.mine.core=(K.me&&K.me.initials)||'Я';
+ if(first){if(K.toured){K.tour=TOUR.length;K.view='mine';K.mode='talk'}else{K.tour=0;K.view='demo';K.mode='sphere';TOUR[0].run()}}
+ render();if(!K.talk.loaded)loadTalk()}
+function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});micStop();hush();LS.del('mm_token');K.token='';K.screen='login';K.lstep='id';K.acct=false;
+ K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
 async function linkTg(){try{const r=await api('linkTelegram',T());if(r.ok){window.open(r.url,'_blank','noopener');toast('В Telegram нажмите «Запустить» — бот привяжет чат. Ссылка действует 10 минут.')}else toast(r.error||'Не получилось')}catch(e){toast(e.message)}}
+/* шапка: «Привязать Telegram» → после привязки «Аккаунт» (имя, почта, Telegram) */
 function header(){const w=$('who');
  if(K.screen!=='main'){w.innerHTML='';return}
- const tg=K.me&&K.me.tgLinked?`<span class="sm">Telegram: ${esc(K.me.telegram||'привязан')} ✓</span>`:`<button class="btn q" id="tglink">Привязать Telegram</button>`;
- w.innerHTML=`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span>${tg}<a class="btn q" href="${esc(CFG.api)}" target="_blank" rel="noopener">Загрузить материалы</a><button class="btn q" id="relog">Выйти</button>`;
- $('relog').onclick=()=>logout(false);const b=$('tglink');if(b)b.onclick=linkTg}
+ const linked=K.me&&K.me.tgLinked;
+ w.innerHTML=linked?`<button class="btn q" id="acct" aria-expanded="${K.acct}" aria-controls="acct-pop">Аккаунт</button>`
+  :`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span><button class="btn q" id="tglink">Привязать Telegram</button><button class="btn q" id="relog">Выйти</button>`;
+ if(linked&&K.acct){const d=document.createElement('div');d.className='pop';d.id='acct-pop';
+  d.innerHTML=`<b>${esc(K.name||'Без имени')}</b>${K.me.email?`<span class="sm mut">${esc(K.me.email)}</span>`:''}
+  <span class="sm">Telegram: ${esc(K.me.telegram||'привязан')} ✓</span>
+  <a class="btn q" href="${esc(CFG.api)}" target="_blank" rel="noopener">Загрузить материалы</a>
+  <button class="btn q" id="relog">Выйти</button>`;w.appendChild(d)}
+ on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&K.acct){K.acct=false;header();const b=$('acct');if(b)b.focus()}});
+
+/* ---------- режимы: разговор, сфера, модель среды ---------- */
+function setMode(m){if(K.mode===m)return;if(M.on)micStop();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel()}
+['talk','sphere','model'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
+$('modes').addEventListener('keydown',e=>{const order=['talk','sphere','model'],i=order.indexOf(K.mode);
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=order[(i+(e.key==='ArrowRight'?1:2))%3];setMode(n);$('tab-'+n).focus()}});
 
 function mapbar(){const d=D(),f=K.focus,mb=$('mapbar');
  if(K.screen!=='main'){mb.innerHTML='';return}
- const path=[K.view==='demo'?'Пример':K.mine.core];K.inner.forEach((id,i)=>path.push(world(K.inner.slice(0,i+1),DEMO).core));
- const lab=!f?'Сфера: весь мир сразу':f.t==='me'?'Карта-круг: '+d.core:f.t==='facet'?'Карта-круг грани «'+d.facets[f.i]+'»':'Карта-круг: '+((byId(f.id)||{}).n||'');
+ if(K.mode==='talk'){mb.innerHTML=`<span class="mut sm">Ваша сфера: новые люди появляются сразу после ответа. Нажмите на центр или узел, чтобы открыть его.</span>`;return}
+ const path=[K.view==='demo'?'Пример':'Мой мир'];K.inner.forEach((id,i)=>path.push(world(K.inner.slice(0,i+1),DEMO).core));
+ const lab=!f?'Сфера: весь мир сразу':f.t==='me'?'Моя карта-круг':f.t==='facet'?'Карта-круг категории «'+(d.facets[f.i]||'')+'»':'Карта-круг: '+((byId(f.id)||{}).n||'');
  const sw=K.tour>=TOUR.length?`<div class="row" role="group" aria-label="Какую сферу показать"><button class="chip" id="v-mine" aria-pressed="${K.view==='mine'}">Мой мир</button><button class="chip" id="v-demo" aria-pressed="${K.view==='demo'}">Пример</button></div>`:'';
+ const hint=f?(f.t==='me'&&MINE()?'Перетащите узел в другой круг мышью или пальцем.':''):'Выберите узел, центр или категорию, и для него построится карта-круг.';
  mb.innerHTML=`${sw}${K.inner.length?`<span class="mut sm" style="flex:1 1 100%">${path.map(esc).join(' › ')}</span><button class="btn q" id="up">Назад: ${esc(path[path.length-2])}</button>`:''}
- <span class="mut sm" style="flex:1 1 100%">${esc(lab)}. ${f?'':'Выберите узел, ядро или грань, и для него построится карта-круг.'}</span>
- <button class="btn ${f?'a':'q'}" id="tosphere" ${f?'':'aria-pressed="true"'}>Сфера</button>
+ <span class="mut sm" style="flex:1 1 100%">${esc(lab)}. ${esc(hint)}</span>
+ <button class="btn ${f?'a':'q'}" id="tosphere" ${f?'':'aria-pressed="true"'}>Сфера</button>${MINE()?`<button class="btn ${f&&f.t==='me'?'':'q'}" id="tome">Моя карта-круг</button>`:''}
  ${d.facets.map((x,i)=>`<button class="chip fc" data-i="${i}" aria-pressed="${!!f&&f.t==='facet'&&f.i===i}"><span class="dot" style="background:${COL[i%7]}"></span>${esc(x)}</button>`).join('')}`;
  const up=$('up');if(up)up.onclick=()=>{K.inner=K.inner.slice(0,-1);K.focus=null;K.sel=null;render()};
- $('tosphere').onclick=()=>{K.focus=null;K.sel=null;render()};
+ on('tosphere',()=>{K.focus=null;K.sel=null;render()});
+ on('tome',()=>{stopSpin();K.focus={t:'me'};K.sel=null;render()});
  const vm=$('v-mine'),vd=$('v-demo');if(vm){vm.onclick=()=>{K.view='mine';K.inner=[];K.focus=null;K.sel=null;K.hl=null;render()};vd.onclick=()=>{K.view='demo';K.inner=[];K.focus=null;K.sel=null;K.hl=null;render()}}
- mb.querySelectorAll('.fc').forEach(b=>b.onclick=()=>{stopSpin();K.focus={t:'facet',i:+b.dataset.i};K.sel=null;render()});
+ document.querySelectorAll('.fc').forEach(b=>b.onclick=()=>{stopSpin();K.focus={t:'facet',i:+b.dataset.i};K.sel=null;render()});
 }
 
-/* ---------- панель ---------- */
-function tourPanel(){const s=TOUR[K.tour];
- return `<div class="tour"><div class="n">Обзор · шаг ${K.tour+1} из ${TOUR.length}</div><h2>${esc(s.t)}</h2><p>${esc(s.x)}</p>
- <div class="row">${K.tour?'<button class="btn q" id="t-back">Назад</button>':''}${K.tour<TOUR.length-1?'<button class="btn a" id="t-next">Далее</button><button class="btn q" id="t-skip">Пропустить обзор</button>':'<button class="btn a" id="t-go">Построить свой мир</button>'}</div></div>`}
-function nodeCard(x){const d=D(),mine=K.view==='mine'&&!K.inner.length;
- if(K.edit===x.id&&mine){return `<div class="box"><h2>Править: ${esc(x.n)}</h2>
-  <label>Имя или название<input type="text" id="e-n" maxlength="40" value="${esc(x.n)}"></label>
-  <label>Кем приходится, роль<input type="text" id="e-r" maxlength="80" value="${esc(x.r||'')}"></label>
-  <div class="grid2"><label>Тип<select id="e-e">${Object.entries(ET).map(([k,v])=>`<option value="${k}" ${x.e===k?'selected':''}>${v}</option>`).join('')}</select></label>
-  <label>Круг<select id="e-c">${[1,2,3].map(c=>`<option value="${c}" ${x.c===c?'selected':''}>${CIR[c]}</option>`).join('')}</select></label></div>
-  <label>Грань<select id="e-f">${d.facets.map((f,i)=>`<option value="${i}" ${x.f===i?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
-  <div class="row"><button class="btn a" id="e-save">Сохранить</button><button class="btn q" id="e-cancel">Отмена</button><button class="btn q" id="e-del">Убрать из сферы</button></div></div>`}
- return `<div class="box"><h2>${esc(x.n)}</h2><p class="mut">${esc(ET[x.e||'p'])}${x.r?' · '+esc(x.r):''}<br>${esc(CIR[x.c])} круг · грань «${esc(d.facets[x.f])}»${x.l==='k'&&mine?' · ждёт подтверждения':''}${mine&&x.src?' · из: '+esc(x.src):''}</p>
- <div class="row">${mine?`${x.l==='k'?'<button class="btn a" id="n-ok">Верно</button>':''}<button class="btn q" id="n-edit">Править</button>`:''}${x.e&&x.e!=='p'&&K.view==='demo'?'<button class="btn q" id="n-in">Войти в сферу</button>':''}${x.e&&x.e!=='p'&&mine?'<span class="mut sm">Своя сфера этого узла откроется, когда он подключится к системе.</span>':''}<button class="btn q" id="n-close">Закрыть</button></div></div>`}
+/* ---------- голос системы (синтез речи браузера) ---------- */
+function speak(t,done){
+ if(!K.voiceOn||!t||!('speechSynthesis' in window)){if(done)done();return}
+ const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';
+ const v=speechSynthesis.getVoices().find(x=>/^ru/i.test(x.lang));if(v)u.voice=v;
+ let fired=false;const fin=()=>{if(fired)return;fired=true;if(done)done()};u.onend=fin;u.onerror=fin;
+ speechSynthesis.cancel();speechSynthesis.speak(u)}
+function hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+const afterSay=()=>{if(K.listenAfter&&K.voiceOn&&K.talk.next&&K.mode==='talk'&&!K.talk.text&&!K.talk.busy)micStart('talk')};
+
+/* ---------- микрофон: диктовка в браузере (Chrome, Edge, Safari) или запись → разбор на сервере ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const CAN_REC=!!(navigator.mediaDevices&&window.MediaRecorder);
-function inputBox(){
- return `<div class="box"><h3>Расскажите, кто рядом</h3>
- <p class="mut sm">Голосом или текстом, как удобно. Например: «О, вспомнил: Паша, дизайнер, близкий друг, и жена Юля».</p>
- <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><textarea id="say" aria-label="Кого добавить в сферу" placeholder="Паша, дизайнер, близкий друг; жена Юля">${esc(K.live)}</textarea>${SR||CAN_REC?`<button class="mic" id="mic" aria-label="Говорить" aria-pressed="false">ГОЛОС</button>`:''}</div>
- <div class="live" id="partial"></div>
- <div class="row"><button class="btn a" id="put" ${K.busy?'disabled':''}>${K.busy?'Разбираю…':'Поставить в сферу'}</button><span class="mut sm">${esc(K.msg)}</span></div>
- <p class="mut sm">Фраза уходит на разбор нейросети Gemini. В роль не нужно писать личное о человеке: здоровье, деньги, взгляды — только кем он вам приходится.</p></div>`}
+const M={on:false,target:'talk',recog:null,rec:null,chunks:[],text:''};
+function setPartial(s){const p=$('partial-'+M.target);if(p)p.textContent=s}
+function micMsg(s){if(M.target==='talk'){K.talk.msg=s;renderTalk()}else note(s)}
+function micUI(v){M.on=v;['talk','sphere'].forEach(t=>{const b=$('mic-'+t);if(!b)return;const me=v&&M.target===t;
+ b.classList.toggle('on',me);b.setAttribute('aria-pressed',String(me));b.textContent=me?'СТОП':(t==='talk'?'ГОВОРИТЬ':'ГОЛОС');
+ b.setAttribute('aria-label',me?'Закончить и отправить':'Говорить')})}
+function micStart(target){
+ if(M.on)return;hush();M.target=target;M.text='';
+ if(SR){const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
+  g.onresult=ev=>{let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
+   setPartial((M.text+' '+part).trim())};
+  g.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')micMsg('Микрофон не разрешён: разрешите его в адресной строке браузера или ответьте текстом')};
+  g.onend=()=>{const t=M.text.trim();M.recog=null;micUI(false);setPartial('');if(t)deliver({text:t},t)};
+  try{g.start();micUI(true);setPartial('Слушаю… Нажмите «Стоп», когда закончите.')}catch(e){micMsg('Голос не запустился, можно ответить текстом')}
+  return}
+ if(!CAN_REC){micMsg('Этот браузер не умеет записывать голос. Ответьте текстом.');return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{M.chunks=[];const rec=new MediaRecorder(st);M.rec=rec;
+  rec.ondataavailable=e=>{if(e.data.size)M.chunks.push(e.data)};
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());M.rec=null;micUI(false);setPartial('');sendBlob(new Blob(M.chunks,{type:rec.mimeType||'audio/webm'}))};
+  rec.start();micUI(true);setPartial('Идёт запись… Нажмите «Стоп», когда закончите.')})
+ .catch(()=>micMsg('Микрофон не разрешён: разрешите его в адресной строке браузера или ответьте текстом'))}
+function micStop(){if(M.recog){try{M.recog.stop()}catch(e){}}if(M.rec&&M.rec.state!=='inactive')M.rec.stop()}
+function micToggle(target){if(M.on){micStop();return}micStart(target)}
+function sendBlob(b){if(!b.size)return;if(b.size>9.5*1024*1024){micMsg('Запись слишком длинная, скажите короче или частями');return}
+ const fr=new FileReader();fr.onload=()=>deliver({audio:String(fr.result).split(',')[1],mime:(b.type||'audio/webm').split(';')[0]},'');fr.readAsDataURL(b)}
+function deliver(payload,text){if(M.target==='talk')sendTalk(payload,text);else{if(text)K.live=text;runParse(payload,text)}}
+
+/* ---------- разговор: сначала пример, потом микрофон; вопросы голосом и текстом ---------- */
+async function loadTalk(){const t=K.talk;t.msg='';
+ try{const r=await api('startTalk',T());
+  if(!r.ok){t.loaded=true;t.msg=r.error||'Разговор не открылся';renderTalk();return}
+  Object.assign(t,{loaded:true,intro:r.intro||null,say:r.say||'',next:r.next||null,coverage:r.coverage||null});
+  if(!t.intro)t.introSeen=true;
+ }catch(e){t.loaded=true;t.msg=e.message}
+ renderTalk();renderPanel()}
+async function sendTalk(payload,text){const t=K.talk;if(t.busy)return;
+ t.busy=true;t.msg='';renderTalk();
+ try{const r=await api('talkHabitat',T(),Object.assign({slot:t.next?t.next.id:''},payload));t.busy=false;
+  if(!r.ok){t.msg=r.error||'Не получилось разобрать ответ';if(text){t.text=true;t.draft=text}renderTalk();return}
+  const ids=mergeServer(r.sphere||[]),names=(r.sphere||[]).map(x=>x.n);
+  t.log.unshift({you:text||r.transcript||'голосовой ответ',facts:r.facts||0,names,warn:r.warning||''});t.log=t.log.slice(0,6);
+  t.say=r.say||'';t.next=r.next||null;if(r.coverage)t.coverage=r.coverage;t.text=false;t.draft='';K.model=null;
+  if(ids.length){K.view='mine';K.inner=[];K.hl=ids}
+  renderTalk();drawMap();speak(t.say,afterSay);
+  if(ids.length)setTimeout(()=>{K.hl=null;drawMap()},2600);
+ }catch(e){t.busy=false;t.msg=e.message;if(text){t.text=true;t.draft=text}renderTalk()}}
+function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t=K.talk;
+ if(!t.loaded){el.innerHTML=`<p class="mut">${esc(t.msg||'Открываю разговор…')}</p>`;return}
+ if(t.intro&&!t.introSeen){const I=t.intro,ex=I.example||{};
+  el.innerHTML=`<div class="intro"><h2>${esc(I.title||'MyHabitat | личная среда')}</h2>
+  <ol class="how">${(I.how||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  ${ex.say?`<div class="ex"><div class="mut sm">Например, человек говорит:</div><p class="quote">«${esc(ex.say)}»</p>
+  <div class="mut sm">Что получится:</div><ul>${(ex.get||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <div class="row"><button class="btn a big" id="t-start">Начать разговор</button><button class="btn q" id="t-demo">Посмотреть пример сферы</button></div>
+  <span class="mut sm">Микрофон появится после примера.</span></div>`;
+  on('t-start',()=>{t.introSeen=true;renderTalk();speak(t.say,afterSay)});
+  on('t-demo',()=>{K.tour=0;K.view='demo';K.mode='sphere';TOUR[0].run();render()});return}
+ const n=t.next,c=t.coverage||{pct:0},mine=M.on&&M.target==='talk',can=!!(SR||CAN_REC);
+ el.innerHTML=`<div class="prog">${n?`<span class="sm mut">${esc(n.block||'')} · ${esc(n.name||'')}${n.followup?' · уточнение':''}${n.of?` · тема ${esc(n.step)} из ${esc(n.of)}`:''}</span>`:'<span class="sm mut">Основные темы пройдены</span>'}
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(c.pct)||0}" aria-label="Среда заполнена"><i style="width:${Number(c.pct)||0}%"></i></div>
+  <span class="sm">Среда заполнена на ${Number(c.pct)||0}%</span></div>
+ <p class="say">${esc(t.say)}</p>
+ ${can?`<button class="bigmic${mine?' on':''}" id="mic-talk" aria-pressed="${mine}" aria-label="${mine?'Закончить и отправить':'Говорить'}" ${t.busy?'disabled':''}>${t.busy?'…':mine?'СТОП':'ГОВОРИТЬ'}</button>`:'<p class="mut sm">Этот браузер не умеет слушать голос. Ответьте текстом.</p>'}
+ <div class="live" id="partial-talk">${t.busy?'Разбираю ответ…':''}</div>
+ ${t.text||!can?`<div class="txt"><label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
+  <div class="row center"><button class="btn a" id="t-send" ${t.busy?'disabled':''}>Отправить</button>${can?'<button class="btn q" id="t-hide">Говорить голосом</button>':''}</div></div>`:''}
+ <div class="row center">
+  <button class="chip" id="t-voice" aria-pressed="${K.voiceOn}">Голос системы: ${K.voiceOn?'вкл':'выкл'}</button>
+  ${K.voiceOn&&can?`<button class="chip" id="t-listen" aria-pressed="${K.listenAfter}">Микрофон после вопроса: ${K.listenAfter?'вкл':'выкл'}</button>`:''}
+  ${t.text||!can?'':'<button class="chip" id="t-type">Ответить текстом</button>'}
+  <button class="chip" id="t-again">Повторить вопрос</button>
+  ${n?'<button class="chip" id="t-skip">Пропустить тему</button>':''}
+ </div>
+ ${!n?'<button class="btn a" id="t-model">Собрать модель среды</button>':''}
+ ${t.msg?`<p class="err sm">${esc(t.msg)}</p>`:''}
+ ${t.log.length?`<div class="log"><h3>Что записано</h3><ul class="list">${t.log.map(l=>`<li><span class="who"><span class="sm">Вы: ${esc(clip(l.you,160))}</span>
+  <span class="mut sm">${l.facts?'фактов о вас: '+esc(l.facts):'фактов о вас нет'}${l.names.length?' · в сферу: '+esc(l.names.join(', ')):''}${l.warn?' · '+esc(l.warn):''}</span></span></li>`).join('')}</ul></div>`:''}
+ <p class="mut sm">Ваши ответы разбирает нейросеть Gemini. О других людях достаточно сказать, кем они вам приходятся: их здоровье, деньги и взгляды записывать не нужно.</p>`;
+ on('mic-talk',()=>micToggle('talk'));
+ const ta=$('t-text');if(ta){ta.oninput=()=>{t.draft=ta.value};ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('t-send').click()})}
+ on('t-send',()=>{const v=($('t-text').value||'').trim();if(v.length<2){$('t-text').focus();return}sendTalk({text:v},v)});
+ on('t-hide',()=>{t.text=false;renderTalk();const b=$('mic-talk');if(b)b.focus()});
+ on('t-type',()=>{if(M.on)micStop();hush();t.text=true;renderTalk();const a=$('t-text');if(a)a.focus()});
+ on('t-voice',()=>{K.voiceOn=!K.voiceOn;LS.set('mh_voice',K.voiceOn?'on':'off');if(!K.voiceOn)hush();renderTalk()});
+ on('t-listen',()=>{K.listenAfter=!K.listenAfter;LS.set('mh_listen',K.listenAfter?'on':'off');renderTalk()});
+ on('t-again',()=>{const was=K.voiceOn;K.voiceOn=true;speak(t.say,()=>{});K.voiceOn=was});
+ on('t-skip',async()=>{if(!n)return;if(M.on)micStop();hush();try{const r=await api('skipInterview',T(),n.id);if(r&&r.ok===false)t.msg=r.error||'';await loadTalk();speak(t.say,afterSay)}catch(e){t.msg=e.message;renderTalk()}});
+ on('t-model',()=>setMode('model'));
+}
+
+/* ---------- панель сферы ---------- */
+function tourPanel(){const s=TOUR[K.tour];
+ return `<div class="tour"><div class="n">Пример · шаг ${K.tour+1} из ${TOUR.length}</div><h2>${esc(s.t)}</h2><p>${esc(s.x)}</p>
+ <div class="row">${K.tour?'<button class="btn q" id="t-back">Назад</button>':''}${K.tour<TOUR.length-1?'<button class="btn a" id="t-next">Далее</button><button class="btn q" id="t-skip2">Пропустить пример</button>':'<button class="btn a" id="t-go">Начать разговор</button>'}</div></div>`}
+function nodeCard(x){const d=D(),mine=MINE();
+ if(K.edit===x.id&&mine)return editorBox(x);
+ const sc=K.scales,bits=[];
+ if(mine){if(x.s)bits.push('сила '+x.s);if(x.i)bits.push('важность '+x.i);if(x.q)bits.push(x.q+' чел.');if(x.o)bits.push(x.o);
+  if(x.d)bits.push((sc.distance||{})[x.d]||'');if(x.fr)bits.push((sc.frequency||{})[x.fr]||'');if(x.sg)bits.push('знак '+x.sg);
+  const v=x.via&&bySid(x.via);if(v)bits.push('через '+v.n)}
+ return `<div class="box"><h2>${esc(x.n)}</h2><p class="mut">${esc(ET[x.e||'p'])}${x.r?' · '+esc(x.r):''}<br>${esc(CIR[x.c])}${x.c?' круг':''} · ${esc(d.facets[x.f]||'')}${x.l==='k'&&mine?' · ждёт подтверждения':''}${mine&&x.src?' · из: '+esc(x.src):''}${bits.length?'<br>'+esc(bits.filter(Boolean).join(' · ')):''}</p>
+ <div class="row">${mine?`${x.l==='k'?'<button class="btn a" id="n-ok">Верно</button>':''}<button class="btn q" id="n-edit">Править</button>`:''}${x.e&&x.e!=='p'&&K.view==='demo'?'<button class="btn q" id="n-in">Войти в сферу</button>':''}${x.e&&x.e!=='p'&&mine?'<span class="mut sm">Своя сфера этого узла откроется, когда он подключится к системе.</span>':''}<button class="btn q" id="n-close">Закрыть</button></div></div>`}
+function editorBox(x){
+ const n=x||{sid:'',n:'',r:'',e:'p',c:2,k:[],s:0,i:0,q:0,o:'',d:0,fr:0,sg:'',via:'',l:'a'};
+ const sc=K.scales,avail=K.cats.filter(c=>c.on||(n.k||[]).includes(c.k));
+ const opt=(v,cur,lab)=>`<option value="${esc(v)}"${String(v)===String(cur==null?'':cur)?' selected':''}>${esc(lab)}</option>`;
+ const radio=(name,v,cur,lab)=>`<label class="seg"><input type="radio" name="${name}" value="${esc(v)}"${String(v)===String(cur==null?'':cur)?' checked':''}><span>${esc(lab)}</span></label>`;
+ return `<div class="box" id="editor"><h2>${n.sid?'Править: '+esc(n.n):'Новый человек, место или сообщество'}</h2>
+ <label>Имя или название<input type="text" id="e-n" maxlength="40" value="${esc(n.n)}"></label>
+ <label>Кем приходится, роль<input type="text" id="e-r" maxlength="80" value="${esc(n.r)}"></label>
+ <label>Тип<select id="e-e">${Object.entries(ET).map(([k,v])=>opt(k,n.e,v)).join('')}</select></label>
+ <fieldset><legend>Круг</legend><div class="segs">${[0,1,2,3].map(c=>radio('e-c',c,n.c,CIR[c])).join('')}</div></fieldset>
+ <fieldset><legend>Категории окружения, до пяти</legend><div class="segs">${avail.map(c=>`<label class="seg"><input type="checkbox" name="e-k" value="${esc(c.k)}"${(n.k||[]).includes(c.k)?' checked':''}><span>${esc(c.n)}</span></label>`).join('')||'<span class="mut sm">Все категории выключены</span>'}</div></fieldset>
+ <div class="grid2">
+  <label>Сила связи: <output id="o-s">${n.s||'не указана'}</output><input type="range" id="e-s" min="0" max="5" step="1" value="${Number(n.s)||0}" aria-describedby="h-s"></label>
+  <label>Важность, влияние: <output id="o-i">${n.i||'не указана'}</output><input type="range" id="e-i" min="0" max="5" step="1" value="${Number(n.i)||0}"></label>
+ </div>
+ <p class="mut sm" id="h-s">0 — не указано, 1 — слабая, 5 — очень сильная. Сила — толщина линии, важность — размер узла.</p>
+ <div class="grid2">
+  <label>Онлайн или офлайн<select id="e-o">${opt('',n.o,'не указано')}${(sc.formats||[]).map(v=>opt(v,n.o,v)).join('')}</select></label>
+  <label>Сколько людей (для сообществ)<input type="number" id="e-q" min="0" max="10000000" step="1" inputmode="numeric" value="${n.q?esc(n.q):''}" placeholder="не указано"></label>
+  <label>Расстояние<select id="e-d">${opt(0,n.d||0,'не указано')}${Object.entries(sc.distance||{}).map(([k,v])=>opt(k,n.d||0,v)).join('')}</select></label>
+  <label>Как часто общаетесь<select id="e-fr">${opt(0,n.fr||0,'не указано')}${Object.entries(sc.frequency||{}).map(([k,v])=>opt(k,n.fr||0,v)).join('')}</select></label>
+ </div>
+ <fieldset><legend>Знак связи</legend><div class="segs">${radio('e-sg','',n.sg,'не указан')}${radio('e-sg','+',n.sg,'плюс')}${radio('e-sg','−',n.sg,'минус')}${radio('e-sg','0',n.sg,'нейтрально')}</div></fieldset>
+ <label>Через кого знакомы (посредник)<select id="e-via">${opt('',n.via,'напрямую')}${K.mine.nodes.filter(m=>m.sid&&m.sid!==n.sid&&m.via!==n.sid).map(m=>opt(m.sid,n.via,m.n)).join('')}</select></label>
+ <div class="row"><button class="btn a" id="e-save" ${K.busy?'disabled':''}>${K.busy?'Сохраняю…':'Сохранить'}</button><button class="btn q" id="e-cancel">Отмена</button>${n.sid?'<button class="btn q" id="e-del">Убрать из сферы</button>':''}</div></div>`}
+function inputBox(){const mine=M.on&&M.target==='sphere';
+ return `<div class="box"><h3>Скажите, кого добавить или что поменять</h3>
+ <p class="mut sm">Голосом или текстом, например: «Паша, дизайнер, близкий друг», «Сергея в ядро», «Анна, через Турклуб, видимся раз в месяц».</p>
+ <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><label class="sr" for="say">Кого добавить в сферу</label><textarea id="say" placeholder="Паша, дизайнер, близкий друг; жена Юля">${esc(K.live)}</textarea>${SR||CAN_REC?`<button class="mic${mine?' on':''}" id="mic-sphere" aria-label="Говорить" aria-pressed="${mine}">${mine?'СТОП':'ГОЛОС'}</button>`:''}</div>
+ <div class="live" id="partial-sphere"></div>
+ <div class="row"><button class="btn a" id="put" ${K.busy?'disabled':''}>${K.busy?'Разбираю…':'Поставить в сферу'}</button><button class="btn q" id="add-new">Добавить вручную</button></div>
+ ${K.msg?`<p class="sm">${esc(K.msg)}</p>`:''}</div>`}
 function pendingBox(){const p=K.mine.nodes.filter(x=>x.l==='k');if(!p.length)return '';
  return `<div class="box"><div class="row" style="justify-content:space-between"><h3>Новое в сфере: ${p.length}</h3><button class="btn" id="ok-all">Всё верно</button></div>
- <ul class="list">${p.map(x=>`<li><span class="who"><b>${esc(x.n)}</b><span class="mut sm">${esc(ET[x.e])}${x.r?' · '+esc(x.r):''} · ${circleWord(x.c)} круг · ${esc(MYF[x.f])}${x.src?' · из: '+esc(x.src):''}</span></span>
+ <ul class="list">${p.slice(0,30).map(x=>`<li><span class="who"><b>${esc(x.n)}</b><span class="mut sm">${esc(ET[x.e]||'')}${x.r?' · '+esc(x.r):''} · ${esc(CK[x.c]||'')} · ${esc(K.mine.facets[x.f]||'')}${x.src?' · из: '+esc(x.src):''}</span></span>
  <span class="row"><button class="btn q pk" data-a="ok" data-id="${x.id}" aria-label="Верно: ${esc(x.n)}">Верно</button><button class="btn q pk" data-a="ed" data-id="${x.id}" aria-label="Править: ${esc(x.n)}">Править</button><button class="btn q pk" data-a="rm" data-id="${x.id}" aria-label="Убрать: ${esc(x.n)}">Убрать</button></span></li>`).join('')}</ul></div>`}
-function guideBox(){const qi=qCur(),p=pct();
- const steps=`<div class="steps">${Q.map((q,i)=>`<span class="${qDone(q)?'done':i===qi?'cur':''}">${i+1}. ${esc(q.t)}</span>`).join('')}</div>`;
- const bar=`<div><div class="row" style="justify-content:space-between"><span class="sm">Мир заполнен</span><b>${p}%</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="Мир заполнен"><i style="width:${p}%"></i></div></div>`;
- const badges=K.badges.length?`<div class="badges">${K.badges.map(k=>{const q=Q.find(z=>z.k===k);return q?`<span class="badge">✓ ${esc(q.t)}</span>`:''}).join('')}</div>`:'';
- if(qi<0)return `<div class="box"><h3>Гид</h3>${steps}${bar}${badges}<div class="quest"><b>Базовая сфера собрана</b><span>Дальше добавляйте людей по ходу жизни: вспомнили кого-то, скажите одной фразой здесь или боту @${esc(CFG.bot)}.</span></div></div>`;
- const q=Q[qi],n=q.cnt(K.mine);
- return `<div class="box"><h3>Гид</h3>${steps}${bar}<div class="quest"><b>Ступень ${qi+1} из ${Q.length}: ${esc(q.t)}</b><span>${esc(q.q)}</span>
- ${q.goal>1?`<span class="sm">Есть ${n} из ${q.goal}</span><div class="bar"><i style="width:${Math.min(100,100*n/q.goal)}%"></i></div>`:''}
- ${q.ex.length?`<div class="chips">${q.ex.map((e,i)=>`<button class="chip ex" data-i="${i}">${esc(e)}</button>`).join('')}</div><span class="mut sm">Нажмите пример, чтобы подставить его, и поправьте под себя.</span>`:''}</div>${badges}
- ${K.mine.nodes.filter(x=>x.c===1).length>15?'<p class="mut sm">В ближнем круге обычно до 15 человек. Возможно, часть стоит перенести в дальний.</p>':''}</div>`}
-function tgBox(){if(K.me&&K.me.tgLinked)return `<div class="box"><p class="mut sm">Людей можно наговаривать и боту @${esc(CFG.bot)} в Telegram: они появятся здесь как новые.</p><div class="row"><button class="btn q" id="re-load">Обновить сферу</button><button class="btn q" id="re-tour">Пройти обзор ещё раз</button></div></div>`;
- return `<div class="box"><h3>Telegram</h3><p class="mut sm">Привяжите бот @${esc(CFG.bot)}: в него будут приходить коды входа, и в него можно наговаривать людей голосом с телефона.</p><div class="row"><button class="btn q" id="tglink2">Привязать Telegram</button><button class="btn q" id="re-tour">Пройти обзор ещё раз</button></div></div>`}
-function renderPanel(){const pn=$('panel');if(K.screen!=='main')return;
+function viewBox(){const radio=(v,lab)=>`<label class="seg"><input type="radio" name="vr" value="${v}"${K.vr===v?' checked':''}><span>${lab}</span></label>`;
+ const chk=(k,lab)=>`<label class="seg"><input type="checkbox" name="ov" value="${k}"${K.ov[k]?' checked':''}><span>${lab}</span></label>`;
+ return `<div class="box"><h3>Как показать связи</h3>
+ <fieldset><legend>Глубина в сфере</legend><div class="segs">${radio('c','Близость (круги)')}${radio('d','Расстояние')}${radio('fr','Частота общения')}</div></fieldset>
+ <fieldset><legend>Поверх</legend><div class="segs">${chk('o','Онлайн и офлайн')}${chk('sg','Плюс и минус')}</div></fieldset>
+ <p class="mut sm">Толщина линии — сила связи, размер узла — важность. ${K.ov.o?'Пунктир — онлайн, сплошная — офлайн, штрихпунктир — и так и так, точки — не указано. ':''}${K.ov.sg?'Зелёная линия — плюс, красная — минус. ':''}${K.vr==='d'?'Ближе к центру — живут рядом, на поверхности — далеко или не указано. ':K.vr==='fr'?'Ближе к центру — общаетесь чаще. ':''}Линия от другого узла — знакомство через посредника.</p></div>`}
+function catsBox(){const row=c=>`<li><input type="checkbox" data-ck="${esc(c.k)}"${c.on?' checked':''} aria-label="Показывать категорию ${esc(c.n)}">
+ <input type="text" data-cn="${esc(c.k)}" maxlength="30" value="${esc(c.n)}" aria-label="Название категории ${esc(c.base||c.n)}">
+ <span class="mut sm">${c.custom?'своя':c.base&&c.base!==c.n?'было: '+esc(c.base):''}</span></li>`;
+ return `<details class="box" id="cats"${K.catsOpen?' open':''}><summary><b>Категории окружения</b><span class="mut sm">выбрано ${K.cats.filter(c=>c.on).length} из ${K.cats.length}</span></summary>
+ <p class="mut sm">Выберите, что актуально: включённые категории делят сферу на секторы. Названия можно поменять под себя.</p>
+ <h4>Люди</h4><ul class="cats">${K.cats.filter(c=>c.h).map(row).join('')}</ul>
+ <h4>Не люди</h4><ul class="cats">${K.cats.filter(c=>!c.h).map(row).join('')}</ul>
+ <div class="grid2"><label>Своя категория<input type="text" id="c-new" maxlength="30" placeholder="Например: Ученики"></label>
+ <label>Кто в ней<select id="c-h"><option value="1">люди</option><option value="0">не люди</option></select></label></div>
+ <button class="btn a" id="c-save" ${K.busy?'disabled':''}>Сохранить категории</button></details>`}
+function talkBox(){const c=K.talk.coverage;
+ return `<div class="box"><div class="quest"><b>Разговор</b><span>${c?'Среда заполнена на '+esc(Number(c.pct)||0)+'%. ':''}Продолжите рассказывать о себе и окружении голосом.</span><div class="row"><button class="btn a" id="go-talk">Продолжить разговор</button></div></div>
+ <div class="row"><button class="btn q" id="re-load">Обновить сферу</button><button class="btn q" id="re-tour">Показать пример ещё раз</button></div></div>`}
+function renderPanel(){const pn=$('panel');if(K.screen!=='main'||K.mode!=='sphere')return;
  if(K.tour<TOUR.length){pn.innerHTML=tourPanel();bindTour();return}
  const x=K.sel!=null?byId(K.sel):null;
- if(K.view==='demo'){pn.innerHTML=(x?nodeCard(x):'')+`<div class="box"><h3>Это пример</h3><p class="mut">Пример мира эксперта, чтобы было с чем сравнить. Свой мир открывается кнопкой «Мой мир» над сферой.</p><div class="row"><button class="btn q" id="re-tour">Пройти обзор ещё раз</button></div></div>`;bindPanel();return}
- pn.innerHTML=(x?nodeCard(x):'')+inputBox()+pendingBox()+guideBox()+tgBox();
+ if(K.view==='demo'){pn.innerHTML=(x?nodeCard(x):'')+`<div class="box"><h3>Это пример</h3><p class="mut">Пример мира эксперта, чтобы было с чем сравнить. Свой мир открывается кнопкой «Мой мир» над сферой.</p><div class="row"><button class="btn q" id="re-tour">Пройти пример ещё раз</button></div></div>`;bindPanel();return}
+ pn.innerHTML=(K.edit==='new'?editorBox(null):x?nodeCard(x):'')+inputBox()+pendingBox()+viewBox()+catsBox()+talkBox();
  bindPanel()}
 function bindTour(){
  const go=i=>{K.tour=i;K.view='demo';K.sel=null;TOUR[i].run();render()};
- const b=$('t-back'),n=$('t-next'),s=$('t-skip'),g=$('t-go');
+ const b=$('t-back'),n=$('t-next'),s=$('t-skip2'),g=$('t-go');
  if(b)b.onclick=()=>go(K.tour-1);if(n)n.onclick=()=>go(K.tour+1);
- const fin=()=>{K.tour=TOUR.length;K.toured=true;K.view='mine';K.inner=[];K.focus=null;K.hl=null;K.sel=null;saveProfile();render();const t=$('say');if(t)t.focus()};
+ const fin=()=>{K.tour=TOUR.length;K.toured=true;K.view='mine';K.inner=[];K.focus=null;K.hl=null;K.sel=null;K.mode='talk';saveProfile();render()};
  if(s)s.onclick=fin;if(g)g.onclick=fin}
 function bindPanel(){
- const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on('re-tour',()=>{K.tour=0;K.view='demo';K.sel=null;TOUR[0].run();render()});
- on('re-load',async()=>{try{await loadSphere(false);toast('Сфера обновлена')}catch(e){toast(e.message)}});
- on('tglink2',linkTg);
+ on('re-load',async()=>{await loadSphere(false);toast('Сфера обновлена')});
+ on('go-talk',()=>setMode('talk'));
  on('n-close',()=>{K.sel=null;K.edit=null;renderPanel()});
  on('n-in',()=>{const x=byId(K.sel);if(!x)return;K.inner=[...K.inner,x.id];K.focus=null;K.sel=null;render()});
- on('n-ok',()=>{const x=byId(K.sel);if(!x)return;x.l='a';confirmNodes([x]);checkBadges();render()});
+ on('n-ok',()=>{const x=byId(K.sel);if(!x)return;x.l='a';confirmNodes([x]);render()});
  on('n-edit',()=>{K.edit=K.sel;renderPanel();const e=$('e-n');if(e)e.focus()});
+ on('add-new',()=>{K.edit='new';K.sel=null;renderPanel();const e=$('e-n');if(e)e.focus()});
  on('e-cancel',()=>{K.edit=null;renderPanel()});
- on('e-save',()=>{const x=byId(K.edit);if(!x)return;const nn=$('e-n').value.trim();if(!nn){$('e-n').focus();return}
-  x.n=nn.slice(0,40);x.r=$('e-r').value.trim().slice(0,80);x.e=$('e-e').value;x.c=+$('e-c').value;x.f=+$('e-f').value;x.l='a';K.edit=null;saveNode(x);checkBadges();toast('Сохранено: '+x.n);render()});
- on('e-del',()=>removeNode(K.edit));
- on('ok-all',()=>{const p=K.mine.nodes.filter(x=>x.l==='k');p.forEach(x=>{x.l='a'});api('confirmSphere',T(),'all').catch(e=>note(e.message));checkBadges();toast('Подтверждено: '+p.length);render()});
+ ['s','i'].forEach(k=>{const r=$('e-'+k);if(r)r.oninput=()=>{$('o-'+k).textContent=+r.value?r.value:'не указана'}});
+ on('e-save',saveForm);
+ on('e-del',()=>removeNode(K.sel));
+ on('ok-all',()=>{const p=K.mine.nodes.filter(x=>x.l==='k');p.forEach(x=>{x.l='a'});api('confirmSphere',T(),'all').catch(e=>note(e.message));toast('Подтверждено: '+p.length);render()});
  document.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,x=K.mine.nodes.find(n=>n.id===id);if(!x)return;
-  if(b.dataset.a==='ok'){x.l='a';confirmNodes([x]);checkBadges();render()}
-  else if(b.dataset.a==='ed'){K.sel=id;K.edit=id;K.focus={t:'node',id};render();const e=$('e-n');if(e)e.focus()}
+  if(b.dataset.a==='ok'){x.l='a';confirmNodes([x]);render()}
+  else if(b.dataset.a==='ed'){K.sel=id;K.edit=id;render();const e=$('e-n');if(e)e.focus()}
   else removeNode(id)});
- document.querySelectorAll('.ex').forEach(b=>b.onclick=()=>{const q=Q[qCur()];const t=$('say');t.value=q.ex[+b.dataset.i];K.live=t.value;t.focus()});
  const t=$('say');if(t)t.oninput=()=>{K.live=t.value};
  on('put',putText);
- const m=$('mic');if(m)m.onclick=toggleMic;
+ on('mic-sphere',()=>micToggle('sphere'));
+ document.querySelectorAll('input[name=vr]').forEach(r=>r.onchange=()=>{K.vr=r.value;drawMap();renderPanel()});
+ document.querySelectorAll('input[name=ov]').forEach(r=>r.onchange=()=>{K.ov[r.value]=r.checked;drawMap();renderPanel()});
+ const d=$('cats');if(d)d.ontoggle=()=>{K.catsOpen=d.open};
+ on('c-save',saveCats);
 }
-function removeNode(id){const i=K.mine.nodes.findIndex(n=>n.id===id);if(i<0)return;const x=K.mine.nodes[i];K.mine.nodes.splice(i,1);K.mine.ties=K.mine.ties.filter(t=>!t.includes(id));
- if(K.sel===id){K.sel=null;K.edit=null;K.focus=null}dropNode(x);toast('Убрано из сферы: '+x.n);render()}
+function removeNode(id){const i=K.mine.nodes.findIndex(n=>n.id===id);if(i<0)return;const x=K.mine.nodes[i];K.mine.nodes.splice(i,1);K.mine.nodes.forEach(n=>{if(n.via===x.sid)n.via=''});relink();
+ if(K.sel===id){K.sel=null;K.edit=null}if(K.focus&&K.focus.t==='node'&&K.focus.id===id)K.focus=null;dropNode(x);toast('Убрано из сферы: '+x.n);render()}
+async function saveForm(){const nm=$('e-n').value.trim();if(!nm){$('e-n').focus();return}
+ const old=K.edit==='new'?null:byId(K.edit),pick=q=>(document.querySelector(q)||{value:''}).value;
+ const p=nodePayload({n:nm,r:$('e-r').value,e:$('e-e').value,c:pick('input[name=e-c]:checked')||2,k:[...document.querySelectorAll('input[name=e-k]:checked')].map(x=>x.value),
+  s:$('e-s').value,i:$('e-i').value,q:$('e-q').value,o:$('e-o').value,d:$('e-d').value,fr:$('e-fr').value,sg:pick('input[name=e-sg]:checked'),via:$('e-via').value},old);
+ if(p.k.length>5){note('Не больше пяти категорий');return}
+ K.busy=true;renderPanel();
+ try{const r=await api('saveSphereNodes',T(),[p]);K.busy=false;
+  if(!r.ok||!r.nodes||!r.nodes[0]){K.msg=r.error||'Не сохранилось';renderPanel();return}
+  const ids=mergeServer(r.nodes);K.sel=ids[0];K.edit=null;K.msg='';toast('Сохранено: '+r.nodes[0].n);K.model=null}
+ catch(e){K.busy=false;K.msg=e.message}
+ render()}
+async function saveCats(){const list=K.cats.map(c=>{const t=document.querySelector(`[data-cn="${CSS.escape(c.k)}"]`),b=document.querySelector(`[data-ck="${CSS.escape(c.k)}"]`);
+  return {k:c.k,n:t?t.value.trim()||c.n:c.n,on:b?b.checked:!!c.on}});
+ const nn=($('c-new').value||'').trim();if(nn)list.push({n:nn,h:$('c-h').value==='1',on:true});
+ K.busy=true;renderPanel();
+ try{const r=await api('saveSphereCategories',T(),list);K.busy=false;
+  if(r.ok&&Array.isArray(r.categories)){K.cats=r.categories;relink();K.catsOpen=true;K.focus=null;toast('Категории сохранены')}else toast(r.error||'Не сохранилось')}
+ catch(e){K.busy=false;toast(e.message)}
+ render()}
 
-/* ---------- голос: диктовка в браузере (Chrome, Edge, Safari) или запись → разбор на сервере ---------- */
-let LIST=false,REC=null,RECOG=null,CHUNKS=[];
-function micState(on){LIST=on;const m=$('mic');if(m){m.classList.toggle('on',on);m.setAttribute('aria-pressed',String(on));m.textContent=on?'СТОП':'ГОЛОС'}}
-function toggleMic(){
- if(LIST){if(RECOG)RECOG.stop();if(REC&&REC.state!=='inactive')REC.stop();return}
- if(SR){RECOG=new SR();RECOG.lang='ru-RU';RECOG.interimResults=true;RECOG.continuous=true;
-  RECOG.onresult=ev=>{let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}
-   const p=$('partial');if(p)p.textContent=part;if(fin){const t=$('say');K.live=((t?t.value:K.live)+' '+fin).trim();if(t)t.value=K.live}};
-  RECOG.onerror=ev=>{micState(false);if(ev.error==='not-allowed')note('Микрофон не разрешён: разрешите его в адресной строке браузера или пишите текстом')};
-  RECOG.onend=()=>{micState(false);const p=$('partial');if(p)p.textContent=''};
-  try{RECOG.start();micState(true)}catch(e){note('Голос не запустился, можно писать текстом')}return}
- navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{CHUNKS=[];REC=new MediaRecorder(st);
-  REC.ondataavailable=e=>{if(e.data.size)CHUNKS.push(e.data)};
-  REC.onstop=()=>{st.getTracks().forEach(t=>t.stop());micState(false);const b=new Blob(CHUNKS,{type:REC.mimeType||'audio/webm'});sendAudio(b)};
-  REC.start();micState(true);const p=$('partial');if(p)p.textContent='Идёт запись… Нажмите «Стоп», когда закончите.'})
- .catch(()=>note('Микрофон не разрешён: разрешите его в адресной строке браузера или пишите текстом'))}
-function sendAudio(blob){const p=$('partial');if(p)p.textContent='';if(blob.size>9.5*1024*1024){note('Запись слишком длинная, скажите короче');return}
- const fr=new FileReader();fr.onload=()=>{const b64=String(fr.result).split(',')[1];runParse({audio:b64,mime:(blob.type||'audio/webm').split(';')[0]},'')};fr.readAsDataURL(blob)}
-
-/* ---------- разбор: сервер (Gemini) → при сбое разбор в браузере ---------- */
+/* ---------- фраза или голос для сферы: сервер (Gemini) → при отсутствии ключа разбор в браузере ---------- */
 async function putText(){const t=$('say'),text=(t?t.value:K.live).trim();if(!text){note('Скажите или напишите хотя бы одно имя');return}
- if(LIST&&RECOG){try{RECOG.stop()}catch(e){}}
- runParse({text},text)}
+ if(M.on)micStop();runParse({text},text)}
 async function runParse(payload,text){
  K.busy=true;K.msg='';renderPanel();
  let ids=[],how='',names=[];
  try{const r=await api('parseSphere',T(),payload);
-  if(r.ok){ids=mergeServer((r.added||[]).concat(r.updated||[]));how='gemini';names=(r.added||[]).concat(r.updated||[]).map(x=>x.n)}
+  if(r.ok){const list=(r.added||[]).concat(r.updated||[]);ids=mergeServer(list);how='gemini';names=list.map(x=>x.n)}
   else if(r.error==='no_ai'&&text){const list=parseLocal(text).map(o=>Object.assign(o,{l:'k'}));const s=await api('saveSphereNodes',T(),list);if(s.ok){ids=mergeServer(s.nodes);names=s.nodes.map(x=>x.n);how='local'}else throw new Error(s.error)}
-  else throw new Error(r.error||'Не получилось разобрать')}
+  else throw new Error(r.error==='no_ai'?'Разбор голоса сейчас выключен: на сервере не задан ключ Gemini. Напишите текстом или добавьте вручную.':(r.error||'Не получилось разобрать'))}
  catch(e){K.busy=false;K.msg=e.message;renderPanel();return}
  K.busy=false;
- if(!ids.length){K.msg='Не нашла здесь имён. Попробуйте так: «Юля, жена»';renderPanel();return}
- K.live='';K.msg=(how==='gemini'?'Разобрала: ':'Поставила: ')+names.join(', ')+'. Проверьте ниже.';
- K.view='mine';K.inner=[];K.focus=null;K.sel=null;K.hl=ids;render();
- setTimeout(()=>{K.hl=null;if(!K.focus)drawMap()},2600)}
+ if(!ids.length){K.msg='Не нашла здесь имён. Попробуйте так: «Юля, жена, ядро»';renderPanel();return}
+ K.live='';K.msg=(how==='gemini'?'Готово: ':'Поставила: ')+names.join(', ')+'. Новые отмечены пунктиром, их можно проверить ниже.';K.model=null;
+ K.view='mine';K.inner=[];if(!(K.focus&&K.focus.t==='me'))K.focus=null;K.sel=null;K.hl=ids;render();
+ setTimeout(()=>{K.hl=null;drawMap()},2600)}
+
+/* ---------- модель среды ---------- */
+async function loadModel(){K.model={loading:true};renderModel();
+ try{const r=await api('getHabitat',T());K.model=r.ok?r:{error:r.error||'Модель не открылась'}}catch(e){K.model={error:e.message}}
+ renderModel()}
+function reviewBtns(id,status){return status==='подтверждено'?'<span class="tag">подтверждено</span>':
+ `<span class="row"><button class="btn q rv" data-id="${esc(id)}" data-a="confirm" aria-label="Верно">Верно</button><button class="btn q rv" data-id="${esc(id)}" data-a="reject" aria-label="Не так, убрать">Не так</button></span>`}
+function renderModel(){const el=$('model'),m=K.model;if(!el||K.mode!=='model')return;
+ if(!m||m.loading){el.innerHTML='<p class="mut">Собираю модель среды…</p>';return}
+ if(m.error){el.innerHTML=`<p class="err">${esc(m.error)}</p><button class="btn q" id="m-re">Попробовать ещё раз</button>`;on('m-re',loadModel);return}
+ const cov=m.coverage||{blocks:{},filled:0,total:0},an=m.analysis,st=(m.sphere&&m.sphere.stats)||{};
+ const bar=(name,pct,txt)=>`<div class="box"><div class="row" style="justify-content:space-between"><span class="sm">${esc(name)}</span><span class="sm">${esc(txt)}</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(pct)||0}" aria-label="${esc(name)}"><i style="width:${Number(pct)||0}%"></i></div></div>`;
+ const kv=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>`<div class="st"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')||'<p class="mut sm">Пока пусто</p>';
+ const facts=(m.core||[]).filter(s=>s.facts&&s.facts.length);
+ el.innerHTML=`<div class="mgrid">
+ <section class="panel"><h2>Заполненность</h2>${Object.values(cov.blocks||{}).map(b=>bar(b.name,b.pct,b.filled+' из '+b.total)).join('')}
+  <p class="sm">Всего тем с ответами: ${esc(cov.filled)} из ${esc(cov.total)}.</p>
+  <div class="row"><button class="btn a" id="m-an" ${K.mbusy?'disabled':''}>${K.mbusy?'Анализирую, это до минуты…':an?'Обновить анализ':'Запустить анализ'}</button><button class="btn q" id="m-talk">Продолжить разговор</button></div>
+  ${m.enrichOn?'<p class="mut sm">Обогащение включено: после анализа система поищет события, сообщества и площадки по вашим темам в открытых источниках. Имена из сферы в поиск не уходят.</p>':''}
+  ${K.mmsg?`<p class="sm">${esc(K.mmsg)}</p>`:''}</section>
+ <section class="panel"><h2>Портрет</h2>${an?`<p>${esc(an.portrait)}</p>${an.environment?`<h3>Среда</h3><p>${esc(an.environment)}</p>`:''}${an.gaps&&an.gaps.length?`<h3>Чего не хватает</h3><ul>${an.gaps.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:''}<p class="mut sm">Анализ ${esc(an.version)} от ${esc(an.date)}</p>`
+  :'<p class="mut">Анализа ещё нет. Расскажите о себе в разговоре и нажмите «Запустить анализ».</p>'}</section>
+ <section class="panel"><h2>Сфера в цифрах</h2><div class="st"><span>Всего связей</span><b>${esc(st.total||0)}</b></div><div class="st"><span>Подтверждено</span><b>${esc(st.confirmed||0)}</b></div><div class="st"><span>Людей</span><b>${esc(st.people||0)}</b></div>
+  <h3>По кругам</h3>${kv(st.circles)}<h3>Свойства связей</h3>${kv(st.links)}</section>
+ <section class="panel wide"><h2>Факты о вас</h2>${facts.length?facts.map(s=>`<h3>${esc(s.block)} · ${esc(s.name)}</h3><ul class="list">${s.facts.map(f=>`<li><span class="who"><span>${esc(f.text)}</span><span class="mut sm">${esc(f.time||'')}${f.status&&f.status!=='подтверждено'?' · '+esc(f.status):''}</span></span>${reviewBtns(f.id,f.status)}</li>`).join('')}</ul>`).join('')
+  :'<p class="mut">Фактов пока нет: они появятся из ваших ответов в разговоре.</p>'}</section>
+ ${(m.hypotheses||[]).length?`<section class="panel wide"><h2>Гипотезы аналитика</h2><p class="mut sm">Это предположения, а не выводы. Отметьте, что верно.</p><ul class="list">${m.hypotheses.map(h=>`<li><span class="who"><span>${esc(h.text)}</span><span class="mut sm">${esc(h.kind)}${h.confidence?' · уверенность '+esc(Math.round(h.confidence*100))+'%':''}</span></span>${reviewBtns(h.id,h.status)}</li>`).join('')}</ul></section>`:''}
+ ${(m.finds||[]).length?`<section class="panel wide"><h2>Находки в открытых источниках</h2><ul class="list">${m.finds.map(f=>{const u=safeUrl(f.url);return `<li><span class="who"><span>${esc(f.text)}</span><span class="mut sm">${esc(f.kind)}${f.topic?' · '+esc(f.topic):''}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">источник</a>`:''}</span></span>${reviewBtns(f.id,f.status)}</li>`}).join('')}</ul></section>`:''}
+ </div>`;
+ on('m-talk',()=>setMode('talk'));
+ on('m-an',async()=>{K.mbusy=true;K.mmsg='';renderModel();
+  try{const r=await api('analyzeHabitat',T());K.mbusy=false;
+   if(!r.ok){K.mmsg=r.error||'Анализ не получился';renderModel();return}
+   const e=r.enrich||{};K.mmsg='Анализ готов.'+(e.skipped?' Обогащение: '+e.skipped+'.':'');await loadModel()}
+  catch(err){K.mbusy=false;K.mmsg=err.message;renderModel()}});
+ document.querySelectorAll('.rv').forEach(b=>b.onclick=async()=>{b.disabled=true;
+  try{const r=await api('reviewHabitat',T(),b.dataset.id,{action:b.dataset.a});if(!r.ok){toast(r.error||'Не сохранилось');b.disabled=false;return}
+   toast(b.dataset.a==='confirm'?'Отмечено как верное':'Убрано');await loadModel()}catch(e){toast(e.message);b.disabled=false}});
+}
 
 /* ---------- отрисовка и запуск ---------- */
 function render(){
  $('s-login').hidden=K.screen!=='login';$('s-main').hidden=K.screen!=='main';
- K.mine.core=K.name||'Я';header();
- if(K.screen==='main'){mapbar();drawMap();renderPanel()}else{stopSpin();loginView()}}
+ K.mine.core=(K.me&&K.me.initials)||'Я';header();
+ if(K.screen!=='main'){stopSpin();loginView();return}
+ const touring=K.tour<TOUR.length;if(touring)K.mode='sphere';
+ $('modes').hidden=touring;
+ ['talk','sphere','model'].forEach(m=>{const b=$('tab-'+m);b.setAttribute('aria-selected',String(K.mode===m));b.tabIndex=K.mode===m?0:-1});
+ $('main').className='m-'+K.mode;
+ $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=K.mode==='model';$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';
+ if(K.mode==='talk'&&K.view==='demo'&&!touring){K.view='mine';K.inner=[]}
+ if(K.mode!=='model'){mapbar();drawMap()}else stopSpin();
+ if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else renderModel()}
 render();
-if(K.token&&CFG.api)loadSphere(false).catch(()=>{K.screen='login';render()});
+if(K.token&&CFG.api)loadSphere(false);
 </script>
 </body>
 </html>
