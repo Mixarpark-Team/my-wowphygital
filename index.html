@@ -530,7 +530,7 @@ function header(){const w=$('who');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&K.acct){K.acct=false;header();const b=$('acct');if(b)b.focus()}});
 
 /* ---------- режимы: разговор, сфера, модель среды ---------- */
-function setMode(m){if(K.mode===m)return;if(M.on)micStop();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel()}
+function setMode(m){if(K.mode===m)return;if(M.on)micStop();cmdOff();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel()}
 ['talk','sphere','model'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
 $('modes').addEventListener('keydown',e=>{const order=['talk','sphere','model'],i=order.indexOf(K.mode);
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=order[(i+(e.key==='ArrowRight'?1:2))%3];setMode(n);$('tab-'+n).focus()}});
@@ -577,18 +577,32 @@ const SR_OFF=()=>/OPR\/|YaBrowser|Vivaldi/.test(navigator.userAgent||'')||LS.get
 const SR_MSG={'not-allowed':'Микрофон не разрешён. Нажмите на значок замка слева от адреса сайта, разрешите «Микрофон» и нажмите «ГОВОРИТЬ» ещё раз. Или ответьте текстом.',
  'audio-capture':'Браузер не нашёл микрофон. Проверьте, что он подключён и выбран в настройках, или ответьте текстом.',
  'no-speech':'Ничего не расслышал. Нажмите «ГОВОРИТЬ» и говорите, или ответьте текстом.'};
+/* голосовые команды разговора: «Запись стоп» — закончить запись (сама фраза в текст не попадает), «Отправить текст» — отправить расшифровку без правок */
+const CMD_STOP=/(?:^|[\s,.;!?])запис[ьи][\s,.;!?-]*стоп[\s,.;!?]*$/i,CMD_SEND=/отправ(?:ить|ь|ляй|ляю)[\s,.;!?-]*текст/i;
+function cutStop(s){return String(s||'').replace(CMD_STOP,'').trim()}
+const C={recog:null,tries:0};
+function cmdOff(){const g=C.recog;C.recog=null;if(g){try{g.abort?g.abort():g.stop()}catch(e){}}}
+function cmdListen(){cmdOff();const t=K.talk;if(!SR||SR_OFF()||!t.check||K.mode!=='talk'||M.on)return;
+ const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;C.recog=g;let fail=false;
+ g.onresult=ev=>{let s='';for(let i=ev.resultIndex;i<ev.results.length;i++)s+=' '+ev.results[i][0].transcript;
+  if(!CMD_SEND.test(s))return;cmdOff();const a=$('t-text'),v=((a&&a.value)||t.draft||'').trim();if(v.length>1&&t.check&&!t.busy)sendTalk({text:v},v)};
+ g.onerror=ev=>{fail=ev.error!=='no-speech'};
+ g.onend=()=>{if(C.recog!==g)return;C.recog=null;if(!fail&&t.check&&!t.edited&&K.mode==='talk'&&C.tries++<6)cmdListen()};
+ try{g.start()}catch(e){C.recog=null}}
 function micStart(target){
- if(M.on)return;hush();M.target=target;M.text='';M.err='';
+ if(M.on)return;hush();cmdOff();M.target=target;M.text='';M.err='';
  if(SR&&!SR_OFF()){const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
   g.onresult=ev=>{let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
-   setPartial((M.text+' '+part).trim())};
+   const all=(M.text+' '+part).trim();
+   if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);setPartial(M.text);try{g.stop()}catch(e){}return}
+   setPartial(all)};
   g.onerror=ev=>{M.err=ev.error||'error'};
   g.onend=()=>{const t=M.text.trim(),err=M.err;M.recog=null;micUI(false);setPartial('');
    if(t){deliver({text:t},t);return}
    if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off');micMsg('Распознавание в браузере не сработало, включаю запись: сервер переведёт голос в текст, вы его проверите. Говорите, затем «СТОП».');recStart(target);return}
    if(err==='aborted')return;
    micMsg(SR_MSG[err]||SR_MSG['no-speech'])};
-  try{g.start();micUI(true);setPartial('Слушаю… Говорите, затем нажмите «СТОП».')}catch(e){M.recog=null;recStart(target)}
+  try{g.start();micUI(true);setPartial(target==='talk'?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Слушаю… Говорите, затем нажмите «СТОП».')}catch(e){M.recog=null;recStart(target)}
   return}
  recStart(target)}
 function recStart(target){M.target=target;
@@ -597,7 +611,7 @@ function recStart(target){M.target=target;
   rec.ondataavailable=e=>{if(e.data.size)M.chunks.push(e.data)};
   rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());M.rec=null;micUI(false);setPartial('');const b=new Blob(M.chunks,{type:rec.mimeType||'audio/webm'});
    if(!b.size){micMsg(SR_MSG['no-speech']);return}sendBlob(b)};
-  rec.start();micUI(true);setPartial('Идёт запись… Говорите, затем нажмите «СТОП».')})
+  rec.start();micUI(true);setPartial(target==='talk'?'Идёт запись… Говорите, затем нажмите «СТОП». В этом браузере голосовые команды не работают, «Запись стоп» в конце уберётся из текста сам.':'Идёт запись… Говорите, затем нажмите «СТОП».')})
  .catch(e=>micMsg(e&&e.name==='NotFoundError'?SR_MSG['audio-capture']:SR_MSG['not-allowed']))}
 function micStop(){if(M.recog){try{M.recog.stop()}catch(e){}}if(M.rec&&M.rec.state!=='inactive')M.rec.stop()}
 function micToggle(target){if(M.on){micStop();return}micStart(target)}
@@ -605,7 +619,7 @@ function sendBlob(b){if(!b.size)return;if(b.size>9.5*1024*1024){micMsg('Запи
  const fr=new FileReader();fr.onload=()=>deliver({audio:String(fr.result).split(',')[1],mime:(b.type||'audio/webm').split(';')[0]},'');fr.readAsDataURL(b)}
 function deliver(payload,text){if(M.target==='talk')checkTalk(payload,text);else{if(text)K.live=text;runParse(payload,text)}}
 /* голос → текст → человек проверяет и правит → только потом отправка на разбор */
-function showCheck(text){const t=K.talk;t.text=true;t.check=true;t.draft=String(text||'').trim();t.msg='';renderTalk();const a=$('t-text');if(a){a.focus();if(a.setSelectionRange)a.setSelectionRange(a.value.length,a.value.length)}}
+function showCheck(text){const t=K.talk;t.text=true;t.check=true;t.edited=false;t.draft=cutStop(text);t.msg='';C.tries=0;renderTalk();cmdListen();const a=$('t-text');if(a){a.focus();if(a.setSelectionRange)a.setSelectionRange(a.value.length,a.value.length)}}
 async function checkTalk(payload,text){const t=K.talk;
  if(payload.text){showCheck(payload.text);return}
  t.tr=true;t.msg='';renderTalk();
@@ -669,7 +683,7 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
  <p class="say">${esc(t.say)}</p>
  ${can?`<button class="bigmic${mine?' on':''}" id="mic-talk" aria-pressed="${mine}" aria-label="${mine?'Закончить и отправить':'Говорить'}" ${t.busy||t.tr?'disabled':''}>${t.busy||t.tr?'…':mine?'СТОП':'ГОВОРИТЬ'}</button>`:'<p class="mut sm">Этот браузер не умеет слушать голос. Ответьте текстом.</p>'}
  <div class="live" id="partial-talk">${t.busy?'Разбираю ответ…':t.tr?'Перевожу голос в текст…':''}</div>
- ${t.text||!can?`<div class="txt">${t.check?'<p class="sm" id="t-checkhint" style="margin:0 0 6px"><b>Проверьте, как записано.</b> Поправьте текст, если нужно, и нажмите «Отправить». На разбор уйдёт только этот текст.</p>':''}<label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
+ ${t.text||!can?`<div class="txt">${t.check?'<p class="sm" id="t-checkhint" style="margin:0 0 6px"><b>Проверьте, как записано.</b> Поправьте текст, если нужно, и нажмите «Отправить»'+(SR&&!SR_OFF()?' или скажите «Отправить текст»':'')+'. На разбор уйдёт только этот текст.</p>':''}<label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
   <div class="row center"><button class="btn a" id="t-send" ${t.busy?'disabled':''}>Отправить</button>${can?(t.check?'<button class="btn q" id="t-redo">Записать заново</button>':'<button class="btn q" id="t-hide">Говорить голосом</button>'):''}</div></div>`:''}
  <div class="row center">
   <button class="chip" id="t-voice" aria-pressed="${K.voiceOn}">Голос системы: ${K.voiceOn?'вкл':'выкл'}</button>
@@ -684,10 +698,10 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
   <span class="mut sm">${l.facts?'фактов о вас: '+esc(l.facts):'фактов о вас нет'}${l.names.length?' · в сферу: '+esc(l.names.join(', ')):''}${l.warn?' · '+esc(l.warn):''}</span></span></li>`).join('')}</ul></div>`:''}
  <p class="mut sm">Сначала голос переводится в текст, вы его проверяете, потом ответ разбирает нейросеть Gemini. О других людях достаточно сказать, кем они вам приходятся: их здоровье, деньги и взгляды записывать не нужно.</p>`;
  on('mic-talk',()=>micToggle('talk'));
- const ta=$('t-text');if(ta){ta.oninput=()=>{t.draft=ta.value};ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('t-send').click()})}
- on('t-send',()=>{const v=($('t-text').value||'').trim();if(v.length<2){$('t-text').focus();return}sendTalk({text:v},v)});
- on('t-redo',()=>{t.check=false;t.text=false;t.draft='';t.msg='';renderTalk();micStart('talk')});
- on('t-hide',()=>{t.text=false;t.check=false;renderTalk();const b=$('mic-talk');if(b)b.focus()});
+ const ta=$('t-text');if(ta){ta.oninput=()=>{t.draft=ta.value;if(t.check&&!t.edited){t.edited=true;cmdOff()}};ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('t-send').click()})}
+ on('t-send',()=>{cmdOff();const v=($('t-text').value||'').trim();if(v.length<2){$('t-text').focus();return}sendTalk({text:v},v)});
+ on('t-redo',()=>{cmdOff();t.check=false;t.text=false;t.draft='';t.msg='';renderTalk();micStart('talk')});
+ on('t-hide',()=>{cmdOff();t.text=false;t.check=false;renderTalk();const b=$('mic-talk');if(b)b.focus()});
  on('t-type',()=>{if(M.on)micStop();hush();t.text=true;renderTalk();const a=$('t-text');if(a)a.focus()});
  on('t-voice',()=>{K.voiceOn=!K.voiceOn;LS.set('mh_voice',K.voiceOn?'on':'off');if(!K.voiceOn)hush();renderTalk()});
  on('t-listen',()=>{K.listenAfter=!K.listenAfter;LS.set('mh_listen',K.listenAfter?'on':'off');renderTalk()});
