@@ -237,7 +237,7 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 let K={screen:'login',lstep:'id',login:'',lmsg:'',lbusy:false,name:'',me:null,view:'demo',focus:null,inner:[],sel:null,hl:null,tour:0,toured:false,
  mine:{core:'Я',facets:['Окружение'],fk:['_other'],nodes:[],ties:[]},next:1,edit:null,live:'',busy:false,msg:'',ai:false,token:LS.get('mm_token')||'',
  mode:'talk',acct:false,cats:[],scales:SCALES0,vr:'c',ov:{o:false,sg:false},catsOpen:false,loadErr:'',
- talk:{loaded:false,intro:null,introSeen:false,say:'',next:null,coverage:null,busy:false,msg:'',text:false,draft:'',log:[],consent:true,cbusy:false},
+ talk:{loaded:false,intro:null,introSeen:false,say:'',next:null,coverage:null,busy:false,msg:'',text:false,draft:'',log:[],consent:true,cbusy:false,check:false,tr:false},
  voiceOn:LS.get('mh_voice')!=='off',listenAfter:LS.get('mh_listen')==='on',
  model:null,mbusy:false,mmsg:''};
 const D=()=>K.view==='demo'?world(K.inner,DEMO):K.mine;
@@ -572,7 +572,7 @@ function micMsg(s){if(M.target==='talk'){K.talk.msg=s;renderTalk()}else note(s)}
 function micUI(v){M.on=v;['talk','sphere'].forEach(t=>{const b=$('mic-'+t);if(!b)return;const me=v&&M.target===t;
  b.classList.toggle('on',me);b.setAttribute('aria-pressed',String(me));b.textContent=me?'СТОП':(t==='talk'?'ГОВОРИТЬ':'ГОЛОС');
  b.setAttribute('aria-label',me?'Закончить и отправить':'Говорить')})}
-/* Opera и Яндекс Браузер дают кнопку распознавания, но не распознают (нет службы Google) — там сразу запись, её разбирает сервер */
+/* Opera и Яндекс Браузер дают кнопку распознавания, но не распознают (нет службы Google) — там сразу запись, сервер переводит её в текст (transcribeHabitat), человек проверяет */
 const SR_OFF=()=>/OPR\/|YaBrowser|Vivaldi/.test(navigator.userAgent||'')||LS.get('mh_sr')==='off';
 const SR_MSG={'not-allowed':'Микрофон не разрешён. Нажмите на значок замка слева от адреса сайта, разрешите «Микрофон» и нажмите «ГОВОРИТЬ» ещё раз. Или ответьте текстом.',
  'audio-capture':'Браузер не нашёл микрофон. Проверьте, что он подключён и выбран в настройках, или ответьте текстом.',
@@ -585,7 +585,7 @@ function micStart(target){
   g.onerror=ev=>{M.err=ev.error||'error'};
   g.onend=()=>{const t=M.text.trim(),err=M.err;M.recog=null;micUI(false);setPartial('');
    if(t){deliver({text:t},t);return}
-   if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off');micMsg('Распознавание в браузере не сработало, включаю запись: голос разберёт сервер. Говорите, затем «СТОП».');recStart(target);return}
+   if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off');micMsg('Распознавание в браузере не сработало, включаю запись: сервер переведёт голос в текст, вы его проверите. Говорите, затем «СТОП».');recStart(target);return}
    if(err==='aborted')return;
    micMsg(SR_MSG[err]||SR_MSG['no-speech'])};
   try{g.start();micUI(true);setPartial('Слушаю… Говорите, затем нажмите «СТОП».')}catch(e){M.recog=null;recStart(target)}
@@ -603,7 +603,17 @@ function micStop(){if(M.recog){try{M.recog.stop()}catch(e){}}if(M.rec&&M.rec.sta
 function micToggle(target){if(M.on){micStop();return}micStart(target)}
 function sendBlob(b){if(!b.size)return;if(b.size>9.5*1024*1024){micMsg('Запись слишком длинная, скажите короче или частями');return}
  const fr=new FileReader();fr.onload=()=>deliver({audio:String(fr.result).split(',')[1],mime:(b.type||'audio/webm').split(';')[0]},'');fr.readAsDataURL(b)}
-function deliver(payload,text){if(M.target==='talk')sendTalk(payload,text);else{if(text)K.live=text;runParse(payload,text)}}
+function deliver(payload,text){if(M.target==='talk')checkTalk(payload,text);else{if(text)K.live=text;runParse(payload,text)}}
+/* голос → текст → человек проверяет и правит → только потом отправка на разбор */
+function showCheck(text){const t=K.talk;t.text=true;t.check=true;t.draft=String(text||'').trim();t.msg='';renderTalk();const a=$('t-text');if(a){a.focus();if(a.setSelectionRange)a.setSelectionRange(a.value.length,a.value.length)}}
+async function checkTalk(payload,text){const t=K.talk;
+ if(payload.text){showCheck(payload.text);return}
+ t.tr=true;t.msg='';renderTalk();
+ try{const r=await api('transcribeHabitat',T(),{audio:payload.audio,mime:payload.mime});t.tr=false;
+  if(r.ok&&String(r.text||'').trim().length>1){showCheck(r.text);return}
+  if(r.error==='no_consent'){t.consent=false;renderTalk();return}
+  t.text=true;t.check=false;t.msg=r.ok?'В записи не расслышал слов. Скажите ещё раз или напишите ответ.':(r.message||r.error||'Не получилось перевести голос в текст')+' Ответ можно написать текстом ниже.';renderTalk()}
+ catch(e){t.tr=false;t.text=true;t.check=false;t.msg=e.message+' Ответ можно написать текстом ниже.';renderTalk()}}
 
 /* ---------- разговор: сначала пример, потом микрофон; вопросы голосом и текстом ---------- */
 async function loadTalk(){const t=K.talk;t.msg='';
@@ -619,7 +629,8 @@ async function sendTalk(payload,text){const t=K.talk;if(t.busy)return;
   if(!r.ok){if(r.error==='no_consent'){t.consent=false;t.msg=''}else t.msg=r.message||r.error||'Не получилось разобрать ответ';if(text){t.text=true;t.draft=text}renderTalk();return}
   const ids=mergeServer(r.sphere||[]),names=(r.sphere||[]).map(x=>x.n);
   t.log.unshift({you:text||r.transcript||'голосовой ответ',facts:r.facts||0,names,warn:r.warning||''});t.log=t.log.slice(0,6);
-  t.say=r.say||'';t.next=r.next||null;if(r.coverage)t.coverage=r.coverage;t.text=false;t.draft='';K.model=null;
+  t.say=r.say||'';t.next=r.next||null;t.text=false;t.check=false;t.draft='';K.model=null;
+  if(r.coverage)t.coverage=r.coverage;else api('getInterview',T()).then(g=>{if(g&&g.ok&&g.coverage){t.coverage=g.coverage;renderTalk()}}).catch(()=>{});
   if(ids.length){K.view='mine';K.inner=[];K.hl=ids}
   renderTalk();drawMap();speak(t.say,afterSay);
   if(ids.length)setTimeout(()=>{K.hl=null;drawMap()},2600);
@@ -656,10 +667,10 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(c.pct)||0}" aria-label="Среда заполнена"><i style="width:${Number(c.pct)||0}%"></i></div>
   <span class="sm">Среда заполнена на ${Number(c.pct)||0}%</span></div>
  <p class="say">${esc(t.say)}</p>
- ${can?`<button class="bigmic${mine?' on':''}" id="mic-talk" aria-pressed="${mine}" aria-label="${mine?'Закончить и отправить':'Говорить'}" ${t.busy?'disabled':''}>${t.busy?'…':mine?'СТОП':'ГОВОРИТЬ'}</button>`:'<p class="mut sm">Этот браузер не умеет слушать голос. Ответьте текстом.</p>'}
- <div class="live" id="partial-talk">${t.busy?'Разбираю ответ…':''}</div>
- ${t.text||!can?`<div class="txt"><label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
-  <div class="row center"><button class="btn a" id="t-send" ${t.busy?'disabled':''}>Отправить</button>${can?'<button class="btn q" id="t-hide">Говорить голосом</button>':''}</div></div>`:''}
+ ${can?`<button class="bigmic${mine?' on':''}" id="mic-talk" aria-pressed="${mine}" aria-label="${mine?'Закончить и отправить':'Говорить'}" ${t.busy||t.tr?'disabled':''}>${t.busy||t.tr?'…':mine?'СТОП':'ГОВОРИТЬ'}</button>`:'<p class="mut sm">Этот браузер не умеет слушать голос. Ответьте текстом.</p>'}
+ <div class="live" id="partial-talk">${t.busy?'Разбираю ответ…':t.tr?'Перевожу голос в текст…':''}</div>
+ ${t.text||!can?`<div class="txt">${t.check?'<p class="sm" id="t-checkhint" style="margin:0 0 6px"><b>Проверьте, как записано.</b> Поправьте текст, если нужно, и нажмите «Отправить». На разбор уйдёт только этот текст.</p>':''}<label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
+  <div class="row center"><button class="btn a" id="t-send" ${t.busy?'disabled':''}>Отправить</button>${can?(t.check?'<button class="btn q" id="t-redo">Записать заново</button>':'<button class="btn q" id="t-hide">Говорить голосом</button>'):''}</div></div>`:''}
  <div class="row center">
   <button class="chip" id="t-voice" aria-pressed="${K.voiceOn}">Голос системы: ${K.voiceOn?'вкл':'выкл'}</button>
   ${K.voiceOn&&can?`<button class="chip" id="t-listen" aria-pressed="${K.listenAfter}">Микрофон после вопроса: ${K.listenAfter?'вкл':'выкл'}</button>`:''}
@@ -671,11 +682,12 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
  ${t.msg?`<p class="err sm">${esc(t.msg)}</p>`:''}
  ${t.log.length?`<div class="log"><h3>Что записано</h3><ul class="list">${t.log.map(l=>`<li><span class="who"><span class="sm">Вы: ${esc(clip(l.you,160))}</span>
   <span class="mut sm">${l.facts?'фактов о вас: '+esc(l.facts):'фактов о вас нет'}${l.names.length?' · в сферу: '+esc(l.names.join(', ')):''}${l.warn?' · '+esc(l.warn):''}</span></span></li>`).join('')}</ul></div>`:''}
- <p class="mut sm">Ваши ответы разбирает нейросеть Gemini. О других людях достаточно сказать, кем они вам приходятся: их здоровье, деньги и взгляды записывать не нужно.</p>`;
+ <p class="mut sm">Сначала голос переводится в текст, вы его проверяете, потом ответ разбирает нейросеть Gemini. О других людях достаточно сказать, кем они вам приходятся: их здоровье, деньги и взгляды записывать не нужно.</p>`;
  on('mic-talk',()=>micToggle('talk'));
  const ta=$('t-text');if(ta){ta.oninput=()=>{t.draft=ta.value};ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('t-send').click()})}
  on('t-send',()=>{const v=($('t-text').value||'').trim();if(v.length<2){$('t-text').focus();return}sendTalk({text:v},v)});
- on('t-hide',()=>{t.text=false;renderTalk();const b=$('mic-talk');if(b)b.focus()});
+ on('t-redo',()=>{t.check=false;t.text=false;t.draft='';t.msg='';renderTalk();micStart('talk')});
+ on('t-hide',()=>{t.text=false;t.check=false;renderTalk();const b=$('mic-talk');if(b)b.focus()});
  on('t-type',()=>{if(M.on)micStop();hush();t.text=true;renderTalk();const a=$('t-text');if(a)a.focus()});
  on('t-voice',()=>{K.voiceOn=!K.voiceOn;LS.set('mh_voice',K.voiceOn?'on':'off');if(!K.voiceOn)hush();renderTalk()});
  on('t-listen',()=>{K.listenAfter=!K.listenAfter;LS.set('mh_listen',K.listenAfter?'on':'off');renderTalk()});
