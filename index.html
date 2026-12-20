@@ -237,8 +237,8 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 let K={screen:'login',lstep:'id',login:'',lmsg:'',lbusy:false,name:'',me:null,view:'demo',focus:null,inner:[],sel:null,hl:null,tour:0,toured:false,
  mine:{core:'Я',facets:['Окружение'],fk:['_other'],nodes:[],ties:[]},next:1,edit:null,live:'',busy:false,msg:'',ai:false,token:LS.get('mm_token')||'',
  mode:'talk',acct:false,cats:[],scales:SCALES0,vr:'c',ov:{o:false,sg:false},catsOpen:false,loadErr:'',
- talk:{loaded:false,intro:null,introSeen:false,say:'',next:null,coverage:null,busy:false,msg:'',text:false,draft:'',log:[]},
- voiceOn:LS.get('mh_voice')!=='off',listenAfter:LS.get('mh_listen')!=='off',
+ talk:{loaded:false,intro:null,introSeen:false,say:'',next:null,coverage:null,busy:false,msg:'',text:false,draft:'',log:[],consent:true,cbusy:false},
+ voiceOn:LS.get('mh_voice')!=='off',listenAfter:LS.get('mh_listen')==='on',
  model:null,mbusy:false,mmsg:''};
 const D=()=>K.view==='demo'?world(K.inner,DEMO):K.mine;
 const byId=id=>D().nodes.find(n=>n.id===id);
@@ -566,27 +566,39 @@ const afterSay=()=>{if(K.listenAfter&&K.voiceOn&&K.talk.next&&K.mode==='talk'&&!
 /* ---------- микрофон: диктовка в браузере (Chrome, Edge, Safari) или запись → разбор на сервере ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const CAN_REC=!!(navigator.mediaDevices&&window.MediaRecorder);
-const M={on:false,target:'talk',recog:null,rec:null,chunks:[],text:''};
+const M={on:false,target:'talk',recog:null,rec:null,chunks:[],text:'',err:''};
 function setPartial(s){const p=$('partial-'+M.target);if(p)p.textContent=s}
 function micMsg(s){if(M.target==='talk'){K.talk.msg=s;renderTalk()}else note(s)}
 function micUI(v){M.on=v;['talk','sphere'].forEach(t=>{const b=$('mic-'+t);if(!b)return;const me=v&&M.target===t;
  b.classList.toggle('on',me);b.setAttribute('aria-pressed',String(me));b.textContent=me?'СТОП':(t==='talk'?'ГОВОРИТЬ':'ГОЛОС');
  b.setAttribute('aria-label',me?'Закончить и отправить':'Говорить')})}
+/* Opera и Яндекс Браузер дают кнопку распознавания, но не распознают (нет службы Google) — там сразу запись, её разбирает сервер */
+const SR_OFF=()=>/OPR\/|YaBrowser|Vivaldi/.test(navigator.userAgent||'')||LS.get('mh_sr')==='off';
+const SR_MSG={'not-allowed':'Микрофон не разрешён. Нажмите на значок замка слева от адреса сайта, разрешите «Микрофон» и нажмите «ГОВОРИТЬ» ещё раз. Или ответьте текстом.',
+ 'audio-capture':'Браузер не нашёл микрофон. Проверьте, что он подключён и выбран в настройках, или ответьте текстом.',
+ 'no-speech':'Ничего не расслышал. Нажмите «ГОВОРИТЬ» и говорите, или ответьте текстом.'};
 function micStart(target){
- if(M.on)return;hush();M.target=target;M.text='';
- if(SR){const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
+ if(M.on)return;hush();M.target=target;M.text='';M.err='';
+ if(SR&&!SR_OFF()){const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
   g.onresult=ev=>{let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
    setPartial((M.text+' '+part).trim())};
-  g.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')micMsg('Микрофон не разрешён: разрешите его в адресной строке браузера или ответьте текстом')};
-  g.onend=()=>{const t=M.text.trim();M.recog=null;micUI(false);setPartial('');if(t)deliver({text:t},t)};
-  try{g.start();micUI(true);setPartial('Слушаю… Нажмите «Стоп», когда закончите.')}catch(e){micMsg('Голос не запустился, можно ответить текстом')}
+  g.onerror=ev=>{M.err=ev.error||'error'};
+  g.onend=()=>{const t=M.text.trim(),err=M.err;M.recog=null;micUI(false);setPartial('');
+   if(t){deliver({text:t},t);return}
+   if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off');micMsg('Распознавание в браузере не сработало, включаю запись: голос разберёт сервер. Говорите, затем «СТОП».');recStart(target);return}
+   if(err==='aborted')return;
+   micMsg(SR_MSG[err]||SR_MSG['no-speech'])};
+  try{g.start();micUI(true);setPartial('Слушаю… Говорите, затем нажмите «СТОП».')}catch(e){M.recog=null;recStart(target)}
   return}
+ recStart(target)}
+function recStart(target){M.target=target;
  if(!CAN_REC){micMsg('Этот браузер не умеет записывать голос. Ответьте текстом.');return}
  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{M.chunks=[];const rec=new MediaRecorder(st);M.rec=rec;
   rec.ondataavailable=e=>{if(e.data.size)M.chunks.push(e.data)};
-  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());M.rec=null;micUI(false);setPartial('');sendBlob(new Blob(M.chunks,{type:rec.mimeType||'audio/webm'}))};
-  rec.start();micUI(true);setPartial('Идёт запись… Нажмите «Стоп», когда закончите.')})
- .catch(()=>micMsg('Микрофон не разрешён: разрешите его в адресной строке браузера или ответьте текстом'))}
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());M.rec=null;micUI(false);setPartial('');const b=new Blob(M.chunks,{type:rec.mimeType||'audio/webm'});
+   if(!b.size){micMsg(SR_MSG['no-speech']);return}sendBlob(b)};
+  rec.start();micUI(true);setPartial('Идёт запись… Говорите, затем нажмите «СТОП».')})
+ .catch(e=>micMsg(e&&e.name==='NotFoundError'?SR_MSG['audio-capture']:SR_MSG['not-allowed']))}
 function micStop(){if(M.recog){try{M.recog.stop()}catch(e){}}if(M.rec&&M.rec.state!=='inactive')M.rec.stop()}
 function micToggle(target){if(M.on){micStop();return}micStart(target)}
 function sendBlob(b){if(!b.size)return;if(b.size>9.5*1024*1024){micMsg('Запись слишком длинная, скажите короче или частями');return}
@@ -597,14 +609,14 @@ function deliver(payload,text){if(M.target==='talk')sendTalk(payload,text);else{
 async function loadTalk(){const t=K.talk;t.msg='';
  try{const r=await api('startTalk',T());
   if(!r.ok){t.loaded=true;t.msg=r.error||'Разговор не открылся';renderTalk();return}
-  Object.assign(t,{loaded:true,intro:r.intro||null,say:r.say||'',next:r.next||null,coverage:r.coverage||null});
+  Object.assign(t,{loaded:true,intro:r.intro||null,say:r.say||'',next:r.next||null,coverage:r.coverage||null,consent:r.consent!==false});
   if(!t.intro)t.introSeen=true;
  }catch(e){t.loaded=true;t.msg=e.message}
  renderTalk();renderPanel()}
 async function sendTalk(payload,text){const t=K.talk;if(t.busy)return;
  t.busy=true;t.msg='';renderTalk();
  try{const r=await api('talkHabitat',T(),Object.assign({slot:t.next?t.next.id:''},payload));t.busy=false;
-  if(!r.ok){t.msg=r.error||'Не получилось разобрать ответ';if(text){t.text=true;t.draft=text}renderTalk();return}
+  if(!r.ok){if(r.error==='no_consent'){t.consent=false;t.msg=''}else t.msg=r.message||r.error||'Не получилось разобрать ответ';if(text){t.text=true;t.draft=text}renderTalk();return}
   const ids=mergeServer(r.sphere||[]),names=(r.sphere||[]).map(x=>x.n);
   t.log.unshift({you:text||r.transcript||'голосовой ответ',facts:r.facts||0,names,warn:r.warning||''});t.log=t.log.slice(0,6);
   t.say=r.say||'';t.next=r.next||null;if(r.coverage)t.coverage=r.coverage;t.text=false;t.draft='';K.model=null;
@@ -612,6 +624,14 @@ async function sendTalk(payload,text){const t=K.talk;if(t.busy)return;
   renderTalk();drawMap();speak(t.say,afterSay);
   if(ids.length)setTimeout(()=>{K.hl=null;drawMap()},2600);
  }catch(e){t.busy=false;t.msg=e.message;if(text){t.text=true;t.draft=text}renderTalk()}}
+/* текст согласия — тот же, что сервер записывает в лист СОГЛАСИЯ (CONSENT_TEXT, версия C-0.1) */
+const CONSENT='Я разрешаю кабинету хранить материалы из этого источника и разбирать их нейросетью на узлы и связи моего графа. Материалы видны только мне, пока я сам не открою грань другим. Я могу отозвать согласие в любой момент одной кнопкой: тогда новые материалы из источника не принимаются, а связи из него скрываются.';
+async function giveConsent(){const t=K.talk,ch=$('t-cchk');if(!ch||!ch.checked){t.msg='Отметьте «Согласен(на)», чтобы продолжить';renderTalk();return}
+ t.cbusy=true;t.msg='';renderTalk();
+ try{const r=await api('connectSource',T(),{type:'Мои загрузки',consent:true});t.cbusy=false;
+  if(!r.ok){t.msg=r.error||'Согласие не сохранилось';renderTalk();return}
+  t.consent=true;toast('Согласие сохранено');renderTalk();if(!t.draft)speak(t.say,afterSay)}
+ catch(e){t.cbusy=false;t.msg=e.message;renderTalk()}}
 function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t=K.talk;
  if(!t.loaded){el.innerHTML=`<p class="mut">${esc(t.msg||'Открываю разговор…')}</p>`;return}
  if(t.intro&&!t.introSeen){const I=t.intro,ex=I.example||{};
@@ -621,8 +641,16 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
   <div class="mut sm">Что получится:</div><ul>${(ex.get||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   <div class="row"><button class="btn a big" id="t-start">Начать разговор</button><button class="btn q" id="t-demo">Посмотреть пример сферы</button></div>
   <span class="mut sm">Микрофон появится после примера.</span></div>`;
-  on('t-start',()=>{t.introSeen=true;renderTalk();speak(t.say,afterSay)});
+  on('t-start',()=>{t.introSeen=true;renderTalk();if(t.consent)speak(t.say,afterSay)});
   on('t-demo',()=>{K.tour=0;K.view='demo';K.mode='sphere';TOUR[0].run();render()});return}
+ if(!t.consent){el.innerHTML=`<div class="intro"><h2>Согласие на запись ваших ответов</h2>
+  <p>Чтобы разговор сохранялся и превращался в модель среды, кабинету нужно ваше согласие. Его дают один раз.</p>
+  <div class="ex"><p class="sm" style="margin:0">${esc(CONSENT)}</p></div>
+  <label class="row" style="font-weight:600"><input type="checkbox" id="t-cchk" style="width:auto"> Согласен(на)</label>
+  <div class="row"><button class="btn a big" id="t-consent" ${t.cbusy?'disabled':''}>${t.cbusy?'Сохраняю…':'Дать согласие и продолжить'}</button></div>
+  ${t.msg?`<p class="err sm">${esc(t.msg)}</p>`:''}
+  <span class="mut sm">Отозвать согласие можно в кабинете: «Аккаунт» → «Загрузить материалы» → «Источники».</span></div>`;
+  on('t-consent',giveConsent);return}
  const n=t.next,c=t.coverage||{pct:0},mine=M.on&&M.target==='talk',can=!!(SR||CAN_REC);
  el.innerHTML=`<div class="prog">${n?`<span class="sm mut">${esc(n.block||'')} · ${esc(n.name||'')}${n.followup?' · уточнение':''}${n.of?` · тема ${esc(n.step)} из ${esc(n.of)}`:''}</span>`:'<span class="sm mut">Основные темы пройдены</span>'}
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(c.pct)||0}" aria-label="Среда заполнена"><i style="width:${Number(c.pct)||0}%"></i></div>
