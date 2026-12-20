@@ -589,23 +589,43 @@ function cmdListen(){cmdOff();const t=K.talk;if(!SR||SR_OFF()||!t.check||K.mode!
  g.onerror=ev=>{fail=ev.error!=='no-speech'};
  g.onend=()=>{if(C.recog!==g)return;C.recog=null;if(!fail&&t.check&&!t.edited&&K.mode==='talk'&&C.tries++<6)cmdListen()};
  try{g.start()}catch(e){C.recog=null}}
+/* Микрофон. Где браузер распознаёт речь (Chrome, Edge, Safari) — распознавание и параллельно запись звука.
+   «СТОП» всегда останавливает: если браузер не ответил за 1,5 с, запись заканчивается сама.
+   Есть текст от браузера — он идёт на проверку; нет текста — запись уходит на сервер, он переводит её в текст. */
 function micStart(target){
- if(M.on)return;hush();cmdOff();M.target=target;M.text='';M.err='';
- if(SR&&!SR_OFF()){const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
-  g.onresult=ev=>{let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
-   const all=(M.text+' '+part).trim();
-   if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);setPartial(M.text);try{g.stop()}catch(e){}return}
-   setPartial(all)};
-  g.onerror=ev=>{M.err=ev.error||'error'};
-  g.onend=()=>{const t=M.text.trim(),err=M.err;M.recog=null;micUI(false);setPartial('');
-   if(t){deliver({text:t},t);return}
-   if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off');micMsg('Распознавание в браузере не сработало, включаю запись: сервер переведёт голос в текст, вы его проверите. Говорите, затем «СТОП».');recStart(target);return}
-   if(err==='aborted')return;
-   micMsg(SR_MSG[err]||SR_MSG['no-speech'])};
-  try{g.start();micUI(true);setPartial(target==='talk'?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Слушаю… Говорите, затем нажмите «СТОП».')}catch(e){M.recog=null;recStart(target)}
-  return}
- recStart(target)}
-function recStart(target){M.target=target;
+ if(M.on)return;hush();cmdOff();M.target=target;M.text='';M.err='';M.got=false;M.done=false;M.stopping=false;M.recP=null;M.chunks=[];
+ if(!SR||SR_OFF()){recStart(target);return}
+ M.mode='sr';
+ if(CAN_REC)M.recP=navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(M.done){st.getTracks().forEach(t=>t.stop());return null}
+  M.stream=st;const rec=new MediaRecorder(st);M.rec=rec;rec.ondataavailable=e=>{if(e.data&&e.data.size)M.chunks.push(e.data)};rec.start();return rec}).catch(()=>null);
+ const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
+ g.onresult=ev=>{if(M.done)return;M.got=true;let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
+  const all=(M.text+' '+part).trim();
+  if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);setPartial(M.text);micStop();return}
+  setPartial(all)};
+ g.onerror=ev=>{M.err=ev.error||'error'};
+ g.onend=()=>{if(M.recog===g)M.recog=null;if(M.done)return;
+  if(M.stopping||M.text){micFinish();return}
+  const err=M.err;
+  if(err==='not-allowed'){micFinish();return}
+  if(err==='aborted')return;
+  if(M.recP){if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off')}
+   micMsg('Распознавание в браузере не отвечает, продолжаю запись: сервер переведёт голос в текст, вы его проверите. Нажмите «СТОП», когда закончите.');return}
+  if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off');M.done=true;micUI(false);recStart(target);return}
+  micFinish()};
+ try{g.start()}catch(e){M.recog=null;if(!M.recP){M.done=true;recStart(target);return}}
+ micUI(true);setPartial(target==='talk'?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Слушаю… Говорите, затем нажмите «СТОП».')}
+/* остановить параллельную запись и получить звук */
+function recTake(){const p=M.recP||Promise.resolve(null);M.recP=null;
+ return p.then(rec=>new Promise(res=>{const st=M.stream;M.stream=null;const end=()=>{if(st)st.getTracks().forEach(t=>t.stop());M.rec=null;
+   res(M.chunks.length?new Blob(M.chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null)};
+  if(!rec||rec.state==='inactive'){end();return}rec.onstop=end;try{rec.stop()}catch(e){end()}}))}
+function micFinish(){if(M.done)return;M.done=true;M.stopping=false;const g=M.recog;M.recog=null;if(g){try{g.abort()}catch(e){}}
+ const text=(M.text||'').trim(),err=M.err,got=M.got;micUI(false);setPartial('');
+ recTake().then(b=>{if(text){deliver({text},text);return}
+  if(b&&b.size){if(!got&&err!=='no-speech')LS.set('mh_sr','off');sendBlob(b);return}
+  micMsg(SR_MSG[err]||SR_MSG['no-speech'])})}
+function recStart(target){M.target=target;M.mode='rec';
  if(!CAN_REC){micMsg('Этот браузер не умеет записывать голос. Ответьте текстом.');return}
  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{M.chunks=[];const rec=new MediaRecorder(st);M.rec=rec;
   rec.ondataavailable=e=>{if(e.data.size)M.chunks.push(e.data)};
@@ -613,7 +633,11 @@ function recStart(target){M.target=target;
    if(!b.size){micMsg(SR_MSG['no-speech']);return}sendBlob(b)};
   rec.start();micUI(true);setPartial(target==='talk'?'Идёт запись… Говорите, затем нажмите «СТОП». В этом браузере голосовые команды не работают, «Запись стоп» в конце уберётся из текста сам.':'Идёт запись… Говорите, затем нажмите «СТОП».')})
  .catch(e=>micMsg(e&&e.name==='NotFoundError'?SR_MSG['audio-capture']:SR_MSG['not-allowed']))}
-function micStop(){if(M.recog){try{M.recog.stop()}catch(e){}}if(M.rec&&M.rec.state!=='inactive')M.rec.stop()}
+function micStop(){
+ if(M.mode==='sr'&&!M.done){M.stopping=true;const g=M.recog;if(!g){micFinish();return}
+  try{g.stop()}catch(e){micFinish();return}
+  setTimeout(()=>{if(!M.done)micFinish()},1500);return}
+ if(M.rec&&M.rec.state!=='inactive')M.rec.stop()}
 function micToggle(target){if(M.on){micStop();return}micStart(target)}
 function sendBlob(b){if(!b.size)return;if(b.size>9.5*1024*1024){micMsg('Запись слишком длинная, скажите короче или частями');return}
  const fr=new FileReader();fr.onload=()=>deliver({audio:String(fr.result).split(',')[1],mime:(b.type||'audio/webm').split(';')[0]},'');fr.readAsDataURL(b)}
