@@ -237,7 +237,7 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 let K={screen:'login',lstep:'id',login:'',lmsg:'',lbusy:false,name:'',me:null,view:'demo',focus:null,inner:[],sel:null,hl:null,tour:0,toured:false,
  mine:{core:'Я',facets:['Окружение'],fk:['_other'],nodes:[],ties:[]},next:1,edit:null,live:'',busy:false,msg:'',ai:false,token:LS.get('mm_token')||'',
  mode:'talk',acct:false,cats:[],scales:SCALES0,vr:'c',ov:{o:false,sg:false},catsOpen:false,loadErr:'',
- talk:{loaded:false,intro:null,introSeen:false,say:'',next:null,coverage:null,busy:false,msg:'',text:false,draft:'',log:[],consent:true,cbusy:false,check:false,tr:false},
+ talk:{loaded:false,intro:null,introSeen:false,say:'',next:null,coverage:null,busy:false,msg:'',text:false,draft:'',log:[],consent:true,cbusy:false,check:false,tr:false,blocks:null,blk:null},
  voiceOn:LS.get('mh_voice')!=='off',listenAfter:LS.get('mh_listen')==='on',
  model:null,mbusy:false,mmsg:''};
 const D=()=>K.view==='demo'?world(K.inner,DEMO):K.mine;
@@ -580,70 +580,85 @@ const SR_MSG={'not-allowed':'Микрофон не разрешён. Нажми�
 /* голосовые команды разговора: «Запись стоп» — закончить запись (сама фраза в текст не попадает), «Отправить текст» — отправить расшифровку без правок */
 const CMD_STOP=/(?:^|[\s,.;!?])запис[ьи][\s,.;!?-]*стоп[\s,.;!?]*$/i,CMD_SEND=/отправ(?:ить|ь|ляй|ляю)[\s,.;!?-]*текст/i;
 function cutStop(s){return String(s||'').replace(CMD_STOP,'').trim()}
-const C={recog:null,tries:0};
-function cmdOff(){const g=C.recog;C.recog=null;if(g){try{g.abort?g.abort():g.stop()}catch(e){}}}
+const SILENCE_MS=20000; /* решение владельца 20.12: запись останавливается сама только после 20 секунд тишины */
+const CMD_MS=20000;     /* сколько микрофон ждёт команду «Отправить текст» после показа текста */
+const C={recog:null,timer:0};
+function cmdOff(){const g=C.recog;C.recog=null;clearTimeout(C.timer);C.timer=0;if(g){try{g.abort?g.abort():g.stop()}catch(e){}}
+ const h=$('t-cmd');if(h)h.textContent=''}
+/* после показа текста микрофон 20 секунд слушает только «Отправить текст»; правка текста, любая кнопка или 20 секунд — и он выключается */
 function cmdListen(){cmdOff();const t=K.talk;if(!SR||SR_OFF()||!t.check||K.mode!=='talk'||M.on)return;
- const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;C.recog=g;let fail=false;
- g.onresult=ev=>{let s='';for(let i=ev.resultIndex;i<ev.results.length;i++)s+=' '+ev.results[i][0].transcript;
+ let g;try{g=new SR()}catch(e){return}g.lang='ru-RU';g.interimResults=true;g.continuous=true;C.recog=g;
+ g.onresult=ev=>{if(C.recog!==g)return;let s='';for(let i=ev.resultIndex;i<ev.results.length;i++)s+=' '+ev.results[i][0].transcript;
   if(!CMD_SEND.test(s))return;cmdOff();const a=$('t-text'),v=((a&&a.value)||t.draft||'').trim();if(v.length>1&&t.check&&!t.busy)sendTalk({text:v},v)};
- g.onerror=ev=>{fail=ev.error!=='no-speech'};
- g.onend=()=>{if(C.recog!==g)return;C.recog=null;if(!fail&&t.check&&!t.edited&&K.mode==='talk'&&C.tries++<6)cmdListen()};
- try{g.start()}catch(e){C.recog=null}}
-/* Микрофон. Где браузер распознаёт речь (Chrome, Edge, Safari) — распознавание и параллельно запись звука.
-   «СТОП» всегда останавливает: если браузер не ответил за 1,5 с, запись заканчивается сама.
-   Есть текст от браузера — он идёт на проверку; нет текста — запись уходит на сервер, он переводит её в текст. */
+ g.onerror=()=>{};g.onend=()=>{if(C.recog===g)cmdOff()};
+ try{g.start()}catch(e){C.recog=null;return}
+ C.timer=setTimeout(cmdOff,CMD_MS);
+ const h=$('t-cmd');if(h)h.textContent='Микрофон 20 секунд ждёт команду «Отправить текст».'}
+/* Микрофон. Кнопкой «СТОП» управляет только запись звука (MediaRecorder): она останавливается всегда.
+   Где браузер распознаёт речь (Chrome, Edge, Safari), параллельно идёт распознавание: оно даёт текст и ловит «Запись стоп».
+   Если распознавание оборвалось или ничего не дало — звук уходит на сервер, он переводит его в текст. Тишина 20 секунд — запись останавливается сама. */
 function micStart(target){
- if(M.on)return;hush();cmdOff();M.target=target;M.text='';M.err='';M.got=false;M.done=false;M.stopping=false;M.recP=null;M.chunks=[];
- if(!SR||SR_OFF()){recStart(target);return}
- M.mode='sr';
- if(CAN_REC)M.recP=navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(M.done){st.getTracks().forEach(t=>t.stop());return null}
-  M.stream=st;const rec=new MediaRecorder(st);M.rec=rec;rec.ondataavailable=e=>{if(e.data&&e.data.size)M.chunks.push(e.data)};rec.start();return rec}).catch(()=>null);
- const g=new SR();g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
- g.onresult=ev=>{if(M.done)return;M.got=true;let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
-  const all=(M.text+' '+part).trim();
-  if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);setPartial(M.text);micStop();return}
+ if(M.on)return;hush();cmdOff();
+ Object.assign(M,{target,text:'',err:'',got:false,broke:false,done:false,stopping:false,chunks:[],rec:null,stream:null,recog:null,mode:'rec'});
+ if(!CAN_REC){if(SR&&!SR_OFF())return srOnly(target);micMsg('Этот браузер не умеет записывать голос. Ответьте текстом.');return}
+ micUI(true);setPartial('Включаю микрофон…');
+ navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
+  if(M.done){st.getTracks().forEach(x=>x.stop());return}
+  M.stream=st;const rec=new MediaRecorder(st);M.rec=rec;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)M.chunks.push(e.data)};
+  rec.onstop=()=>micFinish(rec);
+  rec.start();watchSilence(st);
+  const sr=SR&&!SR_OFF()&&srAlong(target);
+  setPartial(target==='talk'?(sr?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Идёт запись… Говорите, затем нажмите «СТОП». Голосовые команды в этом браузере не работают.'):'Идёт запись… Говорите, затем нажмите «СТОП».')})
+ .catch(e=>{M.done=true;micUI(false);setPartial('');micMsg(e&&e.name==='NotFoundError'?SR_MSG['audio-capture']:SR_MSG['not-allowed'])})}
+/* распознавание рядом с записью: никогда не держит кнопку, только помогает */
+function srAlong(target){let g;try{g=new SR()}catch(e){return false}g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
+ g.onresult=ev=>{if(M.recog!==g)return;M.got=true;let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
+  const all=(M.text+' '+part).trim();M.live=all;M.quiet=Date.now();
+  if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);M.live=M.text;setPartial(M.text);micStop();return}
   setPartial(all)};
- g.onerror=ev=>{M.err=ev.error||'error'};
- g.onend=()=>{if(M.recog===g)M.recog=null;if(M.done)return;
-  if(M.stopping||M.text){micFinish();return}
-  const err=M.err;
-  if(err==='not-allowed'){micFinish();return}
-  if(err==='aborted')return;
-  if(M.recP){if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off')}
-   micMsg('Распознавание в браузере не отвечает, продолжаю запись: сервер переведёт голос в текст, вы его проверите. Нажмите «СТОП», когда закончите.');return}
-  if(err==='network'||err==='service-not-allowed'||err==='language-not-supported'){LS.set('mh_sr','off');M.done=true;micUI(false);recStart(target);return}
-  micFinish()};
- try{g.start()}catch(e){M.recog=null;if(!M.recP){M.done=true;recStart(target);return}}
- micUI(true);setPartial(target==='talk'?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Слушаю… Говорите, затем нажмите «СТОП».')}
-/* остановить параллельную запись и получить звук */
-function recTake(){const p=M.recP||Promise.resolve(null);M.recP=null;
- return p.then(rec=>new Promise(res=>{const st=M.stream;M.stream=null;const end=()=>{if(st)st.getTracks().forEach(t=>t.stop());M.rec=null;
-   res(M.chunks.length?new Blob(M.chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null)};
-  if(!rec||rec.state==='inactive'){end();return}rec.onstop=end;try{rec.stop()}catch(e){end()}}))}
-function micFinish(){if(M.done)return;M.done=true;M.stopping=false;const g=M.recog;M.recog=null;if(g){try{g.abort()}catch(e){}}
- const text=(M.text||'').trim(),err=M.err,got=M.got;micUI(false);setPartial('');
- recTake().then(b=>{if(text){deliver({text},text);return}
-  if(b&&b.size){if(!got&&err!=='no-speech')LS.set('mh_sr','off');sendBlob(b);return}
-  micMsg(SR_MSG[err]||SR_MSG['no-speech'])})}
-function recStart(target){M.target=target;M.mode='rec';
- if(!CAN_REC){micMsg('Этот браузер не умеет записывать голос. Ответьте текстом.');return}
- navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{M.chunks=[];const rec=new MediaRecorder(st);M.rec=rec;
-  rec.ondataavailable=e=>{if(e.data.size)M.chunks.push(e.data)};
-  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());M.rec=null;micUI(false);setPartial('');const b=new Blob(M.chunks,{type:rec.mimeType||'audio/webm'});
-   if(!b.size){micMsg(SR_MSG['no-speech']);return}sendBlob(b)};
-  rec.start();micUI(true);setPartial(target==='talk'?'Идёт запись… Говорите, затем нажмите «СТОП». В этом браузере голосовые команды не работают, «Запись стоп» в конце уберётся из текста сам.':'Идёт запись… Говорите, затем нажмите «СТОП».')})
- .catch(e=>micMsg(e&&e.name==='NotFoundError'?SR_MSG['audio-capture']:SR_MSG['not-allowed']))}
-function micStop(){
- if(M.mode==='sr'&&!M.done){M.stopping=true;const g=M.recog;if(!g){micFinish();return}
-  try{g.stop()}catch(e){micFinish();return}
-  setTimeout(()=>{if(!M.done)micFinish()},1500);return}
- if(M.rec&&M.rec.state!=='inactive')M.rec.stop()}
+ g.onerror=ev=>{M.err=ev.error||'error';if(/network|service-not-allowed|language-not-supported/.test(M.err))LS.set('mh_sr','off')};
+ g.onend=()=>{if(M.recog!==g)return;M.recog=null;if(!M.stopping&&!M.done)M.broke=true};
+ try{g.start()}catch(e){M.recog=null;return false}
+ return true}
+/* тишина: громкость ниже порога 20 секунд подряд — стоп */
+function watchSilence(st){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC(),src=ac.createMediaStreamSource(st),an=ac.createAnalyser();
+ an.fftSize=1024;src.connect(an);const buf=new Uint8Array(an.fftSize);M.ac=ac;M.quiet=Date.now();
+ const tick=()=>{if(M.done||!M.on||M.ac!==ac)return;an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v}
+  if(Math.sqrt(sum/buf.length)>0.02)M.quiet=Date.now();
+  if(Date.now()-M.quiet>=SILENCE_MS){micMsg('20 секунд тишины — запись остановлена.');micStop();return}
+  M.sil=setTimeout(tick,250)};tick()}catch(e){}}
+function micStop(){if(M.done||M.stopping)return;M.stopping=true;
+ const g=M.recog;if(g){try{g.stop()}catch(e){}}
+ if(M.mode==='sr'){setTimeout(()=>{if(!M.done)micFinish(null)},1500);return}
+ if(M.rec&&M.rec.state!=='inactive'){try{M.rec.stop()}catch(e){micFinish(M.rec)}}else micFinish(M.rec)}
+/* конец записи: дождаться последних слов распознавания (до 1,5 с), затем текст или звук */
+function micFinish(rec){if(M.done)return;M.done=true;clearTimeout(M.sil);
+ if(M.stream){M.stream.getTracks().forEach(x=>x.stop());M.stream=null}if(M.ac){try{M.ac.close()}catch(e){}M.ac=null}
+ micUI(false);setPartial('');
+ const blob=M.chunks.length?new Blob(M.chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null;
+ const go=()=>{const g=M.recog;M.recog=null;if(g){try{g.abort()}catch(e){}}
+  const text=cutStop(M.text||'');
+  if(text&&!M.broke){deliver({text},text);return}
+  if(blob&&blob.size){sendBlob(blob);return}
+  if(text){deliver({text},text);return}
+  micMsg(SR_MSG[M.err]||SR_MSG['no-speech'])};
+ if(!M.recog){go();return}
+ const g=M.recog;let fired=false;const once=()=>{if(fired)return;fired=true;go()};
+ const prev=g.onend;g.onend=()=>{if(prev)prev();once()};setTimeout(once,1500)}
+/* браузер без записи звука, но с распознаванием: только распознавание, «СТОП» с запасным выходом через 1,5 с */
+function srOnly(target){M.mode='sr';let g;try{g=new SR()}catch(e){micMsg('Этот браузер не умеет слушать голос. Ответьте текстом.');return}
+ g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
+ g.onresult=ev=>{let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
+  const all=(M.text+' '+part).trim();if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);micStop();return}setPartial(all)};
+ g.onerror=ev=>{M.err=ev.error||'error'};g.onend=()=>{if(M.recog===g)M.recog=null;micFinish(null)};
+ try{g.start();micUI(true);setPartial('Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».')}catch(e){M.recog=null;micMsg('Этот браузер не умеет слушать голос. Ответьте текстом.')}}
 function micToggle(target){if(M.on){micStop();return}micStart(target)}
 function sendBlob(b){if(!b.size)return;if(b.size>9.5*1024*1024){micMsg('Запись слишком длинная, скажите короче или частями');return}
  const fr=new FileReader();fr.onload=()=>deliver({audio:String(fr.result).split(',')[1],mime:(b.type||'audio/webm').split(';')[0]},'');fr.readAsDataURL(b)}
 function deliver(payload,text){if(M.target==='talk')checkTalk(payload,text);else{if(text)K.live=text;runParse(payload,text)}}
 /* голос → текст → человек проверяет и правит → только потом отправка на разбор */
-function showCheck(text){const t=K.talk;t.text=true;t.check=true;t.edited=false;t.draft=cutStop(text);t.msg='';C.tries=0;renderTalk();cmdListen();const a=$('t-text');if(a){a.focus();if(a.setSelectionRange)a.setSelectionRange(a.value.length,a.value.length)}}
+function showCheck(text){const t=K.talk;t.text=true;t.check=true;t.edited=false;t.draft=cutStop(text);t.msg='';renderTalk();cmdListen();const a=$('t-text');if(a){a.focus();if(a.setSelectionRange)a.setSelectionRange(a.value.length,a.value.length)}}
 async function checkTalk(payload,text){const t=K.talk;
  if(payload.text){showCheck(payload.text);return}
  t.tr=true;t.msg='';renderTalk();
@@ -659,9 +674,10 @@ async function loadTalk(){const t=K.talk;t.msg='';
   if(!r.ok){t.loaded=true;t.msg=r.error||'Разговор не открылся';renderTalk();return}
   Object.assign(t,{loaded:true,intro:r.intro||null,say:r.say||'',next:r.next||null,coverage:r.coverage||null,consent:r.consent!==false});
   if(!t.intro)t.introSeen=true;
+  loadBlocks();
  }catch(e){t.loaded=true;t.msg=e.message}
  renderTalk();renderPanel()}
-async function sendTalk(payload,text){const t=K.talk;if(t.busy)return;
+async function sendTalk(payload,text){const t=K.talk;if(t.busy)return;if(t.blk)return sendBlock(text);
  t.busy=true;t.msg='';renderTalk();
  try{const r=await api('talkHabitat',T(),Object.assign({slot:t.next?t.next.id:''},payload));t.busy=false;
   if(!r.ok){if(r.error==='no_consent'){t.consent=false;t.msg=''}else t.msg=r.message||r.error||'Не получилось разобрать ответ';if(text){t.text=true;t.draft=text}renderTalk();return}
@@ -681,6 +697,45 @@ async function giveConsent(){const t=K.talk,ch=$('t-cchk');if(!ch||!ch.checked){
   if(!r.ok){t.msg=r.error||'Согласие не сохранилось';renderTalk();return}
   t.consent=true;toast('Согласие сохранено');renderTalk();if(!t.draft)speak(t.say,afterSay)}
  catch(e){t.cbusy=false;t.msg=e.message;renderTalk()}}
+/* ---------- спецблоки: Портрет, Семья, Друзья, Нетворкинг, Цели SMART, Сообщества, Бизнес ---------- */
+const BWORD={people:['человек','Новый человек','о человеке'],goal:['цель','Новая цель','цель'],g:['сообщество','Новое сообщество','о сообществе']};
+const bWords=b=>b.kind==='goal'?BWORD.goal:b.id==='communities'?BWORD.g:BWORD.people;
+async function loadBlocks(){const t=K.talk;try{const r=await api('getBlocks',T());if(r&&r.ok){t.blocks=r.blocks;
+ if(t.blk){const f=r.blocks.find(x=>x.id===t.blk.id);if(f)t.blk.items=f.items}if(K.mode==='talk')renderTalk()}}catch(e){}}
+function blockQ(){const b=K.talk.blk;if(!b||!b.step)return null;const s=(b.steps||[])[b.step-1];return s?{q:s.q,hint:s.hint,of:b.steps.length}:null}
+function openBlock(id){const t=K.talk,src=(t.blocks||[]).find(x=>x.id===id);if(!src)return;if(M.on)micStop();cmdOff();hush();
+ t.blk=Object.assign({},src,{step:src.kind==='self'?Math.min((src.done||0)+1,src.total):0,person:null,doneMsg:''});
+ t.text=false;t.check=false;t.draft='';t.msg='';renderTalk();askBlock()}
+function closeBlock(){const t=K.talk;if(M.on)micStop();cmdOff();hush();t.blk=null;t.text=false;t.check=false;t.draft='';t.msg='';renderTalk();loadBlocks()}
+function askBlock(){const q=blockQ();if(!q)return;const b=K.talk.blk;
+ speak((b.person&&b.step>1?b.person.n+'. ':'')+q.q,()=>{const t=K.talk;if(K.listenAfter&&K.voiceOn&&t.blk&&!t.text&&!t.busy&&K.mode==='talk')micStart('talk')})}
+function pickItem(p){const b=K.talk.blk;if(!b)return;b.person=p;b.step=p?2:1;b.doneMsg='';K.talk.text=false;K.talk.msg='';renderTalk();askBlock()}
+function nextBlockStep(){const t=K.talk,b=t.blk;if(!b)return;const of=(b.steps||[]).length;
+ if(b.step<of){b.step++;t.text=false;t.check=false;t.draft='';renderTalk();askBlock();return}
+ const w=bWords(b);
+ b.doneMsg=b.kind==='self'?'Блок «'+b.name+'» пройден. Ответы войдут в портрет и модель среды при следующем анализе на вкладке «Модель среды».'
+  :(b.kind==='goal'?'Цель записана'+(b.person?': «'+b.person.n+'»':'')+'. Она в листе ЦЕЛИ и войдёт в анализ.':'Рассказ '+w[2]+(b.person?' «'+b.person.n+'»':'')+' записан.');
+ b.step=0;t.text=false;t.check=false;renderTalk()}
+function nextItem(){const b=K.talk.blk;if(!b)return;b.person=null;b.doneMsg='';b.step=0;K.talk.text=false;K.talk.check=false;K.talk.draft='';loadBlocks().then(()=>renderTalk())}
+async function sendBlock(text){const t=K.talk,b=t.blk;if(!b||!b.step)return;t.busy=true;t.msg='';renderTalk();
+ try{const r=await api('blockTurn',T(),{block:b.id,step:b.step,sid:b.person?b.person.sid:'',text});t.busy=false;
+  if(!r.ok){if(r.error==='no_consent'){t.consent=false}else{t.msg=r.message||r.error||'Не получилось записать ответ';t.text=true;t.draft=text}renderTalk();return}
+  if(r.person)b.person=r.person;
+  const ids=mergeServer(r.sphere||[]),names=(r.sphere||[]).map(x=>x.n);
+  t.log.unshift({you:text,facts:r.facts||0,names,warn:r.warning||''});t.log=t.log.slice(0,6);
+  if(ids.length){K.view='mine';K.inner=[];K.hl=ids;drawMap();setTimeout(()=>{K.hl=null;drawMap()},2600)}
+  t.text=false;t.check=false;t.draft='';nextBlockStep();
+ }catch(e){t.busy=false;t.msg=e.message;t.text=true;t.draft=text;renderTalk()}}
+function blockHead(){const t=K.talk,b=t.blk,q=blockQ(),w=bWords(b),multi=b.kind!=='self';
+ if(b.doneMsg)return `<p class="say">${esc(b.doneMsg)}</p><div class="row center">${multi?`<button class="btn a" id="b-nextp">${b.kind==='goal'?'Другая цель':'Дальше'}</button>`:''}<button class="btn q" id="b-close">Закончить блок</button></div>`;
+ if(multi&&!b.step){const ps=b.items||[],canNew=!b.fromSphere&&!(b.kind==='goal'&&b.max&&ps.length>=b.max);
+  return `<p class="say">${esc(b.intro)}</p>${ps.length?`<p class="sm">${b.kind==='goal'?'Какую цель уточним?':b.id==='communities'?'О каком сообществе расскажете?':'О ком расскажете?'}</p><div class="row center" style="flex-wrap:wrap">${ps.map(p=>`<button class="chip b-pp" data-sid="${esc(p.sid)}">${esc(clip(p.n,40))}${b.of?' · '+esc(p.filled)+' из '+esc(b.of):''}</button>`).join('')}</div>`:(b.fromSphere?'<p class="mut sm">В сфере пока нет людей. Расскажите о них в блоках «Семья» и «Друзья».</p>':'')}
+  <div class="row center">${canNew?`<button class="btn a" id="b-new">${esc(w[1])}</button>`:''}<button class="btn q" id="b-close">Закончить блок</button></div>`}
+ return `<div class="prog"><span class="sm mut">Спецблок «${esc(b.name)}»${b.person?' · '+esc(w[2])+': '+esc(clip(b.person.n,40)):''} · вопрос ${esc(b.step)} из ${esc(q?q.of:'')}</span></div>
+ ${b.step===1&&multi?`<p class="mut sm">${esc(b.intro)}</p>`:''}
+ <p class="say">${esc(q?q.q:'')}</p>${q&&q.hint?`<p class="mut sm" id="b-hint">Например: ${esc(q.hint)}</p>`:''}`}
+function blockChips(){const t=K.talk;if(!t.blocks||t.blk)return '';
+ return `<div class="box" style="margin-top:12px"><p class="sm" style="margin:0 0 6px"><b>Спецблоки:</b> расскажите подробнее об одной теме</p><div class="row center" style="flex-wrap:wrap">${t.blocks.map(b=>`<button class="chip b-open" data-b="${esc(b.id)}">${esc(b.name)}${b.kind==='self'&&b.done?' · '+esc(b.done)+' из '+esc(b.total):''}</button>`).join('')}</div></div>`}
 function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t=K.talk;
  if(!t.loaded){el.innerHTML=`<p class="mut">${esc(t.msg||'Открываю разговор…')}</p>`;return}
  if(t.intro&&!t.introSeen){const I=t.intro,ex=I.example||{};
@@ -701,23 +756,25 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
   <span class="mut sm">Отозвать согласие можно в кабинете: «Аккаунт» → «Загрузить материалы» → «Источники».</span></div>`;
   on('t-consent',giveConsent);return}
  const n=t.next,c=t.coverage||{pct:0},mine=M.on&&M.target==='talk',can=!!(SR||CAN_REC);
- el.innerHTML=`<div class="prog">${n?`<span class="sm mut">${esc(n.block||'')} · ${esc(n.name||'')}${n.followup?' · уточнение':''}${n.of?` · тема ${esc(n.step)} из ${esc(n.of)}`:''}</span>`:'<span class="sm mut">Основные темы пройдены</span>'}
+ const bq=t.blk?blockQ():null,bshow=!t.blk||!!bq;
+ el.innerHTML=`${t.blk?blockHead():`<div class="prog">${n?`<span class="sm mut">${esc(n.block||'')} · ${esc(n.name||'')}${n.followup?' · уточнение':''}${n.of?` · тема ${esc(n.step)} из ${esc(n.of)}`:''}</span>`:'<span class="sm mut">Основные темы пройдены. Можно рассказать что-то ещё: ответ запишется в «Дополнительно о себе».</span>'}
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Number(c.pct)||0}" aria-label="Среда заполнена"><i style="width:${Number(c.pct)||0}%"></i></div>
   <span class="sm">Среда заполнена на ${Number(c.pct)||0}%</span></div>
- <p class="say">${esc(t.say)}</p>
- ${can?`<button class="bigmic${mine?' on':''}" id="mic-talk" aria-pressed="${mine}" aria-label="${mine?'Закончить и отправить':'Говорить'}" ${t.busy||t.tr?'disabled':''}>${t.busy||t.tr?'…':mine?'СТОП':'ГОВОРИТЬ'}</button>`:'<p class="mut sm">Этот браузер не умеет слушать голос. Ответьте текстом.</p>'}
+ <p class="say">${esc(t.say)}</p>`}
+ ${!bshow?'':can?`<button class="bigmic${mine?' on':''}" id="mic-talk" aria-pressed="${mine}" aria-label="${mine?'Закончить и отправить':'Говорить'}" ${t.busy||t.tr?'disabled':''}>${t.busy||t.tr?'…':mine?'СТОП':'ГОВОРИТЬ'}</button>`:'<p class="mut sm">Этот браузер не умеет слушать голос. Ответьте текстом.</p>'}
  <div class="live" id="partial-talk">${t.busy?'Разбираю ответ…':t.tr?'Перевожу голос в текст…':''}</div>
- ${t.text||!can?`<div class="txt">${t.check?'<p class="sm" id="t-checkhint" style="margin:0 0 6px"><b>Проверьте, как записано.</b> Поправьте текст, если нужно, и нажмите «Отправить»'+(SR&&!SR_OFF()?' или скажите «Отправить текст»':'')+'. На разбор уйдёт только этот текст.</p>':''}<label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
-  <div class="row center"><button class="btn a" id="t-send" ${t.busy?'disabled':''}>Отправить</button>${can?(t.check?'<button class="btn q" id="t-redo">Записать заново</button>':'<button class="btn q" id="t-hide">Говорить голосом</button>'):''}</div></div>`:''}
+ ${bshow&&(t.text||!can)?`<div class="txt">${t.check?'<p class="sm" id="t-checkhint" style="margin:0 0 6px"><b>Проверьте, как записано.</b> Поправьте текст, если нужно, и нажмите «Отправить»'+(SR&&!SR_OFF()?' или скажите «Отправить текст»':'')+'. На разбор уйдёт только этот текст.</p>':''}${t.check?'<p class="mut sm" id="t-cmd" aria-live="polite" style="margin:0 0 6px"></p>':''}<label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
+  ${t.msg?`<p class="err sm" role="alert">${esc(t.msg)}</p>`:''}<div class="row center"><button class="btn a" id="t-send" ${t.busy?'disabled':''}>Отправить</button>${can?(t.check?'<button class="btn q" id="t-redo">Записать заново</button>':'<button class="btn q" id="t-hide">Говорить голосом</button>'):''}</div></div>`:''}
  <div class="row center">
   <button class="chip" id="t-voice" aria-pressed="${K.voiceOn}">Голос системы: ${K.voiceOn?'вкл':'выкл'}</button>
   ${K.voiceOn&&can?`<button class="chip" id="t-listen" aria-pressed="${K.listenAfter}">Микрофон после вопроса: ${K.listenAfter?'вкл':'выкл'}</button>`:''}
   ${t.text||!can?'':'<button class="chip" id="t-type">Ответить текстом</button>'}
-  <button class="chip" id="t-again">Повторить вопрос</button>
-  ${n?'<button class="chip" id="t-skip">Пропустить тему</button>':''}
+  ${bshow?'<button class="chip" id="t-again">Повторить вопрос</button>':''}
+  ${t.blk?(bq?'<button class="chip" id="b-skip">Пропустить вопрос</button>'+(t.blk.kind!=='self'&&t.blk.person?'<button class="chip" id="b-nextp2">'+(t.blk.kind==='goal'?'Другая цель':'Дальше')+'</button>':'')+'<button class="chip" id="b-close2">Закончить блок</button>':''):n?'<button class="chip" id="t-skip">Пропустить тему</button>':''}
  </div>
- ${!n?'<button class="btn a" id="t-model">Собрать модель среды</button>':''}
- ${t.msg?`<p class="err sm">${esc(t.msg)}</p>`:''}
+ ${!n&&!t.blk?'<button class="btn a" id="t-model">Собрать модель среды</button>':''}
+ ${blockChips()}
+ ${t.msg&&!(t.text||!can)?`<p class="err sm" role="alert">${esc(t.msg)}</p>`:''}
  ${t.log.length?`<div class="log"><h3>Что записано</h3><ul class="list">${t.log.map(l=>`<li><span class="who"><span class="sm">Вы: ${esc(clip(l.you,160))}</span>
   <span class="mut sm">${l.facts?'фактов о вас: '+esc(l.facts):'фактов о вас нет'}${l.names.length?' · в сферу: '+esc(l.names.join(', ')):''}${l.warn?' · '+esc(l.warn):''}</span></span></li>`).join('')}</ul></div>`:''}
  <p class="mut sm">Сначала голос переводится в текст, вы его проверяете, потом ответ разбирает нейросеть Gemini. О других людях достаточно сказать, кем они вам приходятся: их здоровье, деньги и взгляды записывать не нужно.</p>`;
@@ -729,7 +786,11 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
  on('t-type',()=>{if(M.on)micStop();hush();t.text=true;renderTalk();const a=$('t-text');if(a)a.focus()});
  on('t-voice',()=>{K.voiceOn=!K.voiceOn;LS.set('mh_voice',K.voiceOn?'on':'off');if(!K.voiceOn)hush();renderTalk()});
  on('t-listen',()=>{K.listenAfter=!K.listenAfter;LS.set('mh_listen',K.listenAfter?'on':'off');renderTalk()});
- on('t-again',()=>{const was=K.voiceOn;K.voiceOn=true;speak(t.say,()=>{});K.voiceOn=was});
+ on('t-again',()=>{const was=K.voiceOn;K.voiceOn=true;const bq2=blockQ();speak(t.blk&&bq2?bq2.q:t.say,()=>{});K.voiceOn=was});
+ el.querySelectorAll('.b-open').forEach(x=>x.onclick=()=>openBlock(x.dataset.b));
+ el.querySelectorAll('.b-pp').forEach(x=>x.onclick=()=>{const p=(t.blk.items||[]).find(y=>y.sid===x.dataset.sid);if(p)pickItem(p)});
+ on('b-new',()=>pickItem(null));on('b-close',closeBlock);on('b-close2',closeBlock);on('b-nextp',nextItem);on('b-nextp2',nextItem);
+ on('b-skip',()=>{if(M.on)micStop();cmdOff();hush();if(t.blk.kind!=='self'&&t.blk.step===1){t.msg='Без ответа на первый вопрос не понять, о ком или о чём речь';renderTalk();return}nextBlockStep()});
  on('t-skip',async()=>{if(!n)return;if(M.on)micStop();hush();try{const r=await api('skipInterview',T(),n.id);if(r&&r.ok===false)t.msg=r.error||'';await loadTalk();speak(t.say,afterSay)}catch(e){t.msg=e.message;renderTalk()}});
  on('t-model',()=>setMode('model'));
 }
