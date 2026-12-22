@@ -53,7 +53,9 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 .modes [role=tab][aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 main{display:grid;gap:24px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 main.m-talk{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr)}
-main.m-model{grid-template-columns:minmax(0,1fr)}
+main.m-model,main.m-base{grid-template-columns:minmax(0,1fr)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{font-weight:600;white-space:nowrap}.tscroll{overflow-x:auto}
+.tie{margin:6px 0 0;padding:0;list-style:none}.tie li{margin:2px 0}
 main.m-talk #c-talk{order:1}main.m-talk #c-sphere{order:2}
 @media(max-width:880px){main,main.m-talk{grid-template-columns:minmax(0,1fr)}}
 #map{width:100%;display:block;max-width:660px;margin:0 auto;touch-action:manipulation}
@@ -136,6 +138,7 @@ details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8p
   <button role="tab" id="tab-talk" aria-controls="c-talk">Разговор</button>
   <button role="tab" id="tab-sphere" aria-controls="c-sphere">Сфера</button>
   <button role="tab" id="tab-model" aria-controls="c-model">Модель среды</button>
+  <button role="tab" id="tab-base" aria-controls="c-base">Моя база</button>
  </div>
  <main id="main">
   <div id="c-talk" role="tabpanel" aria-labelledby="tab-talk"><div class="stage" id="stage" aria-live="polite"></div></div>
@@ -152,6 +155,7 @@ details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8p
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
   <div id="c-model" role="tabpanel" aria-labelledby="tab-model"><div id="model"></div></div>
+  <div id="c-base" role="tabpanel" aria-labelledby="tab-base"><div id="base"></div></div>
  </main>
 </div></section>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -429,13 +433,13 @@ function parseLocal(text){
 
 /* ---------- узлы: сервер ↔ сфера ---------- */
 const PROPS=['s','i','q','o','d','fr','sg','via'];
-function fromServer(x){const n={id:K.next++,sid:x.sid,n:x.n,r:x.r||'',e:x.e,c:x.c,k:x.k||[],l:x.l,src:x.src||'',f:0};PROPS.forEach(p=>n[p]=x[p]==null?(p==='o'||p==='sg'||p==='via'?'':0):x[p]);return n}
+function fromServer(x){const n={id:K.next++,sid:x.sid,n:x.n,r:x.r||'',e:x.e,c:x.c,k:x.k||[],l:x.l,src:x.src||'',f:0,w:x.w||null};PROPS.forEach(p=>n[p]=x[p]==null?(p==='o'||p==='sg'||p==='via'?'':0):x[p]);return n}
 function relink(){const m=K.mine,F=facetsOf(m.nodes,K.cats);m.facets=F.names;m.fk=F.fk;m.nodes.forEach((x,i)=>{x.f=F.f[i]});
  const by={};m.nodes.forEach(x=>by[x.sid]=x);
  m.nodes.forEach(x=>{const v=x.via&&by[x.via];x.viaId=v&&v!==x?v.id:null});
  m.ties=m.nodes.filter(x=>x.viaId!=null).map(x=>[x.viaId,x.id])}
 function mergeServer(list){const ids=[];(list||[]).forEach(s=>{if(!s||!s.sid)return;let x=K.mine.nodes.find(n=>n.sid===s.sid);
- if(x){Object.assign(x,{n:s.n,r:s.r||'',e:s.e,c:s.c,k:s.k||x.k,l:s.l});PROPS.forEach(p=>{if(s[p]!=null)x[p]=s[p]})}else{x=fromServer(s);K.mine.nodes.push(x)}ids.push(x.id)});relink();return ids}
+ if(x){Object.assign(x,{n:s.n,r:s.r||'',e:s.e,c:s.c,k:s.k||x.k,l:s.l});if(s.w)x.w=s.w;PROPS.forEach(p=>{if(s[p]!=null)x[p]=s[p]})}else{x=fromServer(s);K.mine.nodes.push(x)}ids.push(x.id)});relink();return ids}
 const bySid=sid=>K.mine.nodes.find(n=>n.sid===sid);
 async function dropNode(x){if(!x.sid)return;try{await api('deleteSphereNode',T(),x.sid)}catch(e){note(e.message)}}
 async function confirmNodes(list){const sids=list.map(x=>x.sid).filter(Boolean);if(!sids.length)return;try{await api('confirmSphere',T(),sids)}catch(e){note(e.message)}}
@@ -528,18 +532,17 @@ function header(){const w=$('who');
   ${bookBtn()}
   <button class="btn q" id="relog">Выйти</button>`;w.appendChild(d)}
  on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false));on('mybook',openBook)}
-/* «Моя база»: личная таблица человека «Мой мир · …» (доступ на чтение открывается по нажатию) */
-function bookBtn(){const u=safeUrl(K.bookUrl||'');return u?`<a class="btn q" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Открыть мою таблицу</a>`:`<button class="btn q" id="mybook" ${K.bookBusy?'disabled':''}>${K.bookBusy?'Открываю…':'Моя база'}</button>`}
-async function openBook(){K.bookBusy=true;header();
- try{const r=await api('openMyBook',T());K.bookBusy=false;if(r.ok&&r.url){K.bookUrl=r.url;toast('Доступ на чтение открыт: нажмите «Открыть мою таблицу»')}else toast(r.message||r.error||'Таблица не открылась');header()}
- catch(e){K.bookBusy=false;toast(e.message);header()}}
+/* «Моя база»: личная таблица человека «Мой мир · …» */
+/* моя-база-26: таблица открывается внутри сайта (вкладка «Моя база»), без Google Таблиц и без открытия доступа */
+function bookBtn(){return `<button class="btn q" id="mybook">Моя база</button>`}
+function openBook(){K.acct=false;setMode('base')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&K.acct){K.acct=false;header();const b=$('acct');if(b)b.focus()}});
 
 /* ---------- режимы: разговор, сфера, модель среды ---------- */
-function setMode(m){if(K.mode===m)return;if(M.on)micStop();cmdOff();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel()}
-['talk','sphere','model'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
-$('modes').addEventListener('keydown',e=>{const order=['talk','sphere','model'],i=order.indexOf(K.mode);
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=order[(i+(e.key==='ArrowRight'?1:2))%3];setMode(n);$('tab-'+n).focus()}});
+function setMode(m){if(K.mode===m){if(m==='base')loadBase();return}if(M.on)micStop();cmdOff();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel();if(m==='base')loadBase()}
+['talk','sphere','model','base'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
+$('modes').addEventListener('keydown',e=>{const order=['talk','sphere','model','base'],i=order.indexOf(K.mode);
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=order[(i+(e.key==='ArrowRight'?1:order.length-1))%order.length];setMode(n);$('tab-'+n).focus()}});
 
 function mapbar(){const d=D(),f=K.focus,mb=$('mapbar');
  if(K.screen!=='main'){mb.innerHTML='';return}
@@ -572,14 +575,19 @@ const afterSay=()=>{if(K.listenAfter&&K.voiceOn&&K.talk.next&&K.mode==='talk'&&!
 /* ---------- микрофон: диктовка в браузере (Chrome, Edge, Safari) или запись → разбор на сервере ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const CAN_REC=!!(navigator.mediaDevices&&window.MediaRecorder);
-const M={on:false,target:'talk',recog:null,rec:null,chunks:[],text:'',err:''};
+const M={on:false,target:'talk',recog:null,rec:null,chunks:[],text:'',err:'',netFail:0};
 function setPartial(s){const p=$('partial-'+M.target);if(p)p.textContent=s}
 function micMsg(s){if(M.target==='talk'){K.talk.msg=s;renderTalk()}else note(s)}
 function micUI(v){M.on=v;['talk','sphere'].forEach(t=>{const b=$('mic-'+t);if(!b)return;const me=v&&M.target===t;
  b.classList.toggle('on',me);b.setAttribute('aria-pressed',String(me));b.textContent=me?'СТОП':(t==='talk'?'ГОВОРИТЬ':'ГОЛОС');
  b.setAttribute('aria-label',me?'Закончить и отправить':'Говорить')})}
 /* Opera и Яндекс Браузер дают кнопку распознавания, но не распознают (нет службы Google) — там сразу запись, сервер переводит её в текст (transcribeHabitat), человек проверяет */
-const SR_OFF=()=>/OPR\/|YaBrowser|Vivaldi/.test(navigator.userAgent||'')||LS.get('mh_sr')==='off';
+/* моя-база-26: прежняя отметка mh_sr=off ставилась и после разового сбоя сети и выключала команды навсегда — она больше не читается.
+   Теперь навсегда выключают только «служба запрещена» и «язык не поддерживается»; сбой сети выключает команды до перезагрузки страницы. */
+const SR_BROWSER_OFF=()=>/OPR\/|YaBrowser|Vivaldi/.test(navigator.userAgent||'');
+const SR_OFF=()=>SR_BROWSER_OFF()||LS.get('mh_sr2')==='off'||M.netFail>=2;
+const SR_WHY={'network':'нет связи со службой распознавания Google','audio-capture':'браузер не отдаёт микрофон распознаванию','not-allowed':'распознавание не разрешено','service-not-allowed':'служба распознавания запрещена в браузере','language-not-supported':'русский язык не поддерживается','no-speech':'не расслышал речь','aborted':'распознавание прервано'};
+function srWhy(e){return SR_WHY[e]||('ошибка «'+e+'»')}
 const SR_MSG={'not-allowed':'Микрофон не разрешён. Нажмите на значок замка слева от адреса сайта, разрешите «Микрофон» и нажмите «ГОВОРИТЬ» ещё раз. Или ответьте текстом.',
  'audio-capture':'Браузер не нашёл микрофон. Проверьте, что он подключён и выбран в настройках, или ответьте текстом.',
  'no-speech':'Ничего не расслышал. Нажмите «ГОВОРИТЬ» и говорите, или ответьте текстом.'};
@@ -593,11 +601,16 @@ function cmdOff(){const g=C.recog;C.recog=null;clearTimeout(C.timer);C.timer=0;i
  const h=$('t-cmd');if(h)h.textContent=''}
 /* после показа текста микрофон 20 секунд слушает только «Отправить текст»; правка текста, любая кнопка или 20 секунд — и он выключается */
 function cmdListen(){cmdOff();const t=K.talk;if(!SR||SR_OFF()||!t.check||K.mode!=='talk'||M.on)return;
- let g;try{g=new SR()}catch(e){return}g.lang='ru-RU';g.interimResults=true;g.continuous=true;C.recog=g;
- g.onresult=ev=>{if(C.recog!==g)return;let s='';for(let i=ev.resultIndex;i<ev.results.length;i++)s+=' '+ev.results[i][0].transcript;
-  if(!CMD_SEND.test(s))return;cmdOff();const a=$('t-text'),v=((a&&a.value)||t.draft||'').trim();if(v.length>1&&t.check&&!t.busy)sendTalk({text:v},v)};
- g.onerror=()=>{};g.onend=()=>{if(C.recog===g)cmdOff()};
- try{g.start()}catch(e){C.recog=null;return}
+ const until=Date.now()+CMD_MS;let restarts=0;
+ /* Chrome сам заканчивает распознавание после нескольких секунд тишины (человек читает текст) — тогда слушаем заново, пока не прошло 20 секунд */
+ const go=()=>{let g;try{g=new SR()}catch(e){return false}g.lang='ru-RU';g.interimResults=true;g.continuous=true;C.recog=g;
+  g.onresult=ev=>{if(C.recog!==g)return;let s='';for(let i=ev.resultIndex;i<ev.results.length;i++)s+=' '+ev.results[i][0].transcript;
+   if(!CMD_SEND.test(s))return;cmdOff();const a=$('t-text'),v=((a&&a.value)||t.draft||'').trim();if(v.length>1&&t.check&&!t.busy)sendTalk({text:v},v)};
+  g.onerror=ev=>{const e=ev&&ev.error||'error';if(e==='network')M.netFail++;if(e==='no-speech'||e==='aborted'||C.recog!==g)return;
+   const h=$('t-cmd');C.recog=null;clearTimeout(C.timer);if(h)h.textContent='Команда «Отправить текст» не слышна: '+srWhy(e)+'. Нажмите «Отправить».'};
+  g.onend=()=>{if(C.recog!==g)return;if(Date.now()<until&&t.check&&!t.busy&&!M.on&&K.mode==='talk'&&restarts<12){restarts++;if(go())return}cmdOff()};
+  try{g.start()}catch(e){C.recog=null;return false}return true};
+ if(!go()){const h=$('t-cmd');if(h)h.textContent='Команда «Отправить текст» не запустилась. Нажмите «Отправить».';return}
  C.timer=setTimeout(cmdOff,CMD_MS);
  const h=$('t-cmd');if(h)h.textContent='Микрофон 20 секунд ждёт команду «Отправить текст».'}
 /* Микрофон. Кнопкой «СТОП» управляет только запись звука (MediaRecorder): она останавливается всегда.
@@ -615,18 +628,24 @@ function micStart(target){
   rec.onstop=()=>micFinish(rec);
   rec.start();watchSilence(st);
   const sr=SR&&!SR_OFF()&&srAlong(target);
-  setPartial(target==='talk'?(sr?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Идёт запись… Говорите, затем нажмите «СТОП». Голосовые команды в этом браузере не работают.'):'Идёт запись… Говорите, затем нажмите «СТОП».')})
+  setPartial(target==='talk'?(sr?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Идёт запись… Говорите, затем нажмите «СТОП». '+srOffWhy()):'Идёт запись… Говорите, затем нажмите «СТОП».')})
  .catch(e=>{M.done=true;micUI(false);setPartial('');micMsg(e&&e.name==='NotFoundError'?SR_MSG['audio-capture']:SR_MSG['not-allowed'])})}
 /* распознавание рядом с записью: никогда не держит кнопку, только помогает */
-function srAlong(target){let g;try{g=new SR()}catch(e){return false}g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
- g.onresult=ev=>{if(M.recog!==g)return;M.got=true;let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
-  const all=(M.text+' '+part).trim();M.live=all;M.quiet=Date.now();
-  if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);M.live=M.text;setPartial(M.text);micStop();return}
-  setPartial(all)};
- g.onerror=ev=>{M.err=ev.error||'error';if(/network|service-not-allowed|language-not-supported/.test(M.err))LS.set('mh_sr','off')};
- g.onend=()=>{if(M.recog!==g)return;M.recog=null;if(!M.stopping&&!M.done)M.broke=true};
- try{g.start()}catch(e){M.recog=null;return false}
- return true}
+function srAlong(target){let restarts=0;
+ /* Chrome может сам закончить распознавание на паузе: пока идёт запись, запускаем его заново, текст не теряется */
+ const go=()=>{let g;try{g=new SR()}catch(e){return false}g.lang='ru-RU';g.interimResults=true;g.continuous=true;M.recog=g;
+  g.onresult=ev=>{if(M.recog!==g)return;M.got=true;let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)M.text=(M.text+' '+r[0].transcript).trim();else part+=r[0].transcript}
+   const all=(M.text+' '+part).trim();M.live=all;M.quiet=Date.now();
+   if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);M.live=M.text;setPartial(M.text);micStop();return}
+   setPartial(all)};
+  g.onerror=ev=>{M.err=ev.error||'error';if(/service-not-allowed|language-not-supported/.test(M.err))LS.set('mh_sr2','off');if(M.err==='network')M.netFail++;
+   if(target==='talk'&&M.on&&M.err!=='no-speech'&&M.err!=='aborted')setPartial('Идёт запись. Голосовые команды сейчас не слышат: '+srWhy(M.err)+'. Закончите кнопкой «СТОП».')};
+  g.onend=()=>{if(M.recog!==g)return;M.recog=null;if(M.stopping||M.done)return;
+   if(M.on&&restarts<20&&!/service-not-allowed|language-not-supported|not-allowed|audio-capture/.test(M.err)&&!(M.err==='network'&&M.netFail>=2)){restarts++;M.err='';if(go())return}
+   M.broke=true};
+  try{g.start()}catch(e){M.recog=null;return false}
+  return true};
+ return go()}
 /* тишина: громкость ниже порога 20 секунд подряд — стоп */
 function watchSilence(st){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC(),src=ac.createMediaStreamSource(st),an=ac.createAnalyser();
  an.fftSize=1024;src.connect(an);const buf=new Uint8Array(an.fftSize);M.ac=ac;M.quiet=Date.now();
@@ -659,6 +678,12 @@ function srOnly(target){M.mode='sr';let g;try{g=new SR()}catch(e){micMsg('Это
   const all=(M.text+' '+part).trim();if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);micStop();return}setPartial(all)};
  g.onerror=ev=>{M.err=ev.error||'error'};g.onend=()=>{if(M.recog===g)M.recog=null;micFinish(null)};
  try{g.start();micUI(true);setPartial('Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».')}catch(e){M.recog=null;micMsg('Этот браузер не умеет слушать голос. Ответьте текстом.')}}
+/* почему голосовые команды выключены — чтобы по подсказке было видно причину */
+function srOffWhy(){if(!SR)return 'Голосовые команды в этом браузере не работают: он не умеет распознавать речь.';
+ if(SR_BROWSER_OFF())return 'Голосовые команды в этом браузере не работают: в нём нет службы распознавания Google. Они работают в Chrome и Edge.';
+ if(LS.get('mh_sr2')==='off')return 'Голосовые команды выключены: браузер запретил службу распознавания.';
+ if(M.netFail>=2)return 'Голосовые команды выключены до перезагрузки страницы: нет связи со службой распознавания Google.';
+ return 'Голосовые команды не запустились.'}
 function micToggle(target){if(M.on){micStop();return}micStart(target)}
 function sendBlob(b){if(!b.size)return;if(b.size>9.5*1024*1024){micMsg('Запись слишком длинная, скажите короче или частями');return}
  const fr=new FileReader();fr.onload=()=>deliver({audio:String(fr.result).split(',')[1],mime:(b.type||'audio/webm').split(';')[0]},'');fr.readAsDataURL(b)}
@@ -689,7 +714,7 @@ async function sendTalk(payload,text){const t=K.talk;if(t.busy)return;if(t.blk)r
   if(!r.ok){if(r.error==='no_consent'){t.consent=false;t.msg=''}else t.msg=r.message||r.error||'Не получилось разобрать ответ';if(text){t.text=true;t.draft=text}renderTalk();return}
   const ids=mergeServer(r.sphere||[]),names=(r.sphere||[]).map(x=>x.n);
   t.log.unshift({you:text||r.transcript||'голосовой ответ',facts:r.facts||0,names,warn:r.warning||''});t.log=t.log.slice(0,6);
-  t.say=r.say||'';t.next=r.next||null;t.text=false;t.check=false;t.draft='';K.model=null;
+  t.say=r.say||'';t.next=r.next||null;t.text=false;t.check=false;t.draft='';K.model=null;K.autoAn=false;
   if(r.coverage)t.coverage=r.coverage;else api('getInterview',T()).then(g=>{if(g&&g.ok&&g.coverage){t.coverage=g.coverage;renderTalk()}}).catch(()=>{});
   if(ids.length){K.view='mine';K.inner=[];K.hl=ids}
   renderTalk();drawMap();speak(t.say,afterSay);
@@ -719,14 +744,14 @@ function pickItem(p){const b=K.talk.blk;if(!b)return;b.person=p;b.step=p?2:1;b.d
 function nextBlockStep(){const t=K.talk,b=t.blk;if(!b)return;const of=(b.steps||[]).length;
  if(b.step<of){b.step++;t.text=false;t.check=false;t.draft='';renderTalk();askBlock();return}
  const w=bWords(b);
- b.doneMsg=b.kind==='self'?'Блок «'+b.name+'» пройден. Ответы войдут в портрет и модель среды при следующем анализе на вкладке «Модель среды».'
+ b.doneMsg=b.kind==='self'?'Блок «'+b.name+'» пройден. Портрет обновится сам, когда вы откроете «Модель среды».'
   :(b.kind==='goal'?'Цель записана'+(b.person?': «'+b.person.n+'»':'')+'. Она в листе ЦЕЛИ и войдёт в анализ.':'Рассказ '+w[2]+(b.person?' «'+b.person.n+'»':'')+' записан.');
  b.step=0;t.text=false;t.check=false;renderTalk()}
 function nextItem(){const b=K.talk.blk;if(!b)return;b.person=null;b.doneMsg='';b.step=0;K.talk.text=false;K.talk.check=false;K.talk.draft='';loadBlocks().then(()=>renderTalk())}
 async function sendBlock(text){const t=K.talk,b=t.blk;if(!b||!b.step)return;t.busy=true;t.msg='';renderTalk();
  try{const r=await api('blockTurn',T(),{block:b.id,step:b.step,sid:b.person?b.person.sid:'',text});t.busy=false;
   if(!r.ok){if(r.error==='no_consent'){t.consent=false}else{t.msg=r.message||r.error||'Не получилось записать ответ';t.text=true;t.draft=text}renderTalk();return}
-  if(r.person)b.person=r.person;
+  if(r.person)b.person=r.person;K.autoAn=false;K.model=null;if(r.node)mergeServer([r.node]);
   const ids=mergeServer(r.sphere||[]),names=(r.sphere||[]).map(x=>x.n);
   t.log.unshift({you:text,facts:r.facts||0,names,warn:r.warning||''});t.log=t.log.slice(0,6);
   if(ids.length){K.view='mine';K.inner=[];K.hl=ids;drawMap();setTimeout(()=>{K.hl=null;drawMap()},2600)}
@@ -811,8 +836,11 @@ function nodeCard(x){const d=D(),mine=MINE();
  if(mine){if(x.s)bits.push('сила '+x.s);if(x.i)bits.push('важность '+x.i);if(x.q)bits.push(x.q+' чел.');if(x.o)bits.push(x.o);
   if(x.d)bits.push((sc.distance||{})[x.d]||'');if(x.fr)bits.push((sc.frequency||{})[x.fr]||'');if(x.sg)bits.push('знак '+x.sg);
   const v=x.via&&bySid(x.via);if(v)bits.push('через '+v.n)}
- return `<div class="box"><h2>${esc(x.n)}</h2><p class="mut">${esc(ET[x.e||'p'])}${x.r?' · '+esc(x.r):''}<br>${esc(CIR[x.c])}${x.c?' круг':''} · ${esc(d.facets[x.f]||'')}${x.l==='k'&&mine?' · ждёт подтверждения':''}${mine&&x.src?' · из: '+esc(x.src):''}${bits.length?'<br>'+esc(bits.filter(Boolean).join(' · ')):''}</p>
+ return `<div class="box"><h2>${esc(x.n)}</h2><p class="mut">${esc(ET[x.e||'p'])}${x.r?' · '+esc(x.r):''}<br>${esc(CIR[x.c])}${x.c?' круг':''} · ${esc(d.facets[x.f]||'')}${x.l==='k'&&mine?' · ждёт подтверждения':''}${mine&&x.src?' · из: '+esc(x.src):''}${bits.length?'<br>'+esc(bits.filter(Boolean).join(' · ')):''}</p>${mine?tieList(x.w):''}
  <div class="row">${mine?`${x.l==='k'?'<button class="btn a" id="n-ok">Верно</button>':''}<button class="btn q" id="n-edit">Править</button>`:''}${x.e&&x.e!=='p'&&K.view==='demo'?'<button class="btn q" id="n-in">Войти в сферу</button>':''}${x.e&&x.e!=='p'&&mine?'<span class="mut sm">Своя сфера этого узла откроется, когда он подключится к системе.</span>':''}<button class="btn q" id="n-close">Закрыть</button></div></div>`}
+/* слова человека о связи из спецблоков */
+const TIE=[['kn','Знакомы'],['wm','Где видитесь'],['gm','Чем ценен для вас'],['gv','Чем вы полезны']];
+function tieList(w){if(!w)return '';const li=TIE.filter(([k])=>w[k]).map(([k,l])=>`<li><b>${esc(l)}:</b> ${esc(w[k])}</li>`);return li.length?`<ul class="tie sm">${li.join('')}</ul>`:''}
 function editorBox(x){
  const n=x||{sid:'',n:'',r:'',e:'p',c:2,k:[],s:0,i:0,q:0,o:'',d:0,fr:0,sg:'',via:'',l:'a'};
  const sc=K.scales,avail=K.cats.filter(c=>c.on||(n.k||[]).includes(c.k));
@@ -948,7 +976,14 @@ async function runParse(payload,text){
 /* ---------- модель среды ---------- */
 async function loadModel(){K.model={loading:true};renderModel();
  try{const r=await api('getHabitat',T());K.model=r.ok?r:{error:r.error||'Модель не открылась'}}catch(e){K.model={error:e.message}}
- renderModel()}
+ renderModel();
+ /* моя-база-26: портрет строится сам, если с последнего анализа появились новые ответы (один раз за открытие) */
+ const m=K.model;if(m&&m.ok&&m.stale&&!K.autoAn&&!K.mbusy){K.autoAn=true;runAnalysis(true)}}
+async function runAnalysis(auto){K.mbusy=true;K.mauto=!!auto;K.mmsg='';renderModel();
+ try{const r=await api('analyzeHabitat',T());K.mbusy=false;
+  if(!r.ok){K.mmsg=(auto?'Портрет сам не обновился: ':'')+(r.message||r.error||'Анализ не получился');renderModel();return}
+  const e=r.enrich||{};K.mmsg=(auto?'Портрет обновлён по новым ответам.':'Анализ готов.')+(e.skipped?' Обогащение: '+e.skipped+'.':'');await loadModel()}
+ catch(err){K.mbusy=false;K.mmsg=err.message;renderModel()}}
 function reviewBtns(id,status){return status==='подтверждено'?'<span class="tag">подтверждено</span>':
  `<span class="row"><button class="btn q rv" data-id="${esc(id)}" data-a="confirm" aria-label="Верно">Верно</button><button class="btn q rv" data-id="${esc(id)}" data-a="reject" aria-label="Не так, убрать">Не так</button></span>`}
 function renderModel(){const el=$('model'),m=K.model;if(!el||K.mode!=='model')return;
@@ -961,28 +996,49 @@ function renderModel(){const el=$('model'),m=K.model;if(!el||K.mode!=='model')re
  el.innerHTML=`<div class="mgrid">
  <section class="panel"><h2>Заполненность</h2>${Object.values(cov.blocks||{}).map(b=>bar(b.name,b.pct,b.filled+' из '+b.total)).join('')}
   <p class="sm">Всего тем с ответами: ${esc(cov.filled)} из ${esc(cov.total)}.</p>
-  <div class="row"><button class="btn a" id="m-an" ${K.mbusy?'disabled':''}>${K.mbusy?'Анализирую, это до минуты…':an?'Обновить анализ':'Запустить анализ'}</button><button class="btn q" id="m-talk">Продолжить разговор</button></div>
+  <div class="row"><button class="btn a" id="m-an" ${K.mbusy?'disabled':''}>${K.mbusy?(K.mauto?'Строю портрет по новым ответам…':'Анализирую, это до минуты…'):an?'Обновить анализ':'Запустить анализ'}</button><button class="btn q" id="m-talk">Продолжить разговор</button></div>
   ${m.enrichOn?'<p class="mut sm">Обогащение включено: после анализа система поищет события, сообщества и площадки по вашим темам в открытых источниках. Имена из сферы в поиск не уходят.</p>':''}
   ${K.mmsg?`<p class="sm">${esc(K.mmsg)}</p>`:''}</section>
  <section class="panel"><h2>Портрет</h2>${an?`<p>${esc(an.portrait)}</p>${an.environment?`<h3>Среда</h3><p>${esc(an.environment)}</p>`:''}${an.gaps&&an.gaps.length?`<h3>Чего не хватает</h3><ul>${an.gaps.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:''}<p class="mut sm">Анализ ${esc(an.version)} от ${esc(an.date)}</p>`
-  :'<p class="mut">Анализа ещё нет. Расскажите о себе в разговоре и нажмите «Запустить анализ».</p>'}</section>
+  :`<p class="mut">${K.mbusy?'Строю портрет, это до минуты…':'Анализа ещё нет. Расскажите о себе в разговоре: портрет построится сам, когда ответов хватит.'}</p>`}</section>
  <section class="panel"><h2>Сфера в цифрах</h2><div class="st"><span>Всего связей</span><b>${esc(st.total||0)}</b></div><div class="st"><span>Подтверждено</span><b>${esc(st.confirmed||0)}</b></div><div class="st"><span>Людей</span><b>${esc(st.people||0)}</b></div>
   <h3>По кругам</h3>${kv(st.circles)}<h3>Свойства связей</h3>${kv(st.links)}</section>
  <section class="panel wide"><h2>Факты о вас</h2>${facts.length?facts.map(s=>`<h3>${esc(s.block)} · ${esc(s.name)}</h3><ul class="list">${s.facts.map(f=>`<li><span class="who"><span>${esc(f.text)}</span><span class="mut sm">${esc(f.time||'')}${f.status&&f.status!=='подтверждено'?' · '+esc(f.status):''}</span></span>${reviewBtns(f.id,f.status)}</li>`).join('')}</ul>`).join('')
   :'<p class="mut">Фактов пока нет: они появятся из ваших ответов в разговоре.</p>'}</section>
+${tiesPanel(m)}
  ${(m.hypotheses||[]).length?`<section class="panel wide"><h2>Гипотезы аналитика</h2><p class="mut sm">Это предположения, а не выводы. Отметьте, что верно.</p><ul class="list">${m.hypotheses.map(h=>`<li><span class="who"><span>${esc(h.text)}</span><span class="mut sm">${esc(h.kind)}${h.confidence?' · уверенность '+esc(Math.round(h.confidence*100))+'%':''}</span></span>${reviewBtns(h.id,h.status)}</li>`).join('')}</ul></section>`:''}
  ${(m.finds||[]).length?`<section class="panel wide"><h2>Находки в открытых источниках</h2><ul class="list">${m.finds.map(f=>{const u=safeUrl(f.url);return `<li><span class="who"><span>${esc(f.text)}</span><span class="mut sm">${esc(f.kind)}${f.topic?' · '+esc(f.topic):''}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">источник</a>`:''}</span></span>${reviewBtns(f.id,f.status)}</li>`}).join('')}</ul></section>`:''}
  </div>`;
  on('m-talk',()=>setMode('talk'));
- on('m-an',async()=>{K.mbusy=true;K.mmsg='';renderModel();
-  try{const r=await api('analyzeHabitat',T());K.mbusy=false;
-   if(!r.ok){K.mmsg=r.error||'Анализ не получился';renderModel();return}
-   const e=r.enrich||{};K.mmsg='Анализ готов.'+(e.skipped?' Обогащение: '+e.skipped+'.':'');await loadModel()}
-  catch(err){K.mbusy=false;K.mmsg=err.message;renderModel()}});
+ on('m-an',()=>runAnalysis(false));
  document.querySelectorAll('.rv').forEach(b=>b.onclick=async()=>{b.disabled=true;
   try{const r=await api('reviewHabitat',T(),b.dataset.id,{action:b.dataset.a});if(!r.ok){toast(r.error||'Не сохранилось');b.disabled=false;return}
    toast(b.dataset.a==='confirm'?'Отмечено как верное':'Убрано');await loadModel()}catch(e){toast(e.message);b.disabled=false}});
 }
+
+/* моя-база-26: что вас связывает с людьми и сообществами — слова из спецблоков */
+function tiesPanel(m){const all=[];((m.sphere&&m.sphere.circles)||[]).forEach(c=>(c.nodes||[]).forEach(x=>{if(x.w)all.push(x)}));
+ if(!all.length)return '';
+ return `<section class="panel wide"><h2>Что вас связывает</h2><p class="mut sm">Ваши ответы из спецблоков. О семье и друзьях эти слова не уходят в анализ ИИ, пока грани «Родитель» и «Друг» закрыты для ИИ.</p>
+ <ul class="list">${all.map(x=>`<li><span class="who"><span><b>${esc(x.n)}</b>${x.r?' · '+esc(x.r):''}</span>${tieList(x.w)}</span></li>`).join('')}</ul></section>`}
+
+/* ---------- моя база: своя таблица внутри сайта (моя-база-26) ---------- */
+async function loadBase(){K.base={loading:true,tab:(K.base&&K.base.tab)||''};renderBase();
+ try{const r=await api('getMyBook',T());K.base=r.ok?Object.assign(r,{tab:K.base.tab}):{error:r.message||r.error||'База не открылась'}}catch(e){K.base={error:e.message}}
+ renderBase()}
+function renderBase(){const el=$('base'),b=K.base;if(!el||K.mode!=='base')return;
+ if(!b||b.loading){el.innerHTML='<p class="mut">Открываю вашу базу…</p>';return}
+ if(b.error){el.innerHTML=`<p class="err">${esc(b.error==='unknown_fn'?'Сервер ещё не обновлён: «Моя база» заработает после установки пакета моя-база-26.':b.error)}</p><button class="btn q" id="b-re">Попробовать ещё раз</button>`;on('b-re',loadBase);return}
+ const sh=b.sheets||[],cur=sh.find(x=>x.id===b.tab)||sh.find(x=>x.total)||sh[0];if(!cur){el.innerHTML='<p class="mut">В базе пока пусто.</p>';return}
+ const cell=(c,v)=>c==='URL'?(safeUrl(v)?`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">ссылка</a>`:''):esc(v);
+ el.innerHTML=`<section class="panel"><h2>Моя база</h2>
+ <p class="mut sm">${b.personal?'Ваша личная таблица «'+esc(b.name)+'». Видите её только вы, здесь — только чтение.':'Ваши строки из общей таблицы «'+esc(b.name)+'». Видите их только вы, здесь — только чтение.'}</p>
+ <div class="row" role="tablist" aria-label="Листы базы" style="flex-wrap:wrap">${sh.map(x=>`<button class="chip bt" role="tab" data-t="${esc(x.id)}" aria-selected="${x===cur}" aria-pressed="${x===cur}">${esc(x.title)} · ${esc(x.total)}</button>`).join('')}</div>
+ ${cur.rows.length?`<div class="tscroll"><table class="tbl"><thead><tr>${cur.cols.map(c=>`<th>${esc(c.replace(/_/g,' '))}</th>`).join('')}</tr></thead>
+ <tbody>${cur.rows.map(r=>`<tr>${r.map((v,i)=>`<td>${cell(cur.cols[i],v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ ${cur.total>cur.rows.length?`<p class="mut sm">Показаны последние ${esc(cur.rows.length)} из ${esc(cur.total)}.</p>`:''}`:'<p class="mut">На этом листе пока пусто.</p>'}
+ <div class="row"><button class="btn q" id="b-re">Обновить</button></div></section>`;
+ document.querySelectorAll('.bt').forEach(x=>x.onclick=()=>{K.base.tab=x.dataset.t;renderBase()});on('b-re',loadBase)}
 
 /* ---------- отрисовка и запуск ---------- */
 function render(){
@@ -991,12 +1047,13 @@ function render(){
  if(K.screen!=='main'){stopSpin();loginView();return}
  const touring=K.tour<TOUR.length;if(touring)K.mode='sphere';
  $('modes').hidden=touring;
- ['talk','sphere','model'].forEach(m=>{const b=$('tab-'+m);b.setAttribute('aria-selected',String(K.mode===m));b.tabIndex=K.mode===m?0:-1});
+ ['talk','sphere','model','base'].forEach(m=>{const b=$('tab-'+m);b.setAttribute('aria-selected',String(K.mode===m));b.tabIndex=K.mode===m?0:-1});
  $('main').className='m-'+K.mode;
- $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=K.mode==='model';$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';
+ const flat=K.mode==='model'||K.mode==='base';
+ $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=flat;$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';$('c-base').hidden=K.mode!=='base';
  if(K.mode==='talk'&&K.view==='demo'&&!touring){K.view='mine';K.inner=[]}
- if(K.mode!=='model'){mapbar();drawMap()}else stopSpin();
- if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else renderModel()}
+ if(!flat){mapbar();drawMap()}else stopSpin();
+ if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else if(K.mode==='base')renderBase();else renderModel()}
 render();
 if(K.token&&CFG.api)loadSphere(false);
 </script>
