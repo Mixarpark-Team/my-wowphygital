@@ -342,8 +342,9 @@ function drawEgo(id){const d=D(),X=byId(id);if(!X){K.focus=null;return drawSpher
  const [mx,my]=pos[-1];FL+=`<circle cx="${mx}" cy="${my}" r="20" fill="var(--core)"/>`;
  o+=`<g class="me" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${mx}" cy="${my}" r="20" fill="transparent"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${esc(d.core)}</text></g>`;
  [...r1,...r2,...r3].forEach(i=>{const x=byId(i),[px,py]=pos[i];
-  o+=`<g class="nd" data-id="${i}" tabindex="0" role="button" aria-label="${esc(x.n)}: построить карту-круг" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,10*sizeK(x),fill(x,COLF[x.f%7]),i)}<text x="${px}" y="${py+(py<cy?-16:26)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
+  o+=`<g class="nd" data-id="${i}" tabindex="0" role="button" aria-label="${esc(x.n)}: построить карту-круг" style="cursor:${MINE()?'grab':'pointer'}"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,10*sizeK(x),fill(x,COLF[x.f%7]),i)}<text x="${px}" y="${py+(py<cy?-16:26)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
  if(!r1.length&&!r3.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">Других связей у этого узла пока нет</text>`;
+ MEGEO={kind:'ego',ego:id,cx,cy,rr,pos};
  svg.innerHTML=FL+o;bindNodes()}
 function ringLines(cx,cy,rr,lab){let o='';for(let i=1;i<5;i++){o+=`<circle cx="${cx}" cy="${cy}" r="${rr[i]}" fill="none" stroke="var(--ring)" stroke-opacity=".55" stroke-width="${i===4?1.6:1.1}"/>`;
  if(lab)o+=`<text x="${cx+6}" y="${(cy-rr[i]+15).toFixed(1)}" font-size="12" fill="var(--ring)">${CIR[i-1].toLowerCase()}</text>`}return o}
@@ -355,8 +356,9 @@ function drawFacet(fi){const d=D(),col=COL[fi%7],w=geo(),cx=w/2,cy=w/2,{R,rr,rp}
  ns.forEach(x=>{const [px,py]=pos[x.id];o+=seg(cx,cy,px,py,rr[0]+3,16,`${lnAttr(x,col,2)} opacity=".9"`)});
  FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="${col}"/>`;
  o+=`<g class="core" tabindex="0" role="button" aria-label="${esc(d.core)}: открыть свою карту-круг" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="transparent"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(d.core)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="11" fill="#fff">${esc(clip(d.facets[fi]||'',12))}</text></g>`;
- ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,11*sizeK(x),fill(x,COLF[fi%7]),x.id)}<text x="${px}" y="${py+(py<cy?-17:27)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
+ ns.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}" style="cursor:${MINE()?'grab':'pointer'}"><circle cx="${px}" cy="${py}" r="22" fill="transparent"/>${shp(x.e,px,py,11*sizeK(x),fill(x,COLF[fi%7]),x.id)}<text x="${px}" y="${py+(py<cy?-17:27)}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
  if(!ns.length)o+=`<text x="${cx}" y="${w-8}" text-anchor="middle" font-size="13" fill="var(--mut)">В этой категории пока никого нет</text>`;
+ MEGEO={kind:'facet',cx,cy,rr,pos};
  svg.innerHTML=FL+o;bindNodes()}
 /* моя карта-круг: секторы — категории, круги — ядро, ближний, дальний, периферия; в своём мире узлы можно перетаскивать между кругами */
 let MEGEO=null,MOVED=false;
@@ -372,7 +374,7 @@ function drawMe(){const d=D(),w=geo(),cx=w/2,cy=w/2,{R,rr,rp}=rings4(w),nf=d.fac
  FL+=`<circle cx="${cx}" cy="${cy}" r="${rr[0]}" fill="var(--core)"/>`;
  o+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${esc(d.core)}</text>`;
  d.nodes.forEach(x=>{const [px,py]=pos[x.id];o+=`<g class="nd" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.n)}, ${CK[x.c]}, ${esc(d.facets[x.f]||'')}" style="cursor:${MINE()?'grab':'pointer'}"><circle cx="${px}" cy="${py}" r="20" fill="transparent"/>${shp(x.e,px,py,9*sizeK(x),fill(x,COLF[x.f%7]),x.id)}<text x="${px}" y="${py-14}" text-anchor="middle" font-size="12" fill="var(--ink)">${esc(x.n)}${esc(cnt(x))}</text></g>`});
- MEGEO={cx,cy,rr};
+ MEGEO={kind:'me',cx,cy,rr,pos};
  svg.innerHTML=FL+o;bindNodes()}
 function drawMap(){if(K.screen!=='main')return;const f=K.focus;
  if(!f){drawSphere();spin()}else{stopSpin();if(f.t==='node')drawEgo(f.id);else if(f.t==='facet')drawFacet(f.i);else drawMe()}}
@@ -384,15 +386,23 @@ svg.addEventListener('pointerleave',()=>{HOLD=false;DRAG=null;if(!K.focus)spin()
 svg.addEventListener('focusin',()=>{HOLD=true});
 svg.addEventListener('focusout',()=>{HOLD=false;if(!K.focus)spin()});
 svg.addEventListener('pointerdown',e=>{const g=e.target&&e.target.closest?e.target.closest('.nd'):null;
- if(g&&K.focus&&K.focus.t==='me'&&MINE()){NDRAG={id:+g.getAttribute('data-id'),g,x0:e.clientX,y0:e.clientY};MOVED=false;if(svg.setPointerCapture&&e.pointerId!=null)try{svg.setPointerCapture(e.pointerId)}catch(err){}return}
+ if(g&&K.focus&&MINE()){NDRAG={id:+g.getAttribute('data-id'),g,x0:e.clientX,y0:e.clientY};MOVED=false;if(svg.setPointerCapture&&e.pointerId!=null)try{svg.setPointerCapture(e.pointerId)}catch(err){}return}
  if(!K.focus&&!(e.target&&e.target.closest&&e.target.closest('.nd,.core')))DRAG=[e.clientX,e.clientY]});
 svg.addEventListener('pointermove',e=>{
  if(NDRAG){const dx=e.clientX-NDRAG.x0,dy=e.clientY-NDRAG.y0;if(Math.hypot(dx,dy)>6)MOVED=true;if(MOVED&&NDRAG.g.setAttribute){NDRAG.g.setAttribute('transform',`translate(${dx} ${dy})`);NDRAG.g.setAttribute('class','nd drag')}return}
  if(!DRAG||K.focus)return;ROT.a+=(e.clientX-DRAG[0])*.01;ROT.b=Math.max(-1.3,Math.min(1.3,ROT.b+(e.clientY-DRAG[1])*.01));DRAG=[e.clientX,e.clientY];drawSphere()});
+/* отпустили узел: на другой узел — связь «знакомы через него»; на карте человека в «ближнее у …» — связь с ним, наружу — связь снята;
+   на своей карте и на карте категории — в другой круг */
 svg.addEventListener('pointerup',e=>{DRAG=null;if(!NDRAG)return;const nd=NDRAG;NDRAG=null;if(!MOVED)return;
  setTimeout(()=>{MOVED=false},0);
- const x=K.mine.nodes.find(n=>n.id===nd.id);if(!x||!MEGEO){drawMap();return}
- const [px,py]=svgPt(e),r=Math.hypot(px-MEGEO.cx,py-MEGEO.cy),c=circleAt(r,MEGEO.rr.slice(1));
+ const x=K.mine.nodes.find(n=>n.id===nd.id),G=MEGEO;if(!x||!G){drawMap();return}
+ const [px,py]=svgPt(e),r=Math.hypot(px-G.cx,py-G.cy);
+ const hit=Object.keys(G.pos||{}).map(Number).filter(i=>i>=0&&i!==x.id).map(i=>({i,d:Math.hypot(G.pos[i][0]-px,G.pos[i][1]-py)})).filter(h=>h.d<=24).sort((a,b)=>a.d-b.d)[0];
+ if(hit){const t=K.mine.nodes.find(n=>n.id===hit.i);if(t)return linkVia(x,t);drawMap();return}
+ if(G.kind==='ego'){const X=K.mine.nodes.find(n=>n.id===G.ego);if(!X){drawMap();return}
+  if(r<=G.rr[1]){if(x.viaId===X.id||X.viaId===x.id){drawMap();return}return linkVia(x,X)}
+  if(x.viaId===X.id)return linkVia(x,null);drawMap();return}
+ const c=circleAt(r,G.rr.slice(1));
  if(c===x.c){drawMap();return}
  moveCircle(x,c)});
 svg.addEventListener('keydown',e=>{if(K.focus||e.target!==svg)return;const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];if(!k)return;e.preventDefault();ROT.a+=k[0];ROT.b=Math.max(-1.3,Math.min(1.3,ROT.b+k[1]));drawSphere()});
@@ -448,6 +458,15 @@ async function moveCircle(x,c){const was=x.c;x.c=c;drawMap();renderPanel();
  try{const r=await api('setSphereLink',T(),x.sid,{c,pos:null});
   if(r.ok&&r.node){mergeServer([r.node]);toast(x.n+': '+CK[c]);K.model=null}else{x.c=was;toast(r.error||'Не сохранилось')}}
  catch(e){x.c=was;toast(e.message)}
+ drawMap();renderPanel()}
+
+/* связь «знакомы через …»: x.via = t (t = null — снять связь) */
+async function linkVia(x,t){const was=x.via||'';
+ if(t&&(t.viaId===x.id||t.id===x.id)){toast(t.n+' уже знаком с вами через '+x.n+': обратную связь не ставлю');drawMap();return}
+ x.via=t?t.sid:'';relink();drawMap();
+ try{const r=await api('setSphereLink',T(),x.sid,{via:t?t.sid:''});
+  if(r.ok&&r.node){mergeServer([r.node]);toast(t?x.n+': знакомы через '+t.n:x.n+': связь через посредника снята');K.model=null}else{x.via=was;relink();toast(r.error||'Не сохранилось')}}
+ catch(e){x.via=was;relink();toast(e.message)}
  drawMap();renderPanel()}
 
 /* ---------- обзор: пример мира эксперта ---------- */
@@ -550,7 +569,7 @@ function mapbar(){const d=D(),f=K.focus,mb=$('mapbar');
  const path=[K.view==='demo'?'Пример':'Мой мир'];K.inner.forEach((id,i)=>path.push(world(K.inner.slice(0,i+1),DEMO).core));
  const lab=!f?'Сфера: весь мир сразу':f.t==='me'?'Моя карта-круг':f.t==='facet'?'Карта-круг категории «'+(d.facets[f.i]||'')+'»':'Карта-круг: '+((byId(f.id)||{}).n||'');
  const sw=K.tour>=TOUR.length?`<div class="row" role="group" aria-label="Какую сферу показать"><button class="chip" id="v-mine" aria-pressed="${K.view==='mine'}">Мой мир</button><button class="chip" id="v-demo" aria-pressed="${K.view==='demo'}">Пример</button></div>`:'';
- const hint=f?(f.t==='me'&&MINE()?'Перетащите узел в другой круг мышью или пальцем.':''):'Выберите узел, центр или категорию, и для него построится карта-круг.';
+ const hint=f?(!MINE()?'':f.t==='me'||f.t==='facet'?'Перетащите узел в другой круг. Перетащите на другой узел — будет связь «знакомы через него».':'Перетащите узел в «ближнее у …» — будет связь с этим человеком, наружу — связь снимется. На другой узел — «знакомы через него».'):'Выберите узел, центр или категорию, и для него построится карта-круг.';
  mb.innerHTML=`${sw}${K.inner.length?`<span class="mut sm" style="flex:1 1 100%">${path.map(esc).join(' › ')}</span><button class="btn q" id="up">Назад: ${esc(path[path.length-2])}</button>`:''}
  <span class="mut sm" style="flex:1 1 100%">${esc(lab)}. ${esc(hint)}</span>
  <button class="btn ${f?'a':'q'}" id="tosphere" ${f?'':'aria-pressed="true"'}>Сфера</button>${MINE()?`<button class="btn ${f&&f.t==='me'?'':'q'}" id="tome">Моя карта-круг</button>`:''}
@@ -597,10 +616,13 @@ function cutStop(s){return String(s||'').replace(CMD_STOP,'').trim()}
 const SILENCE_MS=20000; /* решение владельца 20.12: запись останавливается сама только после 20 секунд тишины */
 const CMD_MS=20000;     /* сколько микрофон ждёт команду «Отправить текст» после показа текста */
 const C={recog:null,timer:0};
-function cmdOff(){const g=C.recog;C.recog=null;clearTimeout(C.timer);C.timer=0;if(g){try{g.abort?g.abort():g.stop()}catch(e){}}
+function cmdOff(){const g=C.recog;C.recog=null;clearTimeout(C.timer);C.timer=0;cloudOff();if(g){try{g.abort?g.abort():g.stop()}catch(e){}}
  const h=$('t-cmd');if(h)h.textContent=''}
 /* после показа текста микрофон 20 секунд слушает только «Отправить текст»; правка текста, любая кнопка или 20 секунд — и он выключается */
-function cmdListen(){cmdOff();const t=K.talk;if(!SR||SR_OFF()||!t.check||K.mode!=='talk'||M.on)return;
+function cmdListen(){cmdOff();const t=K.talk;if(!t.check||K.mode!=='talk'||M.on)return;
+ if(!SR||SR_OFF()||M.srDead){if(!CAN_REC)return;
+  cloudCmd(()=>{cmdOff();const a=$('t-text'),v=((a&&a.value)||t.draft||'').trim();if(v.length>1&&t.check&&!t.busy)sendTalk({text:v},v)});
+  C.timer=setTimeout(cmdOff,CMD_MS);const h=$('t-cmd');if(h)h.textContent='Микрофон 20 секунд ждёт команду «Отправить текст» (сработает через 2–4 секунды).';return}
  const until=Date.now()+CMD_MS;let restarts=0;
  /* Chrome сам заканчивает распознавание после нескольких секунд тишины (человек читает текст) — тогда слушаем заново, пока не прошло 20 секунд */
  const go=()=>{let g;try{g=new SR()}catch(e){return false}g.lang='ru-RU';g.interimResults=true;g.continuous=true;C.recog=g;
@@ -618,7 +640,7 @@ function cmdListen(){cmdOff();const t=K.talk;if(!SR||SR_OFF()||!t.check||K.mode!
    Если распознавание оборвалось или ничего не дало — звук уходит на сервер, он переводит его в текст. Тишина 20 секунд — запись останавливается сама. */
 function micStart(target){
  if(M.on)return;hush();cmdOff();
- Object.assign(M,{target,text:'',err:'',got:false,broke:false,done:false,stopping:false,chunks:[],rec:null,stream:null,recog:null,mode:'rec'});
+ Object.assign(M,{target,text:'',err:'',got:false,broke:false,done:false,stopping:false,chunks:[],rec:null,stream:null,recog:null,mode:'rec',spk:false,spoke:0,tail:null,heard:''});
  if(!CAN_REC){if(SR&&!SR_OFF())return srOnly(target);micMsg('Этот браузер не умеет записывать голос. Ответьте текстом.');return}
  micUI(true);setPartial('Включаю микрофон…');
  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
@@ -626,9 +648,9 @@ function micStart(target){
   M.stream=st;const rec=new MediaRecorder(st);M.rec=rec;
   rec.ondataavailable=e=>{if(e.data&&e.data.size)M.chunks.push(e.data)};
   rec.onstop=()=>micFinish(rec);
-  rec.start();watchSilence(st);
-  const sr=SR&&!SR_OFF()&&srAlong(target);
-  setPartial(target==='talk'?(sr?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Идёт запись… Говорите, затем нажмите «СТОП». '+srOffWhy()):'Идёт запись… Говорите, затем нажмите «СТОП».')})
+  rec.start();watchSilence(st);if(target==='talk')startTail(st);
+  const sr=SR&&!SR_OFF()&&!M.srDead&&srAlong(target);
+  setPartial(target==='talk'?(sr?'Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».':'Слушаю… Закончить: скажите «Запись стоп» (сработает через 2–4 секунды) или нажмите «СТОП».'):'Идёт запись… Говорите, затем нажмите «СТОП».')})
  .catch(e=>{M.done=true;micUI(false);setPartial('');micMsg(e&&e.name==='NotFoundError'?SR_MSG['audio-capture']:SR_MSG['not-allowed'])})}
 /* распознавание рядом с записью: никогда не держит кнопку, только помогает */
 function srAlong(target){let restarts=0;
@@ -650,15 +672,17 @@ function srAlong(target){let restarts=0;
 function watchSilence(st){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC(),src=ac.createMediaStreamSource(st),an=ac.createAnalyser();
  an.fftSize=1024;src.connect(an);const buf=new Uint8Array(an.fftSize);M.ac=ac;M.quiet=Date.now();
  const tick=()=>{if(M.done||!M.on||M.ac!==ac)return;an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v}
-  if(Math.sqrt(sum/buf.length)>0.02)M.quiet=Date.now();
-  if(Date.now()-M.quiet>=SILENCE_MS){micMsg('20 секунд тишины — запись остановлена.');micStop();return}
+  const now=Date.now();if(Math.sqrt(sum/buf.length)>0.02){M.quiet=now;if(!M.spk){M.spk=true;M.spkAt=now}}
+  else if(M.spk&&now-M.quiet>=PAUSE_MS){M.spk=false;M.spoke+=M.quiet-M.spkAt;onPause(M.quiet-M.spkAt)}
+  if(now-M.quiet>=SILENCE_MS){micMsg('20 секунд тишины — запись остановлена.');micStop();return}
   M.sil=setTimeout(tick,250)};tick()}catch(e){}}
 function micStop(){if(M.done||M.stopping)return;M.stopping=true;
  const g=M.recog;if(g){try{g.stop()}catch(e){}}
  if(M.mode==='sr'){setTimeout(()=>{if(!M.done)micFinish(null)},1500);return}
  if(M.rec&&M.rec.state!=='inactive'){try{M.rec.stop()}catch(e){micFinish(M.rec)}}else micFinish(M.rec)}
 /* конец записи: дождаться последних слов распознавания (до 1,5 с), затем текст или звук */
-function micFinish(rec){if(M.done)return;M.done=true;clearTimeout(M.sil);
+function micFinish(rec){if(M.done)return;M.done=true;clearTimeout(M.sil);dropTail();
+ if(SR&&!SR_OFF()&&!M.got&&M.spoke>=1500)M.srDead=true; /* браузер слышал речь, но распознавание не дало ни слова — до перезагрузки команды слушает сервер */
  if(M.stream){M.stream.getTracks().forEach(x=>x.stop());M.stream=null}if(M.ac){try{M.ac.close()}catch(e){}M.ac=null}
  micUI(false);setPartial('');
  const blob=M.chunks.length?new Blob(M.chunks,{type:(rec&&rec.mimeType)||'audio/webm'}):null;
@@ -678,6 +702,36 @@ function srOnly(target){M.mode='sr';let g;try{g=new SR()}catch(e){micMsg('Это
   const all=(M.text+' '+part).trim();if(target==='talk'&&CMD_STOP.test(all)){M.text=cutStop(all);micStop();return}setPartial(all)};
  g.onerror=ev=>{M.err=ev.error||'error'};g.onend=()=>{if(M.recog===g)M.recog=null;micFinish(null)};
  try{g.start();micUI(true);setPartial('Слушаю… Закончить: скажите «Запись стоп» или нажмите «СТОП».')}catch(e){M.recog=null;micMsg('Этот браузер не умеет слушать голос. Ответьте текстом.')}}
+/* голосовые команды через сервер (моя-база-26, 22.12): если распознавание браузера молчит (Chrome без ответа службы Google, Opera),
+   на каждой паузе в речи последний кусок записи уходит на сервер (transcribeHabitat, ничего не сохраняет), и в тексте ищется команда */
+const PAUSE_MS=800,MIN_UTT_MS=400,CLOUD={busy:0};
+function startTail(st){try{const r=new MediaRecorder(st),ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+ r.onstop=()=>{if(r._send&&ch.length)cloudHear(new Blob(ch,{type:r.mimeType||'audio/webm'}),r._send)};r.start();M.tail=r}catch(e){M.tail=null}}
+function dropTail(){const r=M.tail;M.tail=null;if(r&&r.state!=='inactive'){r._send=null;try{r.stop()}catch(e){}}}
+function onPause(ms){if(M.target!=='talk'||!M.on||M.stopping||M.done||M.got||ms<MIN_UTT_MS||!M.tail||!M.stream)return;
+ const r=M.tail;r._send='stop';startTail(M.stream);try{r.stop()}catch(e){}}
+function cloudHear(blob,kind){if(!blob.size||CLOUD.busy>=2)return;CLOUD.busy++;
+ const fr=new FileReader();fr.onload=async()=>{let txt='';
+  try{const r=await api('transcribeHabitat',T(),{audio:String(fr.result).split(',')[1],mime:(blob.type||'audio/webm').split(';')[0]});txt=r&&r.ok?String(r.text||''):''}catch(e){}
+  CLOUD.busy--;if(!txt)return;
+  if(kind==='stop'){if(!M.on||M.stopping||M.done)return;M.heard=(M.heard+' '+txt).trim();
+   if(CMD_STOP.test(txt)){setPartial('Услышал «Запись стоп».');micStop();return}setPartial('Слышу: '+clip(M.heard,160))}
+  else if(kind==='send'&&C.cloud&&CMD_SEND.test(txt))C.cloud.onSend()};
+ fr.readAsDataURL(blob)}
+/* приём «Отправить текст» через сервер: 20 секунд после показа текста, микрофон слушает паузы */
+function cloudCmd(onSend){const t=K.talk;
+ navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{if(!t.check||C.cloud||K.mode!=='talk'||M.on){st.getTracks().forEach(x=>x.stop());return}
+  const c={st,rec:null,ac:null,spk:false,quiet:Date.now(),at:0,onSend};C.cloud=c;
+  const tail=()=>{try{const r=new MediaRecorder(st),ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};r.onstop=()=>{if(r._send&&ch.length)cloudHear(new Blob(ch,{type:r.mimeType||'audio/webm'}),'send')};r.start();c.rec=r}catch(e){c.rec=null}};
+  tail();
+  try{const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),an=ac.createAnalyser(),buf=new Uint8Array(1024);an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);c.ac=ac;
+   const tick=()=>{if(C.cloud!==c)return;an.getByteTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v}const now=Date.now();
+    if(Math.sqrt(sum/buf.length)>0.02){c.quiet=now;if(!c.spk){c.spk=true;c.at=now}}
+    else if(c.spk&&now-c.quiet>=PAUSE_MS){c.spk=false;if(c.quiet-c.at>=MIN_UTT_MS&&c.rec){const r=c.rec;r._send=1;tail();try{r.stop()}catch(e){}}}
+    c.tm=setTimeout(tick,250)};tick()}catch(e){}
+ }).catch(()=>{const h=$('t-cmd');if(h)h.textContent='Команда «Отправить текст» не запустилась: микрофон недоступен. Нажмите «Отправить».'})}
+function cloudOff(){const c=C.cloud;C.cloud=null;if(!c)return;clearTimeout(c.tm);if(c.rec&&c.rec.state!=='inactive'){c.rec._send=null;try{c.rec.stop()}catch(e){}}
+ if(c.st)c.st.getTracks().forEach(x=>x.stop());if(c.ac){try{c.ac.close()}catch(e){}}}
 /* почему голосовые команды выключены — чтобы по подсказке было видно причину */
 function srOffWhy(){if(!SR)return 'Голосовые команды в этом браузере не работают: он не умеет распознавать речь.';
  if(SR_BROWSER_OFF())return 'Голосовые команды в этом браузере не работают: в нём нет службы распознавания Google. Они работают в Chrome и Edge.';
@@ -794,7 +848,7 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
  <p class="say">${esc(t.say)}</p>`}
  ${!bshow?'':can?`<button class="bigmic${mine?' on':''}" id="mic-talk" aria-pressed="${mine}" aria-label="${mine?'Закончить и отправить':'Говорить'}" ${t.busy||t.tr?'disabled':''}>${t.busy||t.tr?'…':mine?'СТОП':'ГОВОРИТЬ'}</button>`:'<p class="mut sm">Этот браузер не умеет слушать голос. Ответьте текстом.</p>'}
  <div class="live" id="partial-talk">${t.busy?'Разбираю ответ…':t.tr?'Перевожу голос в текст…':''}</div>
- ${bshow&&(t.text||!can)?`<div class="txt">${t.check?'<p class="sm" id="t-checkhint" style="margin:0 0 6px"><b>Проверьте, как записано.</b> Поправьте текст, если нужно, и нажмите «Отправить»'+(SR&&!SR_OFF()?' или скажите «Отправить текст»':'')+'. На разбор уйдёт только этот текст.</p>':''}${t.check?'<p class="mut sm" id="t-cmd" aria-live="polite" style="margin:0 0 6px"></p>':''}<label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
+ ${bshow&&(t.text||!can)?`<div class="txt">${t.check?'<p class="sm" id="t-checkhint" style="margin:0 0 6px"><b>Проверьте, как записано.</b> Поправьте текст, если нужно, и нажмите «Отправить»'+(CAN_REC||(SR&&!SR_OFF())?' или скажите «Отправить текст»':'')+'. На разбор уйдёт только этот текст.</p>':''}${t.check?'<p class="mut sm" id="t-cmd" aria-live="polite" style="margin:0 0 6px"></p>':''}<label class="sr" for="t-text">Ваш ответ</label><textarea id="t-text" placeholder="Расскажите своими словами">${esc(t.draft)}</textarea>
   ${t.msg?`<p class="err sm" role="alert">${esc(t.msg)}</p>`:''}<div class="row center"><button class="btn a" id="t-send" ${t.busy?'disabled':''}>Отправить</button>${can?(t.check?'<button class="btn q" id="t-redo">Записать заново</button>':'<button class="btn q" id="t-hide">Говорить голосом</button>'):''}</div></div>`:''}
  <div class="row center">
   <button class="chip" id="t-voice" aria-pressed="${K.voiceOn}">Голос системы: ${K.voiceOn?'вкл':'выкл'}</button>
