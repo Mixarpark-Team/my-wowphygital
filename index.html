@@ -520,13 +520,19 @@ function header(){const w=$('who');
  if(K.screen!=='main'){w.innerHTML='';return}
  const linked=K.me&&K.me.tgLinked;
  w.innerHTML=linked?`<button class="btn q" id="acct" aria-expanded="${K.acct}" aria-controls="acct-pop">Аккаунт</button>`
-  :`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span><button class="btn q" id="tglink">Привязать Telegram</button><button class="btn q" id="relog">Выйти</button>`;
+  :`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span><button class="btn q" id="tglink">Привязать Telegram</button>${bookBtn()}<button class="btn q" id="relog">Выйти</button>`;
  if(linked&&K.acct){const d=document.createElement('div');d.className='pop';d.id='acct-pop';
   d.innerHTML=`<b>${esc(K.name||'Без имени')}</b>${K.me.email?`<span class="sm mut">${esc(K.me.email)}</span>`:''}
   <span class="sm">Telegram: ${esc(K.me.telegram||'привязан')} ✓</span>
   <a class="btn q" href="${esc(CFG.api)}" target="_blank" rel="noopener">Загрузить материалы</a>
+  ${bookBtn()}
   <button class="btn q" id="relog">Выйти</button>`;w.appendChild(d)}
- on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false))}
+ on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false));on('mybook',openBook)}
+/* «Моя база»: личная таблица человека «Мой мир · …» (доступ на чтение открывается по нажатию) */
+function bookBtn(){const u=safeUrl(K.bookUrl||'');return u?`<a class="btn q" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Открыть мою таблицу</a>`:`<button class="btn q" id="mybook" ${K.bookBusy?'disabled':''}>${K.bookBusy?'Открываю…':'Моя база'}</button>`}
+async function openBook(){K.bookBusy=true;header();
+ try{const r=await api('openMyBook',T());K.bookBusy=false;if(r.ok&&r.url){K.bookUrl=r.url;toast('Доступ на чтение открыт: нажмите «Открыть мою таблицу»')}else toast(r.message||r.error||'Таблица не открылась');header()}
+ catch(e){K.bookBusy=false;toast(e.message);header()}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&K.acct){K.acct=false;header();const b=$('acct');if(b)b.focus()}});
 
 /* ---------- режимы: разговор, сфера, модель среды ---------- */
