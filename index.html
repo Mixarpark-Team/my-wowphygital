@@ -497,10 +497,10 @@ function loginView(){const L=$('login');
  <button class="btn a" id="lgo" ${K.lbusy?'disabled':''}>${K.lbusy?'Отправляю…':'Получить код'}</button>
  <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Код придёт на почту, а если Telegram привязан — ещё и в бот @'+CFG.bot+'. После входа сайт помнит вас 30 дней.')}</p>`;
  else if(K.lstep==='code')L.innerHTML=`<h2>Введите код</h2>
- <p class="mut">Код из 6 цифр отправлен для <b>${esc(K.login)}</b>. Он действует 10 минут.</p>
+ <p class="mut">Если <b>${esc(K.login)}</b> уже есть в кабинете, код из 6 цифр придёт на почту и в Telegram. Он действует 10 минут.</p>
  <label>Код<input type="text" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
  <div class="row"><button class="btn a" id="lok" ${K.lbusy?'disabled':''}>${K.lbusy?'Проверяю…':'Войти'}</button><button class="btn q" id="lback">Другой адрес</button></div>
- <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Нет письма? Проверьте папку «Спам».')}</p>`;
+ <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Нет письма? Проверьте папку «Спам». Впервые здесь? Тогда кода не будет: сначала вас добавляют в кабинет.')}</p>`;
  else L.innerHTML=`<h2>Как вас называть?</h2>
  <p class="mut">Ваши инициалы будут в центре сферы.</p>
  <label>Имя и фамилия<input type="text" id="lname" maxlength="40" autocomplete="name" placeholder="Например: Игорь Смирнов"></label>
