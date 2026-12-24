@@ -55,6 +55,8 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 .modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .modes [role=tab]{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 18px;font:600 15px Manrope,sans-serif;cursor:pointer}
 .modes [role=tab]{position:relative;isolation:isolate}
+/* телефон: семь вкладок в два ряда, высота нажатия прежняя */
+@media(max-width:480px){.modes{gap:6px}.modes [role=tab]{padding:0 11px;font-size:14px}}
 /* выбранная вкладка: светлая, приглушённая заливка со сдвигом внизу, линия и текст поверх (design/wowphygital, раздел 9) */
 .modes [role=tab][aria-selected=true]{background:transparent;color:var(--ink);border-color:transparent}
 .modes [role=tab][aria-selected=true]::before{content:"";position:absolute;inset:-1px;border-radius:inherit;background:var(--fill);transform:translate(3px,3px);z-index:-1}
