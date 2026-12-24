@@ -155,7 +155,7 @@ details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8p
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
   <div id="c-model" role="tabpanel" aria-labelledby="tab-model"><div id="model"></div></div>
-  <div id="c-base" role="tabpanel" aria-labelledby="tab-base"><div id="base"></div></div>
+  <div id="c-base" role="tabpanel" aria-labelledby="tab-base"><div id="mats" style="display:grid;gap:18px;margin-bottom:18px"></div><div id="base"></div></div>
  </main>
 </div></section>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -247,6 +247,12 @@ let K={screen:'login',lstep:'id',login:'',lmsg:'',lbusy:false,name:'',me:null,vi
 const D=()=>K.view==='demo'?world(K.inner,DEMO):K.mine;
 const byId=id=>D().nodes.find(n=>n.id===id);
 const MINE=()=>K.view==='mine'&&!K.inner.length;
+
+/* единый-30: приглашение (#invite=код) и вход в expert (?go=expert) из адреса страницы; код приглашения помним до входа */
+(()=>{const l=typeof location==='undefined'?{search:'',hash:''}:location,m=String(l.hash||'').match(/^#invite=([0-9a-f]{24})$/);
+ if(m)LS.set('mm_invite',m[1]);K.invite=LS.get('mm_invite')||'';K.go=/[?&]go=expert\b/.test(l.search||'')?'expert':'';
+ if((m||K.go)&&typeof history!=='undefined')try{history.replaceState(null,'',l.pathname)}catch(e){}})();
+Object.assign(K,{inv:{sent:{},incoming:[]},invLink:null,lev:null,adm:null});
 
 /* ---------- связь с кабинетом (Apps Script). Простой POST text/plain — без предварительного CORS-запроса ---------- */
 async function api(fn,...args){
@@ -492,6 +498,8 @@ function loginView(){const L=$('login');
  <p class="mut">Вход сохранён, сервер ответил ошибкой: ${esc(K.loadErr)}</p>
  <div class="row"><button class="btn a" id="lretry" ${K.lbusy?'disabled':''}>${K.lbusy?'Открываю…':'Попробовать ещё раз'}</button><button class="btn q" id="lrelog">Войти заново</button></div>`;
  else if(K.lstep==='id')L.innerHTML=`<h2>Вход в личный кабинет</h2>
+ ${K.invite?`<p class="quest"><b>${esc(K.inviteFrom||'Вас')}${K.inviteFrom?' приглашает вас':' приглашают'} в «Мой мир»</b><span class="sm">Укажите свою почту: если кабинета ещё нет, он создастся.</span></p>`:''}
+ ${K.go==='expert'?'<p class="quest"><span>После входа откроется кабинет эксперта.</span></p>':''}
  <p class="mut">Здесь вы строите свой мир: людей, компании, места и сообщества вокруг себя.</p>
  <label>Почта или ник в Telegram<input type="text" id="lid" autocomplete="username" inputmode="email" maxlength="80" placeholder="name@mail.ru или @ivan_petrov" value="${esc(K.login)}"></label>
  <button class="btn a" id="lgo" ${K.lbusy?'disabled':''}>${K.lbusy?'Отправляю…':'Получить код'}</button>
@@ -500,7 +508,7 @@ function loginView(){const L=$('login');
  <p class="mut">Если <b>${esc(K.login)}</b> уже есть в кабинете, код из 6 цифр придёт на почту и в Telegram. Он действует 10 минут.</p>
  <label>Код<input type="text" id="lcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
  <div class="row"><button class="btn a" id="lok" ${K.lbusy?'disabled':''}>${K.lbusy?'Проверяю…':'Войти'}</button><button class="btn q" id="lback">Другой адрес</button></div>
- <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Нет письма? Проверьте папку «Спам». Впервые здесь? Тогда кода не будет: сначала вас добавляют в кабинет.')}</p>`;
+ <p class="sm ${K.lmsg?'err':'mut'}">${esc(K.lmsg||'Нет письма? Проверьте папку «Спам». Впервые здесь? '+(K.invite?'Кабинет создан по приглашению, код уже в пути.':'Тогда кода не будет: сначала вас добавляют в кабинет.'))}</p>`;
  else L.innerHTML=`<h2>Как вас называть?</h2>
  <p class="mut">Ваши инициалы будут в центре сферы.</p>
  <label>Имя и фамилия<input type="text" id="lname" maxlength="40" autocomplete="name" placeholder="Например: Игорь Смирнов"></label>
@@ -515,7 +523,7 @@ function loginView(){const L=$('login');
 }
 async function sendCode(){const v=$('lid').value.trim();K.login=v;if(!v){$('lid').focus();return}
  K.lbusy=true;K.lmsg='';loginView();
- try{const r=await api('sendOTP',v);K.lbusy=false;if(r.ok){K.lstep='code';K.lmsg=''}else K.lmsg=r.error||'Не получилось'}catch(e){K.lbusy=false;K.lmsg=e.message}
+ try{const r=await (K.invite?api('sendOTP',v,K.invite):api('sendOTP',v));K.lbusy=false;if(r.ok){K.lstep='code';K.lmsg=''}else K.lmsg=r.error||'Не получилось'}catch(e){K.lbusy=false;K.lmsg=e.message}
  loginView()}
 async function checkCode(){const c=$('lcode').value.replace(/\D/g,'');if(c.length!==6){K.lmsg='Код — 6 цифр';loginView();return}
  K.lbusy=true;K.lmsg='';loginView();
@@ -534,23 +542,64 @@ async function loadSphere(fresh){
  openMain()}
 function openMain(){const first=K.screen!=='main';K.screen='main';K.lstep='id';K.mine.core=(K.me&&K.me.initials)||'Я';
  if(first){if(K.toured){K.tour=TOUR.length;K.view='mine';K.mode='talk'}else{K.tour=0;K.view='demo';K.mode='sphere';TOUR[0].run()}}
- render();if(!K.talk.loaded)loadTalk()}
+ render();if(!K.talk.loaded)loadTalk();if(first)afterEnter()}
 function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});micStop();hush();LS.del('mm_token');K.token='';K.screen='login';K.lstep='id';K.acct=false;
- K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
+ K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.lev=null;K.adm=null;K.mats=null;K.invLink=null;K.inv={sent:{},incoming:[]};K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
 async function linkTg(){try{const r=await api('linkTelegram',T());if(r.ok){window.open(r.url,'_blank','noopener');toast('В Telegram нажмите «Запустить» — бот привяжет чат. Ссылка действует 10 минут.')}else toast(r.error||'Не получилось')}catch(e){toast(e.message)}}
+/* ---------- единый-30: вход в expert, приглашения, уровни граней ---------- */
+async function afterEnter(){
+ if(K.go==='expert'){K.go='';await openExpert();return}
+ if(K.invite){const c=K.invite;K.invite='';LS.del('mm_invite');
+  try{const r=await api('acceptInvite',T(),c);if(!r.ok)toast(r.error||'Приглашение не принято')}catch(e){toast(e.message)}}
+ await loadInvites();
+ if(K.inv.incoming.length&&K.tour>=TOUR.length){K.view='mine';setMode('sphere')}}
+async function openExpert(){K.acct=false;header();toast('Открываю кабинет эксперта…');
+ try{const r=await api('openExpert',T());if(r.ok&&/^https:\/\/expert\.wowphygital\.ru\//.test(r.url)){window.location.href=r.url;return}
+  toast(r.error==='unknown_fn'?'Вход в кабинет эксперта ещё не включён.':r.message||r.error||'Не получилось')}catch(e){toast(e.message)}}
+async function loadInvites(){try{const r=await api('getInvites',T());if(r.ok){K.inv={sent:r.sent||{},incoming:r.incoming||[]};renderPanel()}}catch(e){/* сервер ещё без приглашений */}}
+function invitesBox(){const a=K.inv.incoming;if(!a.length||K.view!=='mine')return '';
+ return `<div class="box"><h3>Вы знакомы?</h3><p class="mut sm">Пока это гипотеза. После «Да, знакомы» человек появится в вашей сфере. Ваш ответ он увидит, ваши записи — нет.</p>
+ <ul class="list">${a.map(x=>`<li><span class="who"><b>${esc(x.from)}</b><span class="mut sm">${esc(x.status)}</span></span><span class="row"><button class="btn a iv" data-a="confirm" data-id="${esc(x.id)}">Да, знакомы</button><button class="btn q iv" data-a="reject" data-id="${esc(x.id)}">Нет</button></span></li>`).join('')}</ul></div>`}
+async function answerInv(b){b.disabled=true;try{const r=await api('answerInvite',T(),b.dataset.id,b.dataset.a);
+  if(!r.ok){toast(r.error||'Не сохранилось');b.disabled=false;return}toast(r.status==='подтверждено'?'Знакомство подтверждено':'Отклонено');await loadSphere(false);await loadInvites()}catch(e){toast(e.message);b.disabled=false}}
+function inviteBox(x){if(!MINE()||!x.sid||(x.e||'p')!=='p')return '';
+ const st=K.inv.sent[x.sid],L=K.invLink&&K.invLink.sid===x.sid?K.invLink:null;
+ if(st==='подтверждено')return '<p class="sm">✓ Человек в системе и подтвердил знакомство.</p>';
+ if(st==='принято')return '<p class="sm">Пришёл по приглашению, ещё не ответил, знакомы ли вы.</p>';
+ if(L)return `<div class="quest"><b>Отправьте любую из ссылок</b><label>На сайт<input type="text" id="iv-u" readonly value="${esc(L.url)}"></label><label>В Telegram-бот<input type="text" id="iv-b" readonly value="${esc(L.bot)}"></label>
+  <div class="row"><button class="btn a" id="iv-cu">Скопировать для сайта</button><button class="btn q" id="iv-cb">Скопировать для Telegram</button></div><span class="mut sm">Действуют ${esc(L.days)} дней. Что вы записали о человеке, он не увидит.</span></div>`;
+ return `<div class="row"><button class="btn q" id="n-inv">Пригласить в систему</button>${st?`<span class="mut sm">Прошлая ссылка: ${esc(st)}</span>`:''}</div>`}
+async function makeInvite(x){try{const r=await api('createInvite',T(),x.sid);if(!r.ok){toast(r.error==='unknown_fn'?'Приглашения заработают после обновления сервера.':r.error||'Не получилось');return}
+  K.invLink={sid:x.sid,url:r.url,bot:r.bot,days:r.days};K.inv.sent[x.sid]='создано';renderPanel()}catch(e){toast(e.message)}}
+async function copyFrom(id){const e=$(id);try{await navigator.clipboard.writeText(e.value);toast('Скопировано')}catch(x){e.focus();if(e.select)e.select();toast('Нажмите «Копировать» в меню')}}
+/* уровни граней: самооценка 1–5, оценка администратора 1–10 */
+async function loadLevels(){try{const r=await api('getLevels',T());if(r.ok){K.lev=r;renderModel()}}catch(e){/* сервер ещё без уровней */}}
+const lvBtns=(cls,id,max,cur)=>`<span class="segs" role="group">${Array.from({length:max},(_,i)=>i+1).map(n=>`<button class="chip ${cls}" data-id="${esc(id)}" data-n="${n===cur?0:n}" aria-pressed="${n===cur}">${n}</button>`).join('')}</span>`;
+function levelsPanel(){const v=K.lev;if(!v)return '';const a=K.adm;
+ return `<section class="panel wide"><h2>Мои грани: уровень и доступ</h2><p class="mut sm">Поставьте себе от 1 (начинаю) до 5 (мастер). Повторное нажатие убирает оценку.</p>
+ <ul class="list">${v.faces.map(f=>`<li><span class="who"><b>${esc(f.name)}</b><span class="mut sm">Видит: ${esc(f.visibility)} · ИИ: ${f.ai?'читает':'не читает'}${f.admin?' · оценка администратора '+esc(f.admin)+' из 10':''}</span></span>${lvBtns('lv',f.id,5,f.self)}</li>`).join('')}</ul></section>
+ ${v.isAdmin?`<section class="panel wide"><h2>Администратор: оценка человека</h2><p class="mut sm">По желанию, от 1 до 10. Грани, закрытые для ИИ, не показываются.</p>
+ <div class="row"><label>Почта или ключ ENT-P-…<input type="text" id="ad-w" value="${esc(a?a.who:'')}"></label><button class="btn q" id="ad-go">Показать</button></div>
+ ${a&&a.err?`<p class="err">${esc(a.err)}</p>`:''}${a&&a.faces?`<h3>${esc(a.name||a.key)}</h3><ul class="list">${a.faces.map(f=>`<li><span class="who"><b>${esc(f.name)}</b><span class="mut sm">самооценка: ${f.self?esc(f.self)+' из 5':'нет'}</span></span>${lvBtns('al',f.id,10,f.admin)}</li>`).join('')}</ul>`:''}</section>`:''}`}
+async function admShow(who){K.adm={who};try{const r=await api('adminGetLevels',T(),who);K.adm=r.ok?Object.assign(r,{who}):{who,err:r.error||'Не получилось'}}catch(e){K.adm={who,err:e.message}}renderModel()}
+function bindLevels(){const act=(cls,f)=>document.querySelectorAll('.'+cls).forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await f(b);if(!r.ok){toast(r.error||'Не сохранилось');b.disabled=false}}catch(e){toast(e.message);b.disabled=false}});
+ act('lv',async b=>{const r=await api('rateFace',T(),b.dataset.id,Number(b.dataset.n));if(r.ok)await loadLevels();return r});
+ act('al',async b=>{const r=await api('adminRateFace',T(),K.adm.who,b.dataset.id,Number(b.dataset.n));if(r.ok)await admShow(K.adm.who);return r});
+ on('ad-go',()=>{const w=$('ad-w').value.trim();if(w)admShow(w)})}
 /* шапка: «Привязать Telegram» → после привязки «Аккаунт» (имя, почта, Telegram) */
 function header(){const w=$('who');
  if(K.screen!=='main'){w.innerHTML='';return}
  const linked=K.me&&K.me.tgLinked;
  w.innerHTML=linked?`<button class="btn q" id="acct" aria-expanded="${K.acct}" aria-controls="acct-pop">Аккаунт</button>`
-  :`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span><button class="btn q" id="tglink">Привязать Telegram</button>${bookBtn()}<button class="btn q" id="relog">Выйти</button>`;
+  :`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span><button class="btn q" id="tglink">Привязать Telegram</button><button class="btn q" id="to-mats">Загрузить материалы</button>${bookBtn()}<button class="btn q" id="to-expert">Кабинет эксперта</button><button class="btn q" id="relog">Выйти</button>`;
  if(linked&&K.acct){const d=document.createElement('div');d.className='pop';d.id='acct-pop';
   d.innerHTML=`<b>${esc(K.name||'Без имени')}</b>${K.me.email?`<span class="sm mut">${esc(K.me.email)}</span>`:''}
   <span class="sm">Telegram: ${esc(K.me.telegram||'привязан')} ✓</span>
-  <a class="btn q" href="${esc(CFG.api)}" target="_blank" rel="noopener">Загрузить материалы</a>
+  <button class="btn q" id="to-mats">Загрузить материалы</button>
   ${bookBtn()}
+  <button class="btn q" id="to-expert">Кабинет эксперта</button>
   <button class="btn q" id="relog">Выйти</button>`;w.appendChild(d)}
- on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false));on('mybook',openBook)}
+ on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false));on('mybook',openBook);on('to-mats',openMats);on('to-expert',openExpert)}
 /* «Моя база»: личная таблица человека «Мой мир · …» */
 /* моя-база-26: таблица открывается внутри сайта (вкладка «Моя база»), без Google Таблиц и без открытия доступа */
 function bookBtn(){return `<button class="btn q" id="mybook">Моя база</button>`}
@@ -558,7 +607,7 @@ function openBook(){K.acct=false;setMode('base')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&K.acct){K.acct=false;header();const b=$('acct');if(b)b.focus()}});
 
 /* ---------- режимы: разговор, сфера, модель среды ---------- */
-function setMode(m){if(K.mode===m){if(m==='base')loadBase();return}if(M.on)micStop();cmdOff();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel();if(m==='base')loadBase()}
+function setMode(m){if(K.mode===m){if(m==='base')loadBase();return}if(M.on)micStop();cmdOff();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel();if(m==='base'){loadBase();loadMats()}}
 ['talk','sphere','model','base'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
 $('modes').addEventListener('keydown',e=>{const order=['talk','sphere','model','base'],i=order.indexOf(K.mode);
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=order[(i+(e.key==='ArrowRight'?1:order.length-1))%order.length];setMode(n);$('tab-'+n).focus()}});
@@ -838,7 +887,7 @@ function renderTalk(){const el=$('stage');if(!el||K.mode!=='talk')return;const t
   <label class="row" style="font-weight:600"><input type="checkbox" id="t-cchk" style="width:auto"> Согласен(на)</label>
   <div class="row"><button class="btn a big" id="t-consent" ${t.cbusy?'disabled':''}>${t.cbusy?'Сохраняю…':'Дать согласие и продолжить'}</button></div>
   ${t.msg?`<p class="err sm">${esc(t.msg)}</p>`:''}
-  <span class="mut sm">Отозвать согласие можно в кабинете: «Аккаунт» → «Загрузить материалы» → «Источники».</span></div>`;
+  <span class="mut sm">Отозвать согласие можно в кабинете: «Моя база» → «Источники».</span></div>`;
   on('t-consent',giveConsent);return}
  const n=t.next,c=t.coverage||{pct:0},mine=M.on&&M.target==='talk',can=!!(SR||CAN_REC);
  const bq=t.blk?blockQ():null,bshow=!t.blk||!!bq;
@@ -890,7 +939,7 @@ function nodeCard(x){const d=D(),mine=MINE();
  if(mine){if(x.s)bits.push('сила '+x.s);if(x.i)bits.push('важность '+x.i);if(x.q)bits.push(x.q+' чел.');if(x.o)bits.push(x.o);
   if(x.d)bits.push((sc.distance||{})[x.d]||'');if(x.fr)bits.push((sc.frequency||{})[x.fr]||'');if(x.sg)bits.push('знак '+x.sg);
   const v=x.via&&bySid(x.via);if(v)bits.push('через '+v.n)}
- return `<div class="box"><h2>${esc(x.n)}</h2><p class="mut">${esc(ET[x.e||'p'])}${x.r?' · '+esc(x.r):''}<br>${esc(CIR[x.c])}${x.c?' круг':''} · ${esc(d.facets[x.f]||'')}${x.l==='k'&&mine?' · ждёт подтверждения':''}${mine&&x.src?' · из: '+esc(x.src):''}${bits.length?'<br>'+esc(bits.filter(Boolean).join(' · ')):''}</p>${mine?tieList(x.w):''}
+ return `<div class="box"><h2>${esc(x.n)}</h2><p class="mut">${esc(ET[x.e||'p'])}${x.r?' · '+esc(x.r):''}<br>${esc(CIR[x.c])}${x.c?' круг':''} · ${esc(d.facets[x.f]||'')}${x.l==='k'&&mine?' · ждёт подтверждения':''}${mine&&x.src?' · из: '+esc(x.src):''}${bits.length?'<br>'+esc(bits.filter(Boolean).join(' · ')):''}</p>${mine?tieList(x.w)+inviteBox(x):''}
  <div class="row">${mine?`${x.l==='k'?'<button class="btn a" id="n-ok">Верно</button>':''}<button class="btn q" id="n-edit">Править</button>`:''}${x.e&&x.e!=='p'&&K.view==='demo'?'<button class="btn q" id="n-in">Войти в сферу</button>':''}${x.e&&x.e!=='p'&&mine?'<span class="mut sm">Своя сфера этого узла откроется, когда он подключится к системе.</span>':''}<button class="btn q" id="n-close">Закрыть</button></div></div>`}
 /* слова человека о связи из спецблоков */
 const TIE=[['kn','Знакомы'],['wm','Где видитесь'],['gm','Чем ценен для вас'],['gv','Чем вы полезны']];
@@ -954,13 +1003,13 @@ function renderPanel(){const pn=$('panel');if(K.screen!=='main'||K.mode!=='spher
  if(K.tour<TOUR.length){pn.innerHTML=tourPanel();bindTour();return}
  const x=K.sel!=null?byId(K.sel):null;
  if(K.view==='demo'){pn.innerHTML=(x?nodeCard(x):'')+`<div class="box"><h3>Это пример</h3><p class="mut">Пример мира эксперта, чтобы было с чем сравнить. Свой мир открывается кнопкой «Мой мир» над сферой.</p><div class="row"><button class="btn q" id="re-tour">Пройти пример ещё раз</button></div></div>`;bindPanel();return}
- pn.innerHTML=(K.edit==='new'?editorBox(null):x?nodeCard(x):'')+inputBox()+pendingBox()+viewBox()+catsBox()+talkBox();
+ pn.innerHTML=invitesBox()+(K.edit==='new'?editorBox(null):x?nodeCard(x):'')+inputBox()+pendingBox()+viewBox()+catsBox()+talkBox();
  bindPanel()}
 function bindTour(){
  const go=i=>{K.tour=i;K.view='demo';K.sel=null;TOUR[i].run();render()};
  const b=$('t-back'),n=$('t-next'),s=$('t-skip2'),g=$('t-go');
  if(b)b.onclick=()=>go(K.tour-1);if(n)n.onclick=()=>go(K.tour+1);
- const fin=()=>{K.tour=TOUR.length;K.toured=true;K.view='mine';K.inner=[];K.focus=null;K.hl=null;K.sel=null;K.mode='talk';saveProfile();render()};
+ const fin=()=>{K.tour=TOUR.length;K.toured=true;K.view='mine';K.inner=[];K.focus=null;K.hl=null;K.sel=null;K.mode=K.inv.incoming.length?'sphere':'talk';saveProfile();render()};
  if(s)s.onclick=fin;if(g)g.onclick=fin}
 function bindPanel(){
  on('re-tour',()=>{K.tour=0;K.view='demo';K.sel=null;TOUR[0].run();render()});
@@ -970,6 +1019,8 @@ function bindPanel(){
  on('n-in',()=>{const x=byId(K.sel);if(!x)return;K.inner=[...K.inner,x.id];K.focus=null;K.sel=null;render()});
  on('n-ok',()=>{const x=byId(K.sel);if(!x)return;x.l='a';confirmNodes([x]);render()});
  on('n-edit',()=>{K.edit=K.sel;renderPanel();const e=$('e-n');if(e)e.focus()});
+ on('n-inv',()=>{const x=byId(K.sel);if(x)makeInvite(x)});on('iv-cu',()=>copyFrom('iv-u'));on('iv-cb',()=>copyFrom('iv-b'));
+ document.querySelectorAll('.iv').forEach(b=>b.onclick=()=>answerInv(b));
  on('add-new',()=>{K.edit='new';K.sel=null;renderPanel();const e=$('e-n');if(e)e.focus()});
  on('e-cancel',()=>{K.edit=null;renderPanel()});
  ['s','i'].forEach(k=>{const r=$('e-'+k);if(r)r.oninput=()=>{$('o-'+k).textContent=+r.value?r.value:'не указана'}});
@@ -1028,7 +1079,7 @@ async function runParse(payload,text){
  setTimeout(()=>{K.hl=null;drawMap()},2600)}
 
 /* ---------- модель среды ---------- */
-async function loadModel(){K.model={loading:true};renderModel();
+async function loadModel(){K.model={loading:true};renderModel();if(!K.lev)loadLevels();
  try{const r=await api('getHabitat',T());K.model=r.ok?r:{error:r.error||'Модель не открылась'}}catch(e){K.model={error:e.message}}
  renderModel();
  /* моя-база-26: портрет строится сам, если с последнего анализа появились новые ответы (один раз за открытие) */
@@ -1059,11 +1110,12 @@ function renderModel(){const el=$('model'),m=K.model;if(!el||K.mode!=='model')re
   <h3>По кругам</h3>${kv(st.circles)}<h3>Свойства связей</h3>${kv(st.links)}</section>
  <section class="panel wide"><h2>Факты о вас</h2>${facts.length?facts.map(s=>`<h3>${esc(s.block)} · ${esc(s.name)}</h3><ul class="list">${s.facts.map(f=>`<li><span class="who"><span>${esc(f.text)}</span><span class="mut sm">${esc(f.time||'')}${f.status&&f.status!=='подтверждено'?' · '+esc(f.status):''}</span></span>${reviewBtns(f.id,f.status)}</li>`).join('')}</ul>`).join('')
   :'<p class="mut">Фактов пока нет: они появятся из ваших ответов в разговоре.</p>'}</section>
+${levelsPanel()}
 ${tiesPanel(m)}
  ${(m.hypotheses||[]).length?`<section class="panel wide"><h2>Гипотезы аналитика</h2><p class="mut sm">Это предположения, а не выводы. Отметьте, что верно.</p><ul class="list">${m.hypotheses.map(h=>`<li><span class="who"><span>${esc(h.text)}</span><span class="mut sm">${esc(h.kind)}${h.confidence?' · уверенность '+esc(Math.round(h.confidence*100))+'%':''}</span></span>${reviewBtns(h.id,h.status)}</li>`).join('')}</ul></section>`:''}
  ${(m.finds||[]).length?`<section class="panel wide"><h2>Находки в открытых источниках</h2><ul class="list">${m.finds.map(f=>{const u=safeUrl(f.url);return `<li><span class="who"><span>${esc(f.text)}</span><span class="mut sm">${esc(f.kind)}${f.topic?' · '+esc(f.topic):''}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">источник</a>`:''}</span></span>${reviewBtns(f.id,f.status)}</li>`}).join('')}</ul></section>`:''}
  </div>`;
- on('m-talk',()=>setMode('talk'));
+ on('m-talk',()=>setMode('talk'));bindLevels();
  on('m-an',()=>runAnalysis(false));
  document.querySelectorAll('.rv').forEach(b=>b.onclick=async()=>{b.disabled=true;
   try{const r=await api('reviewHabitat',T(),b.dataset.id,{action:b.dataset.a});if(!r.ok){toast(r.error||'Не сохранилось');b.disabled=false;return}
@@ -1094,6 +1146,60 @@ function renderBase(){const el=$('base'),b=K.base;if(!el||K.mode!=='base')return
  <div class="row"><button class="btn q" id="b-re">Обновить</button></div></section>`;
  document.querySelectorAll('.bt').forEach(x=>x.onclick=()=>{K.base.tab=x.dataset.t;renderBase()});on('b-re',loadBase)}
 
+/* единый-30: загрузка материалов и источники прямо на my, без старого кабинета и второго входа */
+function openMats(){K.acct=false;header();setMode('base');const e=$('mats');if(e&&e.scrollIntoView)e.scrollIntoView()}
+async function loadMats(){if(!K.mats)K.mats={loading:true};renderMats();
+ try{const r=await api('getCabinet',T());K.mats=Object.assign({},K.mats,{loading:false,err:r.ok?'':r.error||'Источники не открылись'},r.ok?{d:r}:{})}catch(e){K.mats=Object.assign({},K.mats,{loading:false,err:e.message})}renderMats()}
+const matSrc=()=>((K.mats.d||{}).sources||[]).find(x=>x.type==='Мои загрузки'&&x.status==='подключён');
+function renderMats(){const el=$('mats'),m=K.mats;if(!el||K.mode!=='base')return;
+ if(!m||(m.loading&&!m.d)){el.innerHTML='<p class="mut">Открываю материалы и источники…</p>';return}
+ if(!m.d){el.innerHTML=`<p class="err">${esc(m.err)}</p><button class="btn q" id="mt-re">Попробовать ещё раз</button>`;on('mt-re',loadMats);return}
+ const d=m.d,faces=(d.faces||[]).filter(f=>f.ai),dis=m.busy?' disabled':'';
+ const sel=(id,lab)=>`<label>${lab}<select id="${id}">${faces.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select></label>`;
+ const live=(d.sources||[]).filter(x=>x.status==='подключён');
+ el.innerHTML=`<section class="panel"><h2>Загрузить материалы</h2>
+ ${m.err?`<p class="err">${esc(m.err)}</p>`:''}${m.msg?`<p role="status">${esc(m.msg)}</p>`:''}
+ ${matSrc()?'':`<div class="quest"><span class="sm">${esc(d.consentText)}</span><label class="row" style="font-weight:600"><input type="checkbox" id="mt-ok" style="width:auto"> Согласен(на), чтобы система читала мои загрузки</label></div>`}
+ <label>Файл: аудио, видео, фото, PDF, презентация или документ, до ${esc(d.maxFileMb)} МБ<input type="file" id="mt-file"></label>
+ <label>Или ссылка<input type="text" id="mt-url" placeholder="https://… статья или файл на Google Диске"></label>
+ <label>Или текст<textarea id="mt-text" placeholder="Расскажите о себе"></textarea></label>
+ ${sel('mt-face','К какой грани отнести')}
+ <div class="row"><button class="btn a" id="mt-go"${dis}>${m.busy?'Загружаю и разбираю…':'Загрузить и разобрать'}</button></div></section>
+ <section class="panel"><h2>Источники</h2>
+ <p class="mut sm">Система собирает посты только из подключённых источников. Страница ВК или Telegram-канал должны быть открытыми. После отзыва связи, которые держатся только на этом источнике, скроются.</p>
+ ${live.length?`<ul class="list">${live.map(x=>`<li><span class="who"><b>${esc(x.type)}</b><span class="mut sm">${esc(x.address)} · с ${esc(x.since)}</span></span><button class="btn q srv" data-id="${esc(x.id)}">Отозвать согласие</button></li>`).join('')}</ul>`:'<p class="mut">Пока ничего не подключено.</p>'}
+ <div class="grid2"><label>Что подключить<select id="sr-t"><option value="Telegram">Telegram-канал</option><option value="ВК">Страница ВК</option></select></label>${sel('sr-f','К какой грани отнести')}</div>
+ <label>Адрес<input type="text" id="sr-a" placeholder="https://t.me/… или https://vk.com/…"></label>
+ <div class="quest"><span class="sm">${esc(d.consentText)}</span><label class="row" style="font-weight:600"><input type="checkbox" id="sr-ok" style="width:auto"> Согласен(на)</label></div>
+ <div class="row"><button class="btn a" id="sr-go"${dis}>Подключить</button></div></section>`;
+ on('mt-go',sendMat);on('sr-go',addSource);document.querySelectorAll('.srv').forEach(b=>b.onclick=()=>dropSource(b))}
+const matSay=(o)=>{Object.assign(K.mats,{busy:false,err:'',msg:''},o);renderMats()};
+const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('Файл не прочитался'));r.readAsDataURL(f)});
+async function sendMat(){const d=K.mats.d,f=($('mt-file').files||[])[0],url=$('mt-url').value.trim(),text=$('mt-text').value.trim(),faceId=$('mt-face').value,need=!matSrc();
+ if(!f&&!url&&!text){toast('Выберите файл, вставьте ссылку или напишите текст');return}
+ if((f?1:0)+(url?1:0)+(text?1:0)>1){toast('Загружайте по одному: файл, ссылку или текст');return}
+ if(need&&!$('mt-ok').checked){toast('Отметьте согласие');return}
+ if(f&&f.size>d.maxFileMb*1048576){toast('Файл больше '+d.maxFileMb+' МБ. Положите его на Google Диск и вставьте ссылку.');return}
+ const go=$('mt-go');go.disabled=true;go.textContent='Загружаю и разбираю…';
+ try{let sid=need?'':matSrc().id;if(need){const c=await api('connectSource',T(),{type:'Мои загрузки',consent:true});if(!c.ok)throw new Error(c.error);sid=c.id}
+  const q={faceId,sourceId:sid,timeTag:'сейчас'};
+  if(f)Object.assign(q,{kind:'файл',file:{name:f.name,mime:f.type,b64:await fileB64(f)}});else if(url)Object.assign(q,{kind:'ссылка',url});else Object.assign(q,{kind:'текст',text});
+  const a=await api('addMaterial',T(),q);if(!a.ok)throw new Error(a.error);
+  if(a.duplicate){await loadMats();matSay({msg:'Такой материал уже загружен: «'+a.title+'».'});return}
+  let msg='';const x=await api('extractMaterial',T(),a.id).catch(e=>({ok:false,error:e.message}));
+  msg=x.ok?'Готово: «'+a.title+'», новых связей: '+(Number(x.newLinks)||0)+'.':'«'+a.title+'» сохранён, но не разобран: '+(x.error||a.warning||'ошибка')+'.';
+  await loadMats();matSay({msg});loadBase()}
+ catch(e){toast(e.message);const b=$('mt-go');if(b){b.disabled=false;b.textContent='Загрузить и разобрать'}}}
+async function addSource(){const type=$('sr-t').value,address=$('sr-a').value.trim(),ok=type==='ВК'?/^https?:\/\/(m\.)?vk\.(com|ru)\/[^\s\/]+/i:/^https?:\/\/t\.me\/[^\s\/]+/i;
+ if(!ok.test(address)){toast(type==='ВК'?'Адрес должен быть вида https://vk.com/имя':'Адрес должен быть вида https://t.me/канал');return}
+ if(((K.mats.d||{}).sources||[]).some(x=>x.type===type&&x.status==='подключён'&&x.address===address)){toast('Этот источник уже подключён');return}
+ if(!$('sr-ok').checked){toast('Отметьте согласие');return}
+ $('sr-go').disabled=true;
+ try{const r=await api('connectSource',T(),{type,address,faceId:$('sr-f').value,consent:true});if(!r.ok)throw new Error(r.error);await loadMats();matSay({msg:'Источник подключён: '+address})}
+ catch(e){toast(e.message);const b=$('sr-go');if(b)b.disabled=false}}
+async function dropSource(b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Точно отозвать?';return}
+ b.disabled=true;try{const r=await api('revokeSource',T(),b.dataset.id);if(!r.ok)throw new Error(r.error);await loadMats();matSay({msg:'Согласие отозвано.'})}catch(e){toast(e.message);b.disabled=false}}
+
 /* ---------- отрисовка и запуск ---------- */
 function render(){
  $('s-login').hidden=K.screen!=='login';$('s-main').hidden=K.screen!=='main';
@@ -1107,9 +1213,10 @@ function render(){
  $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=flat;$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';$('c-base').hidden=K.mode!=='base';
  if(K.mode==='talk'&&K.view==='demo'&&!touring){K.view='mine';K.inner=[]}
  if(!flat){mapbar();drawMap()}else stopSpin();
- if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else if(K.mode==='base')renderBase();else renderModel()}
+ if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else if(K.mode==='base'){renderMats();renderBase()}else renderModel()}
 render();
 if(K.token&&CFG.api)loadSphere(false);
+if(K.invite&&CFG.api)api('inviteInfo',K.invite).then(r=>{if(r.ok)K.inviteFrom=r.from;else if(r.error!=='unknown_fn'){K.invite='';LS.del('mm_invite');K.lmsg=r.error}if(K.screen==='login'&&K.lstep==='id')loginView()}).catch(()=>{});
 </script>
 </body>
 </html>
