@@ -2,6 +2,8 @@
    Правило дизайна: заливка внизу, со сдвигом, линия и текст поверх; чёрных плашек нет. */
 .mp{display:grid;gap:22px;align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 @media(max-width:880px){.mp{grid-template-columns:minmax(0,1fr)}}
+.mp.mp-solo{grid-template-columns:minmax(0,860px)}
+.mp-sv{justify-content:flex-end;min-height:22px;margin:-6px 0 8px}
 .mp>section,.mp>aside{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2.4vw,26px);min-width:0}
 .mp h2{margin:0 0 8px}.mp h3{margin:18px 0 6px}
 .mp p{max-width:68ch}
