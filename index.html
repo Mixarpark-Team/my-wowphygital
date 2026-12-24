@@ -50,10 +50,14 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 /* три режима: разговор (текст в центре, сфера рядом — золотое сечение), сфера, модель среды */
 .modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .modes [role=tab]{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 18px;font:600 15px Manrope,sans-serif;cursor:pointer}
-.modes [role=tab][aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modes [role=tab]{position:relative;isolation:isolate}
+/* выбранная вкладка: светлая, приглушённая заливка со сдвигом внизу, линия и текст поверх (design/wowphygital, раздел 9) */
+.modes [role=tab][aria-selected=true]{background:transparent;color:var(--ink);border-color:transparent}
+.modes [role=tab][aria-selected=true]::before{content:"";position:absolute;inset:-1px;border-radius:inherit;background:var(--fill);transform:translate(3px,3px);z-index:-1}
+.modes [role=tab][aria-selected=true]::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--ink);pointer-events:none}
 main{display:grid;gap:24px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 main.m-talk{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr)}
-main.m-model,main.m-base{grid-template-columns:minmax(0,1fr)}
+main.m-model,main.m-base,main.m-comp{grid-template-columns:minmax(0,1fr)}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{font-weight:600;white-space:nowrap}.tscroll{overflow-x:auto}
 .tie{margin:6px 0 0;padding:0;list-style:none}.tie li{margin:2px 0}
 main.m-talk #c-talk{order:1}main.m-talk #c-sphere{order:2}
@@ -139,6 +143,7 @@ details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8p
   <button role="tab" id="tab-sphere" aria-controls="c-sphere">Сфера</button>
   <button role="tab" id="tab-model" aria-controls="c-model">Модель среды</button>
   <button role="tab" id="tab-base" aria-controls="c-base">Моя база</button>
+  <button role="tab" id="tab-comp" aria-controls="c-comp">Компаньон</button>
  </div>
  <main id="main">
   <div id="c-talk" role="tabpanel" aria-labelledby="tab-talk"><div class="stage" id="stage" aria-live="polite"></div></div>
@@ -156,6 +161,7 @@ details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8p
   <aside class="panel" id="panel" aria-live="polite"></aside>
   <div id="c-model" role="tabpanel" aria-labelledby="tab-model"><div id="model"></div></div>
   <div id="c-base" role="tabpanel" aria-labelledby="tab-base"><div id="mats" style="display:grid;gap:18px;margin-bottom:18px"></div><div id="base"></div></div>
+  <div id="c-comp" role="tabpanel" aria-labelledby="tab-comp" hidden><section class="panel"><div id="comp-head"></div><div id="comp-box"></div></section></div>
  </main>
 </div></section>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -544,7 +550,7 @@ function openMain(){const first=K.screen!=='main';K.screen='main';K.lstep='id';K
  if(first){if(K.toured){K.tour=TOUR.length;K.view='mine';K.mode='talk'}else{K.tour=0;K.view='demo';K.mode='sphere';TOUR[0].run()}}
  render();if(!K.talk.loaded)loadTalk();if(first)afterEnter()}
 function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});micStop();hush();LS.del('mm_token');K.token='';K.screen='login';K.lstep='id';K.acct=false;
- K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.lev=null;K.adm=null;K.mats=null;K.invLink=null;K.inv={sent:{},incoming:[]};K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
+ K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.lev=null;K.adm=null;K.mats=null;compDrop();K.invLink=null;K.inv={sent:{},incoming:[]};K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
 async function linkTg(){try{const r=await api('linkTelegram',T());if(r.ok){window.open(r.url,'_blank','noopener');toast('В Telegram нажмите «Запустить» — бот привяжет чат. Ссылка действует 10 минут.')}else toast(r.error||'Не получилось')}catch(e){toast(e.message)}}
 /* ---------- единый-30: вход в expert, приглашения, уровни граней ---------- */
 async function afterEnter(){
@@ -607,9 +613,9 @@ function openBook(){K.acct=false;setMode('base')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&K.acct){K.acct=false;header();const b=$('acct');if(b)b.focus()}});
 
 /* ---------- режимы: разговор, сфера, модель среды ---------- */
-function setMode(m){if(K.mode===m){if(m==='base')loadBase();return}if(M.on)micStop();cmdOff();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel();if(m==='base'){loadBase();loadMats()}}
-['talk','sphere','model','base'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
-$('modes').addEventListener('keydown',e=>{const order=['talk','sphere','model','base'],i=order.indexOf(K.mode);
+function setMode(m){if(K.mode===m){if(m==='base')loadBase();return}if(M.on)micStop();cmdOff();hush();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel();if(m==='base'){loadBase();loadMats()}if(m==='comp')openComp()}
+['talk','sphere','model','base','comp'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
+$('modes').addEventListener('keydown',e=>{const order=['talk','sphere','model','base','comp'],i=order.indexOf(K.mode);
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=order[(i+(e.key==='ArrowRight'?1:order.length-1))%order.length];setMode(n);$('tab-'+n).focus()}});
 
 function mapbar(){const d=D(),f=K.focus,mb=$('mapbar');
@@ -1200,6 +1206,48 @@ async function addSource(){const type=$('sr-t').value,address=$('sr-a').value.tr
 async function dropSource(b){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Точно отозвать?';return}
  b.disabled=true;try{const r=await api('revokeSource',T(),b.dataset.id);if(!r.ok)throw new Error(r.error);await loadMats();matSay({msg:'Согласие отозвано.'})}catch(e){toast(e.message);b.disabled=false}}
 
+/* ---------- Компаньон человека: отдельный блок companion.mixarpark.com (инструкция: companion/person/EMBED.md) ----------
+   Данные человека сервер отдаёт только ему, снимок собирается в его браузере. Блок ставится после ответа сервера,
+   чтобы без данных не показывать вымышленного человека. После записи данные не перезагружаем: загрузка стирает разговор. */
+const COMP_SRC='https://companion.mixarpark.com/person/embed.js';
+function compHead(){const el=$('comp-head'),c=K.comp||{};if(!el)return;
+ el.innerHTML=`<h2>Компаньон</h2><p class="mut sm">Отвечает по вашим данным, строит планы на основе целей и людей. Записывает только то, что вы подтвердили.</p>
+ ${c.loading?'<p class="mut">Открываю ваши данные…</p>':''}${c.err?`<p class="err">${esc(c.err)}</p>`:''}
+ ${c.loading?'':`<div class="row"><button class="btn q" id="cp-re">${c.err?'Попробовать ещё раз':'Обновить данные и начать заново'}</button></div>`}`;
+ on('cp-re',loadComp)}
+function openComp(){if(!K.comp)loadComp();else compHead()}
+async function loadComp(){const t=T();K.comp=Object.assign({},K.comp,{loading:true,err:''});compHead();
+ let base=null,err='';
+ try{const r=await api('companionPersonData',t);if(r.ok)base=r.base;else err=r.error==='unknown_fn'?'Сервер кабинета ещё не обновлён: Компаньон заработает после установки пакета CompanionPerson.':r.error||'Данные не открылись'}catch(e){err=e.message}
+ if(!t||K.token!==t||!K.comp)return;
+ K.comp.loading=false;K.comp.err=err;if(base){K.comp.base=base;compShow()}compHead()}
+function compFail(){if(K.comp){K.comp.err='Блок Компаньона не загрузился. Проверьте связь и попробуйте ещё раз.';compHead()}}
+function compFeed(){if(K.comp&&K.comp.ready&&K.comp.base)window.MixarparkPerson.loadMasterBase(K.comp.base)}
+function compShow(){const P=window.MixarparkPerson,box=$('comp-box');
+ if(P){if(!P.frame.isConnected)box.appendChild(P.frame);else compFeed();return}
+ if($('comp-js'))return;
+ const s=document.createElement('script');s.id='comp-js';s.src=COMP_SRC;s.dataset.target='#comp-box';s.dataset.height='640';
+ s.onerror=()=>{s.remove();compFail()};
+ s.onload=()=>{const M1=window.MixarparkPerson;if(!M1){s.remove();compFail();return}
+  Object.assign(M1.frame.style,{maxWidth:'none',borderColor:'var(--ln)'});
+  M1.on('ready',()=>{if(K.comp){K.comp.ready=true;compFeed()}});
+  M1.on('error',d=>{if(K.comp){K.comp.err='Компаньон не прочитал данные: '+((d&&d.message)||'');compHead()}});
+  M1.on('write',d=>compSave((d&&d.writes)||[]));
+  if(!K.comp||!K.comp.base)compDrop()};
+ document.head.appendChild(s)}
+/* Записи идут по одной: первая создаёт строку цели, следующая правит её же. Итог блок говорит человеку сам (writeResult). */
+let compQ=Promise.resolve();
+function compSave(writes){const t=K.token;if(!t||!K.comp||!writes.length)return;
+ compQ=compQ.then(async()=>{if(K.token!==t)return;
+  let r;try{r=await api('companionApplyWrites',t,writes)}catch(e){r={ok:false,error:e.message}}
+  const P=window.MixarparkPerson;if(K.token!==t||!K.comp||!P||!P.frame.isConnected)return;
+  if(!r.ok&&r.error==='unknown_fn')r={ok:false,error:'сервер кабинета ещё не обновлён'};
+  if(P.writeResult){P.writeResult({ok:!!r.ok,applied:r.applied||0,rejected:r.rejected||[],error:r.error||''});return}
+  if(!r.ok)toast('Ответ не записан в базу. '+(r.error||''));
+  else if((r.rejected||[]).length)toast('Не записано в базу: '+r.rejected.map(x=>x.why).join('; '))})}
+/* выход: убираем блок вместе с данными человека; следующий вошедший начнёт с чистого */
+function compDrop(){K.comp=null;const P=window.MixarparkPerson;if(P&&P.frame.isConnected)P.frame.remove()}
+
 /* ---------- отрисовка и запуск ---------- */
 function render(){
  $('s-login').hidden=K.screen!=='login';$('s-main').hidden=K.screen!=='main';
@@ -1207,13 +1255,13 @@ function render(){
  if(K.screen!=='main'){stopSpin();loginView();return}
  const touring=K.tour<TOUR.length;if(touring)K.mode='sphere';
  $('modes').hidden=touring;
- ['talk','sphere','model','base'].forEach(m=>{const b=$('tab-'+m);b.setAttribute('aria-selected',String(K.mode===m));b.tabIndex=K.mode===m?0:-1});
+ ['talk','sphere','model','base','comp'].forEach(m=>{const b=$('tab-'+m);b.setAttribute('aria-selected',String(K.mode===m));b.tabIndex=K.mode===m?0:-1});
  $('main').className='m-'+K.mode;
- const flat=K.mode==='model'||K.mode==='base';
- $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=flat;$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';$('c-base').hidden=K.mode!=='base';
+ const flat=K.mode==='model'||K.mode==='base'||K.mode==='comp';
+ $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=flat;$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';$('c-base').hidden=K.mode!=='base';$('c-comp').hidden=K.mode!=='comp';
  if(K.mode==='talk'&&K.view==='demo'&&!touring){K.view='mine';K.inner=[]}
  if(!flat){mapbar();drawMap()}else stopSpin();
- if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else if(K.mode==='base'){renderMats();renderBase()}else renderModel()}
+ if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else if(K.mode==='base'){renderMats();renderBase()}else if(K.mode==='comp')compHead();else renderModel()}
 render();
 if(K.token&&CFG.api)loadSphere(false);
 if(K.invite&&CFG.api)api('inviteInfo',K.invite).then(r=>{if(r.ok)K.inviteFrom=r.from;else if(r.error!=='unknown_fn'){K.invite='';LS.del('mm_invite');K.lmsg=r.error}if(K.screen==='login'&&K.lstep==='id')loginView()}).catch(()=>{});
