@@ -1,0 +1,41 @@
+/* «Мой путь»: диалог о цели и карта движения. Все правила живут внутри .mp, остальную страницу не меняют.
+   Правило дизайна: заливка внизу, со сдвигом, линия и текст поверх; чёрных плашек нет. */
+.mp{display:grid;gap:22px;align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+@media(max-width:880px){.mp{grid-template-columns:minmax(0,1fr)}}
+.mp>section,.mp>aside{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2.4vw,26px);min-width:0}
+.mp h2{margin:0 0 8px}.mp h3{margin:18px 0 6px}
+.mp p{max-width:68ch}
+.mp-b{border:0;border-radius:12px;min-height:44px;padding:8px 16px;font:600 15px/1.35 Manrope,sans-serif;color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--ln);cursor:pointer;text-align:left}
+.mp-b.p,.mp-b[aria-pressed=true]{--mf:var(--fill);background:linear-gradient(var(--mf),var(--mf)) 3px 2px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),3px 2px 0 0 var(--mf)}
+.mp-b[aria-pressed=true]{--mf:var(--clay);font-weight:700}
+.mp-b:disabled{color:var(--mut);cursor:default;box-shadow:inset 0 0 0 1px var(--ln);background:var(--card)}
+.mp-r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mp-top{justify-content:space-between;margin-bottom:14px}
+.mp-guide{background:var(--sea);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.mp-guide p{margin:8px 0 0;font-size:15px}
+.mp-pr{display:flex;gap:4px;margin-top:8px}.mp-pr i{flex:1;height:8px;border-radius:2px;background:var(--card);box-shadow:inset 0 0 0 1px var(--mut)}.mp-pr i.y{background:var(--acc);box-shadow:none}
+.mp-nav{margin-top:18px;padding-top:16px;border-top:1px solid var(--ln)}
+.mp label{margin:12px 0 0}
+.mp-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.mp-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;align-items:end}
+@media(max-width:600px){.mp-g2{grid-template-columns:minmax(0,1fr)}.mp-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mp-it{border-top:1px solid var(--ln);padding:14px 10px;margin:0 -10px;border-radius:2px}
+.mp-it.hit,.mp-li.hit{border-color:transparent;border-radius:12px;background:linear-gradient(var(--clay),var(--clay)) 3px 3px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),3px 3px 0 0 var(--clay)}
+.mp-list{list-style:none;margin:8px -8px 0;padding:0}.mp-li{margin:4px 0;border-radius:12px}
+.mp-ln{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:44px;padding:8px;border:0;border-radius:12px;background:none;color:inherit;font:15px/1.4 Manrope,sans-serif;text-align:left;cursor:pointer}
+.mp-ln span{display:block}.mp-ln b span{display:inline}.mp-ln>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mp-ic{width:26px;height:26px;flex:none;overflow:visible}.mp-ic .f{fill:var(--fill)}.mp-ic .c{fill:var(--clay)}.mp-ic .l{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mp-sub{padding:0 12px 12px 44px}@media(max-width:600px){.mp-sub{padding-left:12px}}
+.mp-ask{border-radius:14px;padding:14px;margin:6px 0 10px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mp-ask p{margin:0 0 6px;font-size:15px}
+.mp-minus{color:var(--neg)}.mp-plus{color:var(--acc)}
+.mp-svg{display:block;width:100%;height:auto;overflow:visible}.mp-svg text{fill:var(--ink);font:700 12px Manrope,sans-serif}.mp-svg [data-pa]{cursor:pointer}
+.mp-svg [data-pa]:focus-visible{outline:3px solid var(--acc);outline-offset:-6px;border-radius:12px}
+.mp-st{font-size:14px;color:var(--mut)}.mp-st.bad{color:var(--neg);font-weight:600}
+.mp input[type=range]{padding:0;border:0;background:none;min-height:44px}
+.mp select,.mp input[type=text],.mp input[type=number],.mp input[type=date]{height:46px;box-sizing:border-box}
+.mp select{text-overflow:ellipsis}
+.mp label+.mp-it{margin-top:24px}
+.mp details{margin-top:20px}.mp summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+.mp #mp-map:focus{outline:none}
+.mp-mo{display:none}@media(max-width:880px){.mp-mo{display:block;margin-bottom:14px}.mp-mo .mp-b{white-space:nowrap}span.mp-mo{margin-bottom:0}}
+.mp-li.hit .mp-ic .c{fill:var(--fill)}
