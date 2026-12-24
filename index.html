@@ -1233,14 +1233,15 @@ async function loadComp(){const t=T();K.comp=Object.assign({},K.comp,{loading:tr
  if(!t||K.token!==t||!K.comp)return;
  K.comp.loading=false;K.comp.err=err;if(base){K.comp.base=base;compShow()}compHead()}
 function compFail(){if(K.comp){K.comp.err='Блок Компаньона не загрузился. Проверьте связь и попробуйте ещё раз.';compHead()}}
-function compFeed(){if(K.comp&&K.comp.ready&&K.comp.base)window.MixarparkPerson.loadMasterBase(K.comp.base)}
+/* данные того же человека разговор не стирают, поэтому «начать заново» сначала велит блоку забыть прежние */
+function compFeed(){const P=window.MixarparkPerson;if(K.comp&&K.comp.ready&&K.comp.base){if(P.clear)P.clear();P.loadMasterBase(K.comp.base)}}
 function compShow(){const P=window.MixarparkPerson,box=$('comp-box');
  if(P){if(!P.frame.isConnected)box.appendChild(P.frame);else compFeed();return}
  if($('comp-js'))return;
  const s=document.createElement('script');s.id='comp-js';s.src=COMP_SRC;s.dataset.target='#comp-box';s.dataset.height='640';
  s.onerror=()=>{s.remove();compFail()};
  s.onload=()=>{const M1=window.MixarparkPerson;if(!M1){s.remove();compFail();return}
-  Object.assign(M1.frame.style,{maxWidth:'none',borderColor:'var(--ln)'});
+  Object.assign(M1.frame.style,{maxWidth:'none',borderColor:'var(--ln)',background:'var(--bg)'});
   M1.on('ready',()=>{if(K.comp){K.comp.ready=true;compFeed()}});
   M1.on('error',d=>{if(K.comp){K.comp.err='Компаньон не прочитал данные: '+((d&&d.message)||'');compHead()}});
   M1.on('write',d=>compSave((d&&d.writes)||[]));
