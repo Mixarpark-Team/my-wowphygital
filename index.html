@@ -14,6 +14,8 @@
 <script src="config.js"></script>
 <link rel="stylesheet" href="my-path.css">
 <script src="my-path.js"></script>
+<link rel="stylesheet" href="my-goals.css">
+<script src="my-goals.js"></script>
 <style>
 /* Гамма my (единый дизайн WOWPHYGITAL, 17.12.2026): прохладная морская база, морская и глиняная заливки.
    Правило: заливка всегда ПОД линией, обводкой или буквой — линии рисуются поверх.
@@ -59,7 +61,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 .modes [role=tab][aria-selected=true]::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--ink);pointer-events:none}
 main{display:grid;gap:24px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 main.m-talk{grid-template-columns:minmax(0,1.618fr) minmax(0,1fr)}
-main.m-model,main.m-base,main.m-comp,main.m-way{grid-template-columns:minmax(0,1fr)}
+main.m-model,main.m-base,main.m-comp,main.m-way,main.m-goals{grid-template-columns:minmax(0,1fr)}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{font-weight:600;white-space:nowrap}.tscroll{overflow-x:auto}
 .tie{margin:6px 0 0;padding:0;list-style:none}.tie li{margin:2px 0}
 main.m-talk #c-talk{order:1}main.m-talk #c-sphere{order:2}
@@ -143,6 +145,7 @@ details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8p
  <div class="modes" id="modes" role="tablist" aria-label="Что открыть">
   <button role="tab" id="tab-talk" aria-controls="c-talk">Разговор</button>
   <button role="tab" id="tab-way" aria-controls="c-way">Мой путь</button>
+  <button role="tab" id="tab-goals" aria-controls="c-goals">Цели</button>
   <button role="tab" id="tab-sphere" aria-controls="c-sphere">Сфера</button>
   <button role="tab" id="tab-model" aria-controls="c-model">Модель среды</button>
   <button role="tab" id="tab-base" aria-controls="c-base">Моя база</button>
@@ -165,6 +168,7 @@ details>summary{cursor:pointer;display:flex;justify-content:space-between;gap:8p
   <div id="c-model" role="tabpanel" aria-labelledby="tab-model"><div id="model"></div></div>
   <div id="c-base" role="tabpanel" aria-labelledby="tab-base"><div id="mats" style="display:grid;gap:18px;margin-bottom:18px"></div><div id="base"></div></div>
   <div id="c-way" role="tabpanel" aria-labelledby="tab-way" hidden></div>
+  <div id="c-goals" role="tabpanel" aria-labelledby="tab-goals" hidden></div>
   <div id="c-comp" role="tabpanel" aria-labelledby="tab-comp" hidden><section class="panel"><div id="comp-head"></div><div id="comp-box"></div></section></div>
  </main>
 </div></section>
@@ -552,9 +556,9 @@ async function loadSphere(fresh){
  openMain()}
 function openMain(){const first=K.screen!=='main';K.screen='main';K.lstep='id';K.mine.core=(K.me&&K.me.initials)||'Я';
  if(first){if(K.toured){K.tour=TOUR.length;K.view='mine';K.mode='talk'}else{K.tour=0;K.view='demo';K.mode='sphere';TOUR[0].run()}}
- render();if(!K.talk.loaded)loadTalk();if(first){K.touched=false;afterEnter();if(K.toured)wayFirst()}}
+ render();if(!K.talk.loaded)loadTalk();if(first){K.touched=false;afterEnter();if(K.toured){if(location.hash==='#goals')setMode('goals');else wayFirst()}}}
 function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});micStop();hush();LS.del('mm_token');K.token='';K.screen='login';K.lstep='id';K.acct=false;
- K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.lev=null;K.adm=null;K.mats=null;compDrop();if(window.MyPath)MyPath.drop();K.invLink=null;K.inv={sent:{},incoming:[]};K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
+ K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.lev=null;K.adm=null;K.mats=null;compDrop();if(window.MyGoals)MyGoals.drop();if(window.MyPath)MyPath.drop();K.invLink=null;K.inv={sent:{},incoming:[]};K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
 async function linkTg(){try{const r=await api('linkTelegram',T());if(r.ok){window.open(r.url,'_blank','noopener');toast('В Telegram нажмите «Запустить» — бот привяжет чат. Ссылка действует 10 минут.')}else toast(r.error||'Не получилось')}catch(e){toast(e.message)}}
 /* ---------- единый-30: вход в expert, приглашения, уровни граней ---------- */
 async function afterEnter(){
@@ -617,14 +621,18 @@ function openBook(){K.acct=false;setMode('base')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&K.acct){K.acct=false;header();const b=$('acct');if(b)b.focus()}});
 
 /* ---------- режимы: разговор, сфера, модель среды ---------- */
-function setMode(m){if(K.mode===m){if(m==='base')loadBase();return}if(M.on)micStop();cmdOff();hush();if(K.mode==='way'&&window.MyPath)MyPath.leave();K.mode=m;if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel();if(m==='base'){loadBase();loadMats()}if(m==='comp')openComp();if(m==='way')openWay()}
-['talk','way','sphere','model','base','comp'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
-$('modes').addEventListener('keydown',e=>{const order=['talk','way','sphere','model','base','comp'],i=order.indexOf(K.mode);
+function setMode(m){if(K.mode===m){if(m==='base')loadBase();return}if(M.on)micStop();cmdOff();hush();if(K.mode==='way'&&window.MyPath)MyPath.leave();if(K.mode==='goals'&&window.MyGoals)MyGoals.leave();K.mode=m;goalsHash();if(m!=='sphere'){K.focus=null}render();if(m==='model'&&!K.model)loadModel();if(m==='base'){loadBase();loadMats()}if(m==='comp')openComp();if(m==='way')openWay();if(m==='goals')openGoals()}
+['talk','way','goals','sphere','model','base','comp'].forEach(m=>{$('tab-'+m).onclick=()=>setMode(m)});
+$('modes').addEventListener('keydown',e=>{const order=['talk','way','goals','sphere','model','base','comp'],i=order.indexOf(K.mode);
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=order[(i+(e.key==='ArrowRight'?1:order.length-1))%order.length];setMode(n);$('tab-'+n).focus()}});
 
 /* «Мой путь» (24.12.2026): диалог о цели и карта движения живут в my-path.js. Пока карта не начата, новый человек после знакомства попадает сюда */
 const wayOpt=()=>({api,token:T,toast,consentText:CONSENT,onConsent:()=>{K.talk.consent=true}});
 function openWay(){if(window.MyPath)MyPath.open($('c-way'),wayOpt())}
+/* «Цели» (24.12.2026): my-goals.js, данные общие с «Моим путём». Прямой адрес: my.wowphygital.ru/#goals */
+function openGoals(){if(window.MyGoals)MyGoals.open($('c-goals'),Object.assign(wayOpt(),{way:$('c-way'),go:setMode}))}
+function goalsHash(){try{const h=K.mode==='goals'?'#goals':'';if(h!==location.hash&&(h||location.hash==='#goals'))history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}}
+window.addEventListener('hashchange',()=>{if(location.hash==='#goals'&&K.screen==='main'&&K.tour>=TOUR.length)setMode('goals')});
 async function wayFirst(){if(!window.MyPath||K.inv.incoming.length)return;const t=K.token,was=K.mode;let r;try{r=await MyPath.peek($('c-way'),wayOpt())}catch(e){return}
  if(r&&r.ready&&r.empty&&K.token===t&&K.screen==='main'&&K.tour>=TOUR.length&&K.mode===was&&was==='talk'&&!K.touched&&!M.on)setMode('way')}
 ['pointerdown','keydown'].forEach(n=>document.addEventListener(n,()=>{K.touched=true},true));
@@ -1266,13 +1274,13 @@ function render(){
  if(K.screen!=='main'){stopSpin();loginView();return}
  const touring=K.tour<TOUR.length;if(touring)K.mode='sphere';
  $('modes').hidden=touring;
- ['talk','way','sphere','model','base','comp'].forEach(m=>{const b=$('tab-'+m);b.setAttribute('aria-selected',String(K.mode===m));b.tabIndex=K.mode===m?0:-1});
+ ['talk','way','goals','sphere','model','base','comp'].forEach(m=>{const b=$('tab-'+m);b.setAttribute('aria-selected',String(K.mode===m));b.tabIndex=K.mode===m?0:-1});
  $('main').className='m-'+K.mode;
- const flat=K.mode==='model'||K.mode==='base'||K.mode==='comp'||K.mode==='way';
- $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=flat;$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';$('c-base').hidden=K.mode!=='base';$('c-comp').hidden=K.mode!=='comp';$('c-way').hidden=K.mode!=='way';
+ const flat=K.mode==='model'||K.mode==='base'||K.mode==='comp'||K.mode==='way'||K.mode==='goals';
+ $('c-talk').hidden=K.mode!=='talk';$('c-sphere').hidden=flat;$('panel').hidden=K.mode!=='sphere';$('c-model').hidden=K.mode!=='model';$('c-base').hidden=K.mode!=='base';$('c-comp').hidden=K.mode!=='comp';$('c-way').hidden=K.mode!=='way';$('c-goals').hidden=K.mode!=='goals';
  if(K.mode==='talk'&&K.view==='demo'&&!touring){K.view='mine';K.inner=[]}
  if(!flat){mapbar();drawMap()}else stopSpin();
- if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else if(K.mode==='base'){renderMats();renderBase()}else if(K.mode==='comp')compHead();else if(K.mode==='way'){/* блок рисует себя сам: my-path.js */}else renderModel()}
+ if(K.mode==='talk')renderTalk();else if(K.mode==='sphere')renderPanel();else if(K.mode==='base'){renderMats();renderBase()}else if(K.mode==='comp')compHead();else if(K.mode==='way'||K.mode==='goals'){/* блоки рисуют себя сами: my-path.js, my-goals.js */}else renderModel()}
 render();
 if(K.token&&CFG.api)loadSphere(false);
 if(K.invite&&CFG.api)api('inviteInfo',K.invite).then(r=>{if(r.ok)K.inviteFrom=r.from;else if(r.error!=='unknown_fn'){K.invite='';LS.del('mm_invite');K.lmsg=r.error}if(K.screen==='login'&&K.lstep==='id')loginView()}).catch(()=>{});

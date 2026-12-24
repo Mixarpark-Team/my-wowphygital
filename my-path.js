@@ -141,7 +141,7 @@ function trig(){const g=G();return `<h2>Что может измениться �
 /* ---------- страница блока ---------- */
 const CAN_REC=!!(typeof navigator!=='undefined'&&navigator.mediaDevices&&typeof MediaRecorder!=='undefined');
 const stT=()=>X.saveErr?`<span class="mp-st bad">${esc(X.saveErr)}</span> ${act(X.save==='conflict'?'reload':'retry',X.save==='conflict'?'Открыть свежую':'Сохранить ещё раз')}`:`<span class="mp-st">${X.busy||X.dirty?(G().s.t?'Сохраняю…':'Сохранится после первого ответа'):C().id?'Сохранено':''}</span>`;
-function render(top){const el=X.el;if(!el)return;
+function render(top){const el=X.el;if(!el)return;X.on?.(1);
  if(X.st==='load'){el.innerHTML='<p class="mut">Открываю ваш путь…</p>';return}
  if(X.st==='old'){el.innerHTML='<div class="mp"><section><h2>Мой путь</h2><p>Эта вкладка заработает, когда на сервер кабинета поставят пакет «мой-путь». Остальной кабинет работает как раньше.</p></section></div>';return}
  if(X.st==='err'){el.innerHTML=`<p class="err">${esc(X.err)}</p>${act('reload','Попробовать ещё раз')}`;return}
@@ -152,7 +152,7 @@ function render(top){const el=X.el;if(!el)return;
  if(top)el.scrollIntoView?.({block:'start'})}
 function live(){const m=document.getElementById('mp-map');if(m)m.innerHTML=mapView();mark();X.el.querySelectorAll('section [data-prd]').forEach(e=>{e.textContent=rd(G().trig[+e.dataset.prd])})}
 function mark(){X.el.querySelectorAll('section [data-pn]').forEach(e=>e.classList.toggle('hit',e.dataset.pn===X.sel))}
-function saveUI(){const e=document.getElementById('mp-save');if(e)e.innerHTML=stT()}
+function saveUI(){const e=document.getElementById('mp-save');if(e)e.innerHTML=stT();X.on?.(0)}
 
 /* ---------- сохранение: одна отправка за раз, последняя версия побеждает только свою ---------- */
 function changed(){X.dirty=true;C().dirty=true;clearTimeout(X.tm);X.tm=setTimeout(flush,1200);saveUI()}
@@ -234,5 +234,7 @@ window.MyPath={
  async peek(el,o){if(X.el!==el){X.el=el;bind(el)}X.o=o;if(!X.st)await load();return{ready:X.st==='ready',empty:!!X.empty}},
  leave(){if(X.rec?.r?.state==='recording')X.rec.r.stop();if(X.dirty)flush()},
  drop(){X.gen++;clearTimeout(X.tm);try{X.rec?.st?.getTracks().forEach(t=>t.stop())}catch(e){}Object.assign(X,{st:'',err:'',paths:[],goals:[],me:{},i:0,view:'dlg',sel:'',cur:'',draft:null,pause:false,ask:'',kill:'',save:'',saveErr:'',dirty:false,busy:false,rec:null,empty:false});if(X.el)X.el.innerHTML=''},
+ /* для страницы «Цели» (my-goals.js): те же данные и правила карты; at(i, f) считает f для карты i; X.on(целиком) сообщает о перерисовке и сохранении */
+ core:{X,A,esc,ic,cut,plur,day,now,D,nm,nid,kd,endD,skipN,sg,backI,altOn,sh,dn,rd,lackP,goalName,last,LT,norm,changed,flush,load,at:(i,f)=>{const k=X.i;X.i=i;try{return f()}finally{X.i=k}}},
  _:{pd,nodate,nums}};
 })();
