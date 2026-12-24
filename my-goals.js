@@ -74,7 +74,7 @@ function proposals(P){const g=G(),t0=now(),o=[],e=endD(),K=g.kpi.length,near=P.f
  return o}
 
 /* ---------- блоки страницы ---------- */
-const mk=p=>{const d='M12 3 21 12l-9 9-9-9z',c=p.st==='done'?'c':p.near?'f':'';return `<svg class="mp-ic" viewBox="-2 -2 28 28" aria-hidden="true">${c?`<path class="${c}" transform="translate(${p.i%2?'1.4 1.4':'-1.4 1.4'})" d="${d}"/>`:''}<path class="l" d="${d}"${p.skip?' stroke-dasharray="2.5 3"':''}/>${p.st==='done'?'<path class="l" d="m8 12 3 3 5-6"/>':p.st==='late'||p.st==='slow'?'<path class="l" d="M12 8v5M12 16v.2"/>':''}</svg>`};
+const mk=p=>{const d='M12 3 21 12l-9 9-9-9z',c=p.st==='done'?'c':'f',big=p.near||p.st==='done';return `<svg class="mp-ic" viewBox="-2 -2 28 28" aria-hidden="true"><path class="${c}" transform="${big?`translate(${p.i%2?'1.4 1.4':'-1.4 1.4'})`:'translate(12 12) scale(.6) translate(-12 -12)'}" d="${d}"/><path class="l" d="${d}"${p.skip?' stroke-dasharray="2.5 3"':''}/>${p.st==='done'?'<path class="l" d="m8 12 3 3 5-6"/>':p.st==='late'||p.st==='slow'?'<path class="l" d="M12 8v5M12 16v.2"/>':''}</svg>`};
 const bar=v=>`<span class="mp-pr" aria-hidden="true">${[...Array(10)].map((_,i)=>`<i class="${v*10>i+.001?'y':''}"></i>`).join('')}</span>`;
 const row=(l,v,i)=>`<li class="mg-row">${ic(i)}<span><span class="sm mut">${l}</span><b>${v?esc(v):none}</b></span></li>`;
 function descr(){const g=G(),s=g.s;return `<section class="mg-1"><div class="mp-r mp-top"><h2>Описание цели</h2>${b('go','Изменить','','data-v="edit"')}</div>
