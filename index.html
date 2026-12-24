@@ -1235,11 +1235,16 @@ function compShow(){const P=window.MixarparkPerson,box=$('comp-box');
   M1.on('write',d=>compSave((d&&d.writes)||[]));
   if(!K.comp||!K.comp.base)compDrop()};
  document.head.appendChild(s)}
-async function compSave(writes){if(!K.token||!K.comp||!writes.length)return;
- try{const r=await api('companionApplyWrites',T(),writes);
-  if(!r.ok)throw new Error(r.error||'');
-  if((r.rejected||[]).length)toast('Не записано в базу: '+r.rejected.map(x=>x.why).join('; '))}
- catch(e){toast('Ответ не записан в базу. '+(e.message||''))}}
+/* Записи идут по одной: первая создаёт строку цели, следующая правит её же. Итог блок говорит человеку сам (writeResult). */
+let compQ=Promise.resolve();
+function compSave(writes){const t=K.token;if(!t||!K.comp||!writes.length)return;
+ compQ=compQ.then(async()=>{if(K.token!==t)return;
+  let r;try{r=await api('companionApplyWrites',t,writes)}catch(e){r={ok:false,error:e.message}}
+  const P=window.MixarparkPerson;if(K.token!==t||!K.comp||!P||!P.frame.isConnected)return;
+  if(!r.ok&&r.error==='unknown_fn')r={ok:false,error:'сервер кабинета ещё не обновлён'};
+  if(P.writeResult){P.writeResult({ok:!!r.ok,applied:r.applied||0,rejected:r.rejected||[],error:r.error||''});return}
+  if(!r.ok)toast('Ответ не записан в базу. '+(r.error||''));
+  else if((r.rejected||[]).length)toast('Не записано в базу: '+r.rejected.map(x=>x.why).join('; '))})}
 /* выход: убираем блок вместе с данными человека; следующий вошедший начнёт с чистого */
 function compDrop(){K.comp=null;const P=window.MixarparkPerson;if(P&&P.frame.isConnected)P.frame.remove()}
 
