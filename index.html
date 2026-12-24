@@ -40,13 +40,13 @@ a{color:var(--acc)}
 .sm{font-size:14px}
 .err{color:var(--neg);font-weight:600}
 button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{border:0;background:var(--ink);color:var(--bg);font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.btn.a{background:var(--acc);color:var(--bg)}
-.btn.q{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+/* кнопки по design/wowphygital, раздел 10: заливка внизу со сдвигом, линия и тёмный текст поверх; сплошных тёмных плашек нет */
+.btn{--bf:var(--fill);border:0;background:linear-gradient(var(--bf),var(--bf)) 3px 2px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),3px 2px 0 0 var(--bf);color:var(--ink);font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.q{background:transparent;box-shadow:none;border:1px solid var(--ln)}
 .btn.big{min-height:52px;font-size:17px;padding:0 26px}
 .btn:disabled{opacity:.45;cursor:default}
 .chip{border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 14px;font:15px Manrope,sans-serif;cursor:pointer}
-.chip[aria-pressed=true]{border-color:var(--ink);background:var(--sea);color:var(--ink);font-weight:700}
+.chip[aria-pressed=true]{--bf:var(--fill);border-color:transparent;background:linear-gradient(var(--bf),var(--bf)) 3px 2px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),3px 2px 0 0 var(--bf);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row.center{justify-content:center}
@@ -85,10 +85,10 @@ legend{font-weight:600;font-size:14px;padding:0;margin-bottom:4px}
 .seg{display:inline-flex;font-weight:400}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{border:1px solid var(--ln);border-radius:10px;padding:7px 12px;cursor:pointer;background:var(--bg);font-size:14px}
-.seg input:checked+span{border-color:var(--ink);background:var(--sea);font-weight:700}
+.seg input:checked+span{--bf:var(--fill);border-color:transparent;background:linear-gradient(var(--bf),var(--bf)) 3px 2px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),3px 2px 0 0 var(--bf);font-weight:700}
 .seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
-.mic{width:52px;height:52px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:800 12px Manrope,sans-serif;cursor:pointer;flex:none}
-.mic.on{box-shadow:0 0 0 6px var(--fill)}
+.mic{--bf:var(--fill);width:52px;height:52px;border-radius:12px;border:0;background:linear-gradient(var(--bf),var(--bf)) 3px 2px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),3px 2px 0 0 var(--bf);color:var(--ink);font:800 12px Manrope,sans-serif;cursor:pointer;flex:none}
+.mic.on{--bf:var(--clay);outline:3px solid var(--acc);outline-offset:4px}
 .live{color:var(--mut);font-size:14px;min-height:1.4em}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--ln)}
@@ -98,7 +98,7 @@ legend{font-weight:600;font-size:14px;padding:0;margin-bottom:4px}
 .bar{height:10px;border-radius:6px;background:var(--sea);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
 .quest{background:var(--sea);border-radius:14px;padding:14px;display:grid;gap:8px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:92vw;z-index:9}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1.5px solid var(--ink);box-shadow:0 8px 24px #0003;padding:12px 18px;border-radius:12px;font-weight:600;max-width:92vw;z-index:9}
 .center{max-width:520px;margin:6vh auto;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:24px;display:grid;gap:14px}
 .tour{display:grid;gap:12px}
 .tour .n{font-size:14px;color:var(--mut)}
@@ -109,8 +109,8 @@ legend{font-weight:600;font-size:14px;padding:0;margin-bottom:4px}
 .stage .txt,.stage .log,.stage .intro{width:100%;text-align:left}
 .stage .prog{width:100%;max-width:520px;display:grid;gap:6px}
 .say{font-size:clamp(20px,2.4vw,26px);line-height:1.4;font-weight:600;max-width:640px;margin:0}
-.bigmic{width:132px;height:132px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:800 15px Manrope,sans-serif;cursor:pointer;letter-spacing:.04em}
-.bigmic.on{background:var(--acc);box-shadow:0 0 0 10px var(--fill)}
+.bigmic{width:132px;height:132px;border-radius:50%;border:0;--bf:var(--fill);background:linear-gradient(var(--bf),var(--bf)) 5px 4px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),5px 4px 0 0 var(--bf);color:var(--ink);font:800 15px Manrope,sans-serif;cursor:pointer;letter-spacing:.04em}
+.bigmic.on{--bf:var(--clay);outline:3px solid var(--acc);outline-offset:8px}
 .bigmic:disabled{opacity:.5;cursor:default}
 .intro{display:grid;gap:12px}
 .intro .how{margin:0;padding-left:22px;display:grid;gap:4px}
@@ -646,7 +646,7 @@ function mapbar(){const d=D(),f=K.focus,mb=$('mapbar');
  const hint=f?(!MINE()?'':f.t==='me'||f.t==='facet'?'Перетащите узел в другой круг. Перетащите на другой узел — будет связь «знакомы через него».':'Перетащите узел в «ближнее у …» — будет связь с этим человеком, наружу — связь снимется. На другой узел — «знакомы через него».'):'Выберите узел, центр или категорию, и для него построится карта-круг.';
  mb.innerHTML=`${sw}${K.inner.length?`<span class="mut sm" style="flex:1 1 100%">${path.map(esc).join(' › ')}</span><button class="btn q" id="up">Назад: ${esc(path[path.length-2])}</button>`:''}
  <span class="mut sm" style="flex:1 1 100%">${esc(lab)}. ${esc(hint)}</span>
- <button class="btn ${f?'a':'q'}" id="tosphere" ${f?'':'aria-pressed="true"'}>Сфера</button>${MINE()?`<button class="btn ${f&&f.t==='me'?'':'q'}" id="tome">Моя карта-круг</button>`:''}
+ <button class="btn ${f?'q':''}" id="tosphere" aria-pressed="${!f}">Сфера</button>${MINE()?`<button class="btn ${f&&f.t==='me'?'':'q'}" id="tome" aria-pressed="${!!f&&f.t==='me'}">Моя карта-круг</button>`:''}
  ${d.facets.map((x,i)=>`<button class="chip fc" data-i="${i}" aria-pressed="${!!f&&f.t==='facet'&&f.i===i}"><span class="dot" style="background:${COL[i%7]}"></span>${esc(x)}</button>`).join('')}`;
  const up=$('up');if(up)up.onclick=()=>{K.inner=K.inner.slice(0,-1);K.focus=null;K.sel=null;render()};
  on('tosphere',()=>{K.focus=null;K.sel=null;render()});
@@ -1241,14 +1241,15 @@ async function loadComp(){const t=T();K.comp=Object.assign({},K.comp,{loading:tr
  if(!t||K.token!==t||!K.comp)return;
  K.comp.loading=false;K.comp.err=err;if(base){K.comp.base=base;compShow()}compHead()}
 function compFail(){if(K.comp){K.comp.err='Блок Компаньона не загрузился. Проверьте связь и попробуйте ещё раз.';compHead()}}
-function compFeed(){if(K.comp&&K.comp.ready&&K.comp.base)window.MixarparkPerson.loadMasterBase(K.comp.base)}
+/* данные того же человека разговор не стирают, поэтому «начать заново» сначала велит блоку забыть прежние */
+function compFeed(){const P=window.MixarparkPerson;if(K.comp&&K.comp.ready&&K.comp.base){if(P.clear)P.clear();P.loadMasterBase(K.comp.base)}}
 function compShow(){const P=window.MixarparkPerson,box=$('comp-box');
  if(P){if(!P.frame.isConnected)box.appendChild(P.frame);else compFeed();return}
  if($('comp-js'))return;
  const s=document.createElement('script');s.id='comp-js';s.src=COMP_SRC;s.dataset.target='#comp-box';s.dataset.height='640';
  s.onerror=()=>{s.remove();compFail()};
  s.onload=()=>{const M1=window.MixarparkPerson;if(!M1){s.remove();compFail();return}
-  Object.assign(M1.frame.style,{maxWidth:'none',borderColor:'var(--ln)'});
+  Object.assign(M1.frame.style,{maxWidth:'none',borderColor:'var(--ln)',background:'var(--bg)'});
   M1.on('ready',()=>{if(K.comp){K.comp.ready=true;compFeed()}});
   M1.on('error',d=>{if(K.comp){K.comp.err='Компаньон не прочитал данные: '+((d&&d.message)||'');compHead()}});
   M1.on('write',d=>compSave((d&&d.writes)||[]));
