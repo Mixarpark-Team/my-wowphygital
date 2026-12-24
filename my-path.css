@@ -38,3 +38,4 @@
 .mp details{margin-top:20px}.mp summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
 .mp #mp-map:focus{outline:none}
 .mp-mo{display:none}@media(max-width:880px){.mp-mo{display:block;margin-bottom:14px}.mp-mo .mp-b{white-space:nowrap}span.mp-mo{margin-bottom:0}}
+.mp-li.hit .mp-ic .c{fill:var(--fill)}
