@@ -1211,7 +1211,7 @@ async function dropSource(b){if(!b.dataset.sure){b.dataset.sure='1';b.textConten
    чтобы без данных не показывать вымышленного человека. После записи данные не перезагружаем: загрузка стирает разговор. */
 const COMP_SRC='https://companion.mixarpark.com/person/embed.js';
 function compHead(){const el=$('comp-head'),c=K.comp||{};if(!el)return;
- el.innerHTML=`<h2>Компаньон</h2><p class="mut sm">Отвечает по вашим данным, строит планы на основе целей и людей. Записывает только то, что вы подтвердили.</p>
+ el.innerHTML=`<h2>Компаньон</h2><p class="mut sm">Отвечает по вашим данным, строит планы на основе целей и людей. Записывает то, что вы подтвердили словом «да», и ваши ответы на его вопросы.</p>
  ${c.loading?'<p class="mut">Открываю ваши данные…</p>':''}${c.err?`<p class="err">${esc(c.err)}</p>`:''}
  ${c.loading?'':`<div class="row"><button class="btn q" id="cp-re">${c.err?'Попробовать ещё раз':'Обновить данные и начать заново'}</button></div>`}`;
  on('cp-re',loadComp)}
