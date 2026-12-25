@@ -32,6 +32,7 @@ function me(){const m=K.model,an=m&&m.analysis,X=core()&&core().X,about=X&&X.st=
  return `<div class="mgrid"><section class="panel"><div class="pg-who"><span class="pg-ava" aria-hidden="true"><span>${esc(K.mine.core)}</span></span><div><h2>${esc(K.name||'Имя не указано')}</h2>${about?`<p class="mut">${esc(about)}</p>`:''}</div></div>${por}
   ${m&&m.ok?`<div class="row">${act('an',K.mbusy?'Обновляю…':an?'Обновить портрет':'Построить портрет','a',K.mbusy?'disabled':'')}</div>${K.mmsg?`<p class="sm">${esc(K.mmsg)}</p>`:''}`:''}</section>
  ${box('Цели жизни',paths(l=>{const v=uniq(l.map(p=>p.map.lf));return (v.length?`<ul class="pg-l">${v.map(x=>`<li>${core().ic('life')}<b>${esc(x)}</b></li>`).join('')}</ul>`:wait('Цель жизни ещё не названа. О ней спрашивает диалог в «Моём пути».'))+`<div class="row">${go(l.length?'goals':'way',l.length?'Открыть «Цели»':'Открыть «Мой путь»')}</div>`}))}
+ ${box('Рассказать о себе','<p>30 вопросов о личном, вашем деле и целях, голосом или текстом. Фигура человека заполняется по мере ответов, в конце собирается описание по направлениям. То, что уже есть в кабинете, остаётся.</p><div class="row">'+act('first',firstUsed()?'Открыть ответы и описание':'Пройти первый вход','a')+'</div>')}
  ${box('Факты о вас',facts('me','Фактов пока нет. Они появятся из ваших ответов.'),'wide')}</div>`}
 
 /* образ — роль, в которой человек идёт к цели; цели с одинаковой ролью собираются вместе */
@@ -78,7 +79,7 @@ function status(){const s=S.stt,all=s&&s.all||[];
 const VIEW={me,exp,time,media,status};
 function draw(){const f=VIEW[K.mode];if(!f||K.screen!=='main')return;const el=$('c-'+K.mode);if(!el)return;if(!el.pg){el.pg=true;el.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pg]');if(b&&!b.disabled&&A[b.dataset.pg])A[b.dataset.pg](b.dataset.v)})}
  el.innerHTML=f();if(K.mode==='status')bindLevels();else bindReview()}
-const A={go:v=>setMode(v),model:()=>loadModel(),path:()=>loadPath(),med:()=>loadMed(),stt:()=>loadStt(),an:()=>runAnalysis(false),expert:()=>openExpert(),all:()=>{S.all=true;draw()},
+const A={go:v=>setMode(v),model:()=>loadModel(),path:()=>loadPath(),med:()=>loadMed(),stt:()=>loadStt(),an:()=>runAnalysis(false),expert:()=>openExpert(),first:()=>{window.location.href='first.html'},all:()=>{S.all=true;draw()},
  up:()=>openMats(),src:()=>{setMode('base');const e=$('mats');if(e&&e.scrollIntoView)e.scrollIntoView()},
  /* вопрос в «Моём пути»: номер карты и вопрос */
  q:v=>{const [i,q]=v.split('.'),C=core();setMode('way');if(C.X.i!==+i)C.A.path(+i);C.A.ed(q)}};
