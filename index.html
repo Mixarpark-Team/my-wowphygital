@@ -2,16 +2,21 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Мой мир · MyHabitat | личная среда</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e4eeee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#143546" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Мой мир">
 <meta name="description" content="«Мой мир» — MyHabitat | личная среда: расскажите о себе и своём окружении голосом, а система построит вашу сферу и модель среды.">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script src="pwa.js" defer></script>
 <link rel="stylesheet" href="my-path.css">
 <script src="my-path.js"></script>
 <link rel="stylesheet" href="my-goals.css">
@@ -24,7 +29,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#e4eeee,#143546);--fill:light-dark(#a9cfd0,#2d6670);--clay:light-dark(#ebcfc6,#5a3a31);--ring:light-dark(#2f6670,#8cc6cb);--acc:light-dark(#2f6670,#8cc6cb);--core:#2f6670;--card:light-dark(#ffffff,#112a36);--ln:light-dark(#dce5e4,#e6eef02e);--ok:light-dark(#2f7a3a,#7fd08a);--neg:light-dark(#9a4a3a,#e3a99a)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body::before{content:"";display:block;height:env(safe-area-inset-top);background:var(--sea)}
 .band{padding:clamp(16px,2.4vw,28px) clamp(16px,2vw,48px)}
 .wrap{max-width:2560px;margin:0 auto}
 header{background:var(--sea)}
@@ -37,6 +43,7 @@ h2{font-size:21px;line-height:1.2;margin:0 0 8px}
 h3{font-size:17px;margin:0 0 6px}
 h4{font-size:15px;margin:6px 0 2px}
 p{margin:0 0 10px}
+dialog{border:1px solid var(--ln);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 32px))}dialog ol{margin:0 0 12px;padding-left:22px}dialog li{margin:6px 0}
 a{color:var(--acc)}
 .mut{color:var(--mut)}
 .sm{font-size:14px}
@@ -387,8 +394,8 @@ const MINE=()=>K.view==='mine'&&!K.inner.length;
 
 /* единый-30: приглашение (#invite=код) и вход в expert (?go=expert) из адреса страницы; код приглашения помним до входа */
 (()=>{const l=typeof location==='undefined'?{search:'',hash:''}:location,m=String(l.hash||'').match(/^#invite=([0-9a-f]{24})$/);
- if(m)LS.set('mm_invite',m[1]);K.invite=LS.get('mm_invite')||'';K.go=/[?&]go=expert\b/.test(l.search||'')?'expert':'';
- if((m||K.go)&&typeof history!=='undefined')try{history.replaceState(null,'',l.pathname)}catch(e){}})();
+ if(m)LS.set('mm_invite',m[1]);K.invite=LS.get('mm_invite')||'';K.go=/[?&]go=expert\b/.test(l.search||'')?'expert':'';K.sec=(String(l.hash||'').match(/^#go=([a-z]+)$/)||[])[1]||'';
+ if((m||K.go||K.sec)&&typeof history!=='undefined')try{history.replaceState(null,'',l.pathname)}catch(e){}})();
 Object.assign(K,{inv:{sent:{},incoming:[]},invLink:null,lev:null,adm:null});
 
 /* ---------- связь с кабинетом (Apps Script). Простой POST text/plain — без предварительного CORS-запроса ---------- */
@@ -802,13 +809,24 @@ async function loadSphere(fresh){
  K.me=r.me||{};K.ai=!!r.ai;if(r.bot)CFG.bot=r.bot;K.name=K.me.name||'';K.toured=!!(r.profile&&r.profile.toured);
  K.cats=Array.isArray(r.categories)?r.categories:[];if(r.scales)K.scales=Object.assign({},SCALES0,r.scales);
  K.next=1;K.mine.nodes=(r.nodes||[]).map(fromServer);relink();
+ if(await firstEntry())return;
  if(!K.name&&fresh){K.screen='login';K.lstep='name';render();return}
  openMain()}
+/* Первый вход (25.12.2026): новый человек сначала рассказывает о себе на странице first.html. Только если он точно новый: обзор не пройден, сфера пуста,
+   «Разговор» не начат, целей нет, а сервер умеет хранить ответы (getFirst). Любая ошибка или сомнение: кабинет открывается, как раньше */
+async function firstEntry(){if(K.toured||K.mine.nodes.length||K.go==='expert'||K.sec||K.screen==='main')return false;const t=K.token;
+ try{const [f,s,p]=await Promise.all([api('getFirst',T()),api('startTalk',T()),api('getMyPath',T())]);
+  if(K.token!==t)return true;if(!f.ok||f.done||!s.ok||!s.intro||!p.ok||(p.paths||[]).length||(p.goals||[]).length)return false;
+  if(K.invite){const c=K.invite;K.invite='';LS.del('mm_invite');try{await api('acceptInvite',T(),c)}catch(e){}}
+  location.replace('first.html');return true}catch(e){return !K.token}}
+/* ответы первого входа есть в этом браузере: «Мой путь» сам поверх кабинета не открывается */
+const firstUsed=()=>!!(K.me&&LS.get('my-first:'+K.me.key));
 function openMain(){const first=K.screen!=='main';K.screen='main';K.lstep='id';K.mine.core=(K.me&&K.me.initials)||'Я';
  if(first){if(K.toured){K.tour=TOUR.length;K.view='mine';K.mode='talk'}else{K.tour=0;K.view='demo';K.mode='sphere';TOUR[0].run()}}
- render();if(!K.talk.loaded)loadTalk();if(first){K.touched=false;afterEnter();if(K.toured){if(location.hash==='#goals')setMode('goals');else wayFirst()}}}
-function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});micStop();hush();LS.del('mm_token');K.token='';K.screen='login';K.lstep='id';K.acct=false;
+ render();if(!K.talk.loaded)loadTalk();if(first){K.touched=false;afterEnter();if(K.toured){if(location.hash==='#goals')setMode('goals');else if(SECS[K.sec])setSec(K.sec);else wayFirst()}K.sec=''}}
+function logout(silent){if(!silent&&K.token)api('logoutSession',K.token).catch(()=>{});if(!silent)firstClear();micStop();hush();LS.del('mm_token');K.token='';K.screen='login';K.lstep='id';K.acct=false;
  K.lmsg=silent?'Сессия закончилась, войдите ещё раз.':'';K.mine.nodes=[];K.model=null;K.lev=null;K.adm=null;K.mats=null;compDrop();if(window.MyGoals)MyGoals.drop();if(window.MyPath)MyPath.drop();if(window.MyPages)MyPages.drop();K.last={};K.invLink=null;K.inv={sent:{},incoming:[]};K.talk=Object.assign(K.talk,{loaded:false,log:[],intro:null,introSeen:false});render()}
+function firstClear(){const k=K.me&&'my-first:'+K.me.key;if(!k)return;try{if(JSON.parse(LS.get(k+':m')||'{}').sent){LS.del(k);LS.del(k+':m');LS.del('my-first-who')}}catch(e){}}
 async function linkTg(){try{const r=await api('linkTelegram',T());if(r.ok){window.open(r.url,'_blank','noopener');toast('В Telegram нажмите «Запустить» — бот привяжет чат. Ссылка действует 10 минут.')}else toast(r.error||'Не получилось')}catch(e){toast(e.message)}}
 /* ---------- единый-30: вход в expert, приглашения, уровни граней ---------- */
 async function afterEnter(){
@@ -855,15 +873,20 @@ function header(){const w=$('who');
  if(K.screen!=='main'){w.innerHTML='';return}
  const linked=K.me&&K.me.tgLinked;
  w.innerHTML=linked?`<button class="btn q" id="acct" aria-expanded="${K.acct}" aria-controls="acct-pop">Аккаунт</button>`
-  :`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span><button class="btn q" id="tglink">Привязать Telegram</button><button class="btn q" id="to-mats">Загрузить материалы</button>${bookBtn()}<button class="btn q" id="to-expert">Кабинет эксперта</button><button class="btn q" id="relog">Выйти</button>`;
+  :`<span class="sm">Вы вошли как <b>${esc(K.name||K.login)}</b></span><button class="btn q" id="tglink">Привязать Telegram</button><button class="btn q" id="to-mats">Загрузить материалы</button>${bookBtn()}<button class="btn q" id="to-expert">Кабинет эксперта</button>${appBtn()}<button class="btn q" id="relog">Выйти</button>`;
  if(linked&&K.acct){const d=document.createElement('div');d.className='pop';d.id='acct-pop';
   d.innerHTML=`<b>${esc(K.name||'Без имени')}</b>${K.me.email?`<span class="sm mut">${esc(K.me.email)}</span>`:''}
   <span class="sm">Telegram: ${esc(K.me.telegram||'привязан')} ✓</span>
   <button class="btn q" id="to-mats">Загрузить материалы</button>
   ${bookBtn()}
   <button class="btn q" id="to-expert">Кабинет эксперта</button>
+  ${appBtn()}
   <button class="btn q" id="relog">Выйти</button>`;w.appendChild(d)}
- on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false));on('mybook',openBook);on('to-mats',openMats);on('to-expert',openExpert)}
+ on('acct',()=>{K.acct=!K.acct;header()});on('tglink',linkTg);on('relog',()=>logout(false));on('mybook',openBook);on('to-mats',openMats);on('to-expert',openExpert);on('to-app',openApp)}
+/* приложение на экран: окно браузера, а где его нет, шаги для этого устройства */
+function appBtn(){return window.PWA&&!PWA.installed()?'<button class="btn q" id="to-app">Установить приложение</button>':''}
+async function openApp(){K.acct=false;header();if(await PWA.ask())return;let d=$('app-win');if(!d){d=document.createElement('dialog');d.id='app-win';d.setAttribute('aria-label','Установить приложение');document.body.appendChild(d)}
+ d.innerHTML=`<h2>«Мой мир» на экран</h2><ol>${PWA.steps().map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="mut sm">Приложение попросит войти ещё раз. Данные те же, что на сайте.</p><button class="btn" id="app-ok">Понятно</button>`;$('app-ok').onclick=()=>d.close();if(d.showModal)d.showModal();else d.setAttribute('open','')}
 /* «Моя база»: личная таблица человека «Мой мир · …» */
 /* моя-база-26: таблица открывается внутри сайта (вкладка «Моя база»), без Google Таблиц и без открытия доступа */
 function bookBtn(){return `<button class="btn q" id="mybook">Моя база</button>`}
@@ -890,7 +913,7 @@ function openWay(){if(window.MyPath)MyPath.open($('c-way'),wayOpt())}
 function openGoals(){if(window.MyGoals)MyGoals.open($('c-goals'),Object.assign(wayOpt(),{way:$('c-way'),go:setMode}))}
 function goalsHash(){try{const h=K.mode==='goals'?'#goals':'';if(h!==location.hash&&(h||location.hash==='#goals'))history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}}
 window.addEventListener('hashchange',()=>{if(location.hash==='#goals'&&K.screen==='main'&&K.tour>=TOUR.length)setMode('goals')});
-async function wayFirst(){if(!window.MyPath||K.inv.incoming.length)return;const t=K.token,was=K.mode;let r;try{r=await MyPath.peek($('c-way'),wayOpt())}catch(e){return}
+async function wayFirst(){if(!window.MyPath||K.inv.incoming.length||firstUsed())return;const t=K.token,was=K.mode;let r;try{r=await MyPath.peek($('c-way'),wayOpt())}catch(e){return}
  if(r&&r.ready&&r.empty&&K.token===t&&K.screen==='main'&&K.tour>=TOUR.length&&K.mode===was&&was==='talk'&&!K.touched&&!M.on)setMode('way')}
 ['pointerdown','keydown'].forEach(n=>document.addEventListener(n,()=>{K.touched=true},true));
 
