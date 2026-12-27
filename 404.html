@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Страница не найдена · Мой мир</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#e4eeee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#143546" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Гамма, шапка, карточка и кнопка те же, что в index.html. Заливка кнопки лежит под линией (design/wowphygital, раздел 10). */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mut:light-dark(#4a5b63,#9fb3ba);--sea:light-dark(#e4eeee,#143546);--fill:light-dark(#a9cfd0,#2d6670);--acc:light-dark(#2f6670,#8cc6cb);--card:light-dark(#ffffff,#112a36);--ln:light-dark(#dce5e4,#e6eef02e)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+header{background:var(--sea);padding:10px clamp(16px,2vw,48px)}
+.name{font-size:clamp(24px,2.2vw,34px);line-height:1.1;font-weight:800}
+.mut{color:var(--mut)}
+.sm{font-size:14px}
+main{padding:clamp(16px,2.4vw,28px) clamp(16px,2vw,48px)}
+.card{max-width:520px;margin:6vh auto;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:24px;display:grid;gap:14px}
+h1{font-size:21px;line-height:1.2;margin:0}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;background:linear-gradient(var(--fill),var(--fill)) 3px 2px/100% 100% no-repeat border-box var(--card);box-shadow:inset 0 0 0 1.5px var(--ink),3px 2px 0 0 var(--fill)}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="name">Мой мир</div><div class="mut sm">MyHabitat | личная среда · Mixar Park</div></header>
+<main>
+ <div class="card">
+  <h1>Такой страницы нет</h1>
+  <p class="mut">Возможно, в адресе опечатка или страница переехала. Ваши данные на месте: они открываются из кабинета.</p>
+  <a class="btn" href="/">Открыть «Мой мир»</a>
+ </div>
+</main>
+</body>
+</html>
